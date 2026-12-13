@@ -166,8 +166,14 @@ function vistaTorneo(ctx, datos, id, seccion, adminApi) {
   const acciones = h('div', { class: 'fila' });
   if (!nuevo) {
     const n = activos(datos, t.id).length;
-    if (t.estado === 'borrador') acciones.append(boton('Abrir inscripciones', { clase: 'boton-primario', icono: 'check', alPulsar: () => cambiarEstado('abierto', { titulo: 'Abrir inscripciones', texto: 'El torneo aparecerá en la página y la gente podrá inscribirse.', si: 'Abrir' }) }));
+    if (t.estado === 'borrador') acciones.append(boton('Abrir inscripciones', { clase: 'boton-primario', icono: 'check', alPulsar: () => cambiarEstado('abierto', { titulo: 'Abrir inscripciones', texto: 'El torneo aparecerá en la página y la gente podrá inscribirse. Si tienes Discord conectado, se anuncia en tu canal.', si: 'Abrir' }) }));
     if (t.estado === 'abierto') acciones.append(boton('Cerrar inscripciones', { clase: 'boton-primario', icono: 'candado', alPulsar: () => cambiarEstado('cerrado', { titulo: 'Cerrar inscripciones', texto: `Cierras con ${n} inscritos. Se avisa en Discord con los mejores horarios.`, si: 'Cerrar' }) }));
+    if (t.estado === 'abierto' && datos.ajustes && datos.ajustes.webhook) {
+      acciones.append(boton('Anunciar en Discord', { icono: 'chat', alPulsar: async () => {
+        if (!(await confirmar('Anunciar en Discord', 'Se publica en tu canal el aviso de inscripciones abiertas, con las fechas, el cierre y los premios.', 'Anunciar'))) return;
+        try { await adminApi('anunciar', { id: t.id }); aviso('Anuncio enviado', 'Revisa el canal de Discord.', { icono: 'chat' }); } catch (err) { avisoError(err.message); }
+      } }));
+    }
     if (t.estado === 'cerrado') acciones.append(boton('Reabrir inscripciones', { icono: 'recargar', alPulsar: () => cambiarEstado('abierto') }));
     if ((t.estado === 'abierto' || t.estado === 'cerrado') && n === 0) acciones.append(boton('Volver a borrador', { alPulsar: () => cambiarEstado('borrador') }));
     if (t.estado === 'llaves' && !Object.keys((t.llaves && t.llaves.resultados) || {}).length) acciones.append(boton('Cancelar llaves', { icono: 'cruz', alPulsar: () => cambiarEstado('cerrado', { titulo: 'Cancelar llaves', texto: 'Se borran las llaves y el torneo vuelve a "Inscripciones cerradas".', si: 'Cancelar llaves' }) }));
@@ -467,7 +473,7 @@ function vistaAjustes(ctx, datos, adminApi) {
   const a = datos.ajustes;
   const webhook = h('input', { type: 'url', id: 'aj-webhook', placeholder: a.webhook ? 'Ya hay un webhook guardado (escribe otro para cambiarlo)' : 'https://discord.com/api/webhooks/…', autocomplete: 'off' });
   const pagina = h('input', { type: 'url', id: 'aj-pagina', value: a.paginaUrl || '', placeholder: 'https://cobblebitches.github.io' });
-  const eventos = { inscripcion: 'Nueva inscripción', cierre: 'Inscripciones cerradas (con mejores horarios)', hora: 'Hora oficial fijada', llaves: 'Llaves publicadas', campeon: 'Campeón coronado' };
+  const eventos = { apertura: 'Inscripciones abiertas (con fechas y premios)', inscripcion: 'Nueva inscripción', cierre: 'Inscripciones cerradas (con mejores horarios)', hora: 'Hora oficial fijada', llaves: 'Llaves publicadas', campeon: 'Campeón coronado' };
   const casillas = Object.fromEntries(Object.keys(eventos).map((k) => [k, h('input', { type: 'checkbox', checked: a.eventos[k] !== false || null })]));
   const guardar = h('button', { type: 'submit', class: 'boton boton-primario' }, icono('check'), 'Guardar');
   const formDiscord = h('form', { class: 'panel formulario' },
