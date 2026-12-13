@@ -1,0 +1,94 @@
+/* Tokens de diseño — ver DESIGN.md. Las páginas usan estos nombres, nunca valores sueltos. */
+@font-face {
+  font-family: "Monocraft";
+  src: url("../fonts/Monocraft.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Color */
+  --c-bg: #08090c;
+  --c-panel: rgba(18, 21, 27, 0.92);
+  --c-panel-solid: #12151b;
+  --c-raised: #1a1e26;
+  --c-input: #0b0d11;
+  --c-line: #2a2f3a;
+  --c-bevel-hi: #3b4252;
+  --c-bevel-lo: #050608;
+  --c-text: #f2efe6;
+  --c-text-2: #b9b3a6;
+  --c-text-3: #8f897d;
+  --c-primary: #ffaa00;
+  --c-primary-hi: #ffc23d;
+  --c-primary-ink: #1f1400;
+  --c-primary-bevel-hi: #ffd36b;
+  --c-primary-bevel-lo: #a86400;
+  --c-primary-shadow: #3f2a00;
+  --c-accent: #55ff55;
+  --c-accent-rgb: 85, 255, 85;
+  --c-accent-ink: #0b2a0b;
+  --c-warn: #ffaa00;
+  --c-error: #ff5f5f;
+  --c-stone: #2b303b;
+  --c-stone-hi: #343a47;
+  --c-stone-bevel-hi: #4a5263;
+  --c-stone-bevel-lo: #14171d;
+  --overlay: linear-gradient(180deg, rgba(8, 9, 12, 0.55) 0%, rgba(8, 9, 12, 0.8) 42%, rgba(8, 9, 12, 0.95) 100%);
+
+  /* Tipografía (múltiplos de 9 px: la fuente mide 9 píxeles de alto) */
+  --font: "Monocraft", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t-xs: 13.5px;
+  --t-base: 18px;
+  --t-lg: 27px;
+  --t-xl: 36px;
+  --t-2xl: 45px;
+  --t-3xl: 54px;
+  --t-4xl: 72px;
+  --lh-xs: 1.45;
+  --lh-base: 1.6;
+  --lh-lg: 1.3;
+  --lh-xl: 1.2;
+  --lh-2xl: 1.15;
+  --lh-3xl: 1.1;
+  --lh-4xl: 1.05;
+  --sombra-texto: 0.111em 0.111em 0 rgba(0, 0, 0, 0.65);
+  --sombra-texto-oro: 0.111em 0.111em 0 var(--c-primary-shadow);
+  --lectura: 64ch;
+
+  /* Espaciado (base 4) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --ancho: 1180px;
+  --margen: 16px;
+  --seccion: 40px;
+
+  /* Forma y profundidad */
+  --radio: 0;
+  --bisel: inset 2px 2px 0 var(--c-bevel-hi), inset -2px -2px 0 var(--c-bevel-lo);
+  --bisel-oro: inset 2px 2px 0 var(--c-primary-bevel-hi), inset -2px -2px 0 var(--c-primary-bevel-lo);
+  --bisel-piedra: inset 2px 2px 0 var(--c-stone-bevel-hi), inset -2px -2px 0 var(--c-stone-bevel-lo);
+  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --borde: 2px solid #000;
+
+  /* Movimiento */
+  --t-rapido: 120ms;
+  --t-medio: 240ms;
+}
+
+@media (min-width: 720px) {
+  :root { --margen: 24px; }
+}
+@media (min-width: 1100px) {
+  :root { --margen: 32px; --seccion: 64px; }
+}
