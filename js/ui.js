@@ -226,12 +226,20 @@ export function enLinea(texto) {
 }
 
 // ---------- Varios ----------
-export function cargando(texto = 'Cargando') {
-  return h('div', { class: 'cargando-pagina', role: 'status' }, h('div', { class: 'bloques', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('p', null, texto));
+// El logo de la barra, otra vez: el dibujo está escrito una sola vez en index.html.
+export function logo(tam) {
+  const l = document.querySelector('.marca .logo').cloneNode(true);
+  l.querySelector('#bola').removeAttribute('id');
+  if (tam) l.style.setProperty('--l', tam);
+  return l;
 }
 
-export function vacio(nombreIcono, titulo, texto, accion) {
-  return h('div', { class: 'vacio panel' }, icono(nombreIcono), h('h2', null, titulo), texto ? h('p', null, texto) : null, accion || null);
+export function cargando(texto = 'Cargando') {
+  return h('div', { class: 'cargando-pagina', role: 'status' }, logo(), h('p', null, texto));
+}
+
+export function vacio(nombreIcono, titulo, texto, accion, nivel = 'h2') {
+  return h('div', { class: 'vacio panel' }, icono(nombreIcono), h(nivel, null, titulo), texto ? h('p', null, texto) : null, accion || null);
 }
 
 export function descargar(nombre, contenido, tipo) {

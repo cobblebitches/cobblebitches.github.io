@@ -1,12 +1,12 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN ni el código) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar } from './ui.js?v=df5da587';
-import { guardarLlave, enlacePersonal } from './llave.js?v=df5da587';
-import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=df5da587';
-import { reglasDe } from './reglas.js?v=df5da587';
-import { verReglas } from './paginas.js?v=df5da587';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=df5da587';
-import { crearCalendario } from './calendario.js?v=df5da587';
+import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=b1c83dfd';
+import { guardarLlave, enlacePersonal } from './llave.js?v=b1c83dfd';
+import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=b1c83dfd';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=b1c83dfd';
+import { verReglas, item } from './piezas.js?v=b1c83dfd';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=b1c83dfd';
+import { crearCalendario } from './calendario.js?v=b1c83dfd';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -20,7 +20,6 @@ export async function paginaInscripcion(ctx, id) {
   const d = await ctx.api.get('torneo', { id });
   const t = d.torneo;
   const base = '#/t/' + encodeURIComponent(t.id);
-  ctx.fondo('aldea-colinas');
   const cabecera = h('header', { class: 'cabecera contenedor' },
     h('nav', { class: 'migas', 'aria-label': 'Ruta' }, h('a', { href: '#/' }, 'Torneos'), h('span', { 'aria-hidden': 'true' }, '/'), h('a', { href: base }, t.nombre), h('span', { 'aria-hidden': 'true' }, '/'), h('span', null, 'Inscripción')),
     h('h1', null, 'Inscripción'),
@@ -153,7 +152,7 @@ export async function paginaInscripcion(ctx, id) {
       navegacion())];
   }
 
-  const leerReglas = () => dialogo({ titulo: `Reglas de ${t.nombre}`, contenido: verReglas(reglasDe(t.reglas, t.textos.reglas), 0), acciones: [{ texto: 'Cerrar', clase: 'boton-primario' }], clase: 'modal modal-largo' });
+  const leerReglas = () => dialogo({ titulo: `Reglas de ${t.nombre}`, contenido: verReglas(reglasDe(t.reglas, t.textos.reglas), 0, NOTA_REGLAS), acciones: [{ texto: 'Cerrar', clase: 'boton-primario' }], clase: 'modal modal-largo' });
 
   // ---- Paso 2: Equipo ----
   function pasoEquipo() {
@@ -292,7 +291,7 @@ export async function paginaInscripcion(ctx, id) {
     mostrarErrores([]);
     cuerpo.className = 'panel panel-oro';
     cuerpo.replaceChildren(h('div', { class: 'pila' },
-      h('div', { class: 'campeon-cabeza' }, h('img', { src: 'img/icono-180.png', alt: '' }), h('h2', { tabindex: '-1' }, `${nick}, ya estás inscrito`)),
+      h('div', { class: 'inscrito-ya' }, logo('112px'), h('h2', { tabindex: '-1' }, `${nick}, ya estás inscrito`)),
       h('p', null, 'Tu PIN es ', h('strong', null, pin), '. Guárdalo: lo necesitas para cambiar tus horarios hasta que se fije la hora oficial.'),
       enlace ? h('div', { class: 'aviso aviso-oro' }, icono('candado'), h('div', { class: 'pila', style: 'gap:var(--s-3)' }, h('p', null, 'En este navegador puedes cambiarlos sin escribir el PIN. Para hacerlo desde otro, guarda tu enlace personal y no lo compartas.'), h('div', null, boton('Copiar mi enlace', { clase: 'boton-chico', icono: 'copiar', alPulsar: () => copiar(enlace) })))) : null,
       repetida ? h('p', { class: 'secundario' }, 'Tu primer envío sí se había guardado. Vale el equipo y los horarios de ese envío.') : null,

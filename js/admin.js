@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=df5da587';
-import { crearCalendario } from './calendario.js?v=df5da587';
-import { crearLlaves } from './llaves.js?v=df5da587';
-import { verEquipo } from './equipo.js?v=df5da587';
-import { FONDOS, urlFondo } from './fondos.js?v=df5da587';
-import * as T from './tiempo.js?v=df5da587';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=b1c83dfd';
+import { crearCalendario } from './calendario.js?v=b1c83dfd';
+import { crearLlaves } from './llaves.js?v=b1c83dfd';
+import { verEquipo } from './equipo.js?v=b1c83dfd';
+import { FONDOS, urlFondo } from './fondos.js?v=b1c83dfd';
+import * as T from './tiempo.js?v=b1c83dfd';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';
@@ -69,7 +69,6 @@ function pedirClave(ctx) {
 }
 
 export async function paginaAdmin(ctx, partes) {
-  ctx.fondo('noche');
   // Dentro de otra web alguien podría poner botones falsos encima del panel.
   if (window.top !== window.self && !window.CB_DEMO) {
     return h('div', { class: 'contenedor seccion' }, vacio('alerta', 'El panel no se abre dentro de otra página', 'Por seguridad, ábrelo directamente en tu navegador.', boton('Abrir el panel', { clase: 'boton-primario', href: location.href, externo: true })));

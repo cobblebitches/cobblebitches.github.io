@@ -93,4 +93,3 @@ export const FONDOS = [
 ];
 export const fondo = (slug) => FONDOS.find((f) => f.slug === slug) || FONDOS[0];
 export const urlFondo = (slug, ancho = 1920) => `img/fondos/${fondo(slug).slug}-${ancho}.webp`;
-export const srcsetFondo = (slug) => [480, 960, 1920].map((a) => `${urlFondo(slug, a)} ${a}w`).join(', ');
