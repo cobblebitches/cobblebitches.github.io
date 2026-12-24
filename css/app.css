@@ -358,7 +358,13 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .inscrito { margin: 0; display: grid; gap: var(--s-3); padding-block: var(--s-4); border-bottom: 2px solid var(--c-line); }
 .inscrito-fila { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
 .inscrito-legendarios { color: var(--c-primary); font-size: var(--t-xs); }
-@media (max-width: 719px) { .inscrito-legendarios { order: 1; flex-basis: 100%; padding-left: calc(2.5ch + 24px + var(--s-3) * 2); } }
+@media (max-width: 719px) {
+  .inscrito-fila { display: grid; grid-template-columns: 2.5ch 24px minmax(0, 1fr) auto; gap: var(--s-1) var(--s-3); }
+  .inscrito-nick { grid-column: 3 / -1; }
+  .inscrito-legendarios { grid-column: 3; grid-row: 2; }
+  .inscrito-fila > .tenue { grid-column: 4; grid-row: 2; }
+  .inscrito-fila:not(:has(.inscrito-legendarios)) > .tenue { grid-column: 3 / -1; }
+}
 .tomados { margin: 0; display: grid; gap: var(--s-2) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); font-size: var(--t-xs); line-height: var(--lh-xs); }
 .tomados div { display: flex; justify-content: space-between; gap: var(--s-3); border-bottom: 2px solid var(--c-line); padding-block: var(--s-2); }
 .tomados dt { color: var(--c-primary); }
@@ -374,7 +380,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .zona select { width: auto; min-height: 36px; font-size: var(--t-xs); }
 .cal-envoltura { display: grid; gap: var(--s-4); }
 @media (min-width: 1000px) { .cal-envoltura.con-detalle { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; } }
-.cal-envoltura.compacto.con-detalle { max-width: 940px; }
+.cal-envoltura.compacto.con-detalle { max-width: calc(76px + var(--dias, 2) * 260px + 280px + var(--s-4)); }
 .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
 .cal {
   display: grid; gap: 2px; background: #000; border: 2px solid #000; user-select: none; -webkit-user-select: none;
