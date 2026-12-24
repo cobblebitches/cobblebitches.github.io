@@ -1,9 +1,9 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=b1c83dfd';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=b1c83dfd';
-import { borrarTodoLoGuardado } from './borrador.js?v=b1c83dfd';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=b1c83dfd';
-import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, BANCO, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=b1c83dfd';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=c0ceb233';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=c0ceb233';
+import { borrarTodoLoGuardado } from './borrador.js?v=c0ceb233';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=c0ceb233';
+import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, BANCO, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=c0ceb233';
 
 const L = window.Logica;
 const bloque = (titulo, ...hijos) => h('section', { class: 'bloque' }, h('h2', null, titulo), hijos);
