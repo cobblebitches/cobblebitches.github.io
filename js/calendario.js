@@ -1,7 +1,7 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js?v=bfddf210';
-import * as T from './tiempo.js?v=bfddf210';
+import { h, icono, reemplazar } from './ui.js?v=7df3615d';
+import * as T from './tiempo.js?v=7df3615d';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
@@ -23,7 +23,7 @@ export function crearCalendario(op) {
   for (let d = 0; d < dim.dias; d++) for (let f = 0; f < dim.filas; f++) todos.push(L.slotInicio(cal, d, f));
 
   const conDetalle = modo === 'grupo' && op.detalle !== false;
-  const raiz = h('div', { class: 'cal-envoltura' + (conDetalle ? ' con-detalle' : '') + (dim.dias <= 3 ? ' compacto' : '') });
+  const raiz = h('div', { class: 'cal-envoltura' + (conDetalle ? ' con-detalle' : '') + (dim.dias <= 3 ? ' compacto' : ''), style: `--dias:${dim.dias}` });
   const izquierda = h('div', { class: 'pila' });
   const nav = h('div', { class: 'cal-nav' });
   const grid = h('div', { class: 'cal' + (modo === 'pintar' ? ' pintar' : ''), role: 'grid', 'aria-label': modo === 'pintar' ? 'Tu disponibilidad' : 'Disponibilidad de todos' });

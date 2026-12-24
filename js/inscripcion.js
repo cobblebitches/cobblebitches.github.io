@@ -1,8 +1,8 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio } from './ui.js?v=bfddf210';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=bfddf210';
-import { crearCalendario } from './calendario.js?v=bfddf210';
+import { h, icono, bandera, boton, aviso, vacio } from './ui.js?v=7df3615d';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=7df3615d';
+import { crearCalendario } from './calendario.js?v=7df3615d';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];

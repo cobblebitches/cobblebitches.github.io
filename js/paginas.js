@@ -1,10 +1,10 @@
 // Páginas públicas: inicio, torneo, historial, Champions Road, galería del server y 404.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=bfddf210';
-import * as T from './tiempo.js?v=bfddf210';
-import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=bfddf210';
-import { crearCalendario } from './calendario.js?v=bfddf210';
-import { crearLlaves } from './llaves.js?v=bfddf210';
-import { verEquipo } from './equipo.js?v=bfddf210';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=7df3615d';
+import * as T from './tiempo.js?v=7df3615d';
+import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=7df3615d';
+import { crearCalendario } from './calendario.js?v=7df3615d';
+import { crearLlaves } from './llaves.js?v=7df3615d';
+import { verEquipo } from './equipo.js?v=7df3615d';
 
 const L = window.Logica;
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);
