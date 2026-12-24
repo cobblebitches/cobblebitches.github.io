@@ -1,8 +1,8 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton } from './ui.js?v=c0ceb233';
-import * as T from './tiempo.js?v=c0ceb233';
-import { FONDOS, fondo } from './fondos.js?v=c0ceb233';
-import { leerLlave } from './llave.js?v=c0ceb233';
+import { h, icono, enLinea, md, copiar, boton } from './ui.js?v=ffb0e76a';
+import * as T from './tiempo.js?v=ffb0e76a';
+import { FONDOS, fondo } from './fondos.js?v=ffb0e76a';
+import { leerLlave } from './llave.js?v=ffb0e76a';
 
 const L = window.Logica;
 
@@ -50,6 +50,12 @@ export function comando(texto, nota) {
   } }, h('code', null, partes), nota ? h('span', { class: 'comando-nota' }, nota) : null, pie);
   return el;
 }
+
+// La IP para copiar, con el Discord al lado para quien quiera saber más.
+export const conexion = (ctx, ip) => h('div', { class: 'conexion' },
+  ip ? comando(ip, 'IP del server. Toca para copiarla') : h('p', { class: 'secundario' }, 'La IP está en el Discord, junto al modpack.'),
+  h('div', { class: 'conexion-ayuda' }, h('p', { class: 'pequeno secundario' }, '¿Quieres más información o algo falla?'),
+    boton('Pregunta en el Discord', { clase: 'boton-chico', href: ctx.config.DISCORD, externo: true, icono: 'chat' })));
 
 // ---------- Torneos ----------
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);

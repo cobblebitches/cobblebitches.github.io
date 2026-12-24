@@ -1,8 +1,8 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=c0ceb233';
-import * as T from './tiempo.js?v=c0ceb233';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno } from './piezas.js?v=c0ceb233';
-import { COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=c0ceb233';
+import { h, icono, boton, chipEstado } from './ui.js?v=ffb0e76a';
+import * as T from './tiempo.js?v=ffb0e76a';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ffb0e76a';
+import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=ffb0e76a';
 
 const L = window.Logica;
 
@@ -82,7 +82,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=c0ceb233'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=ffb0e76a'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());
@@ -112,7 +112,7 @@ export async function paginaInicio(ctx) {
     h('div', { class: 'contenedor' }, vivo),
     cofre(ctx),
     seccion('entrar', 'Entras en cuatro pasos', null, ['Verlos con detalle', '#/entrar'],
-      h('ol', { class: 'pasos-cortos' }, PASOS_ENTRAR.map((p, i) => h('li', null, h('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1)), h('div', null, h('h3', null, p.corto), h('p', { class: 'pequeno secundario' }, p.nota)))))),
+      h('ol', { class: 'pasos-cortos' }, PASOS_ENTRAR.map((p, i) => h('li', null, h('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1)), h('div', null, h('h3', null, p.corto), h('p', { class: 'pequeno secundario' }, p.nota))))), conexion(ctx, SERVER.ip)),
     campeon,
     h('div', { class: 'contenedor seccion inicio-final' },
       h('section', { 'aria-labelledby': 'nov-t' }, h('div', { class: 'seccion-titulo' }, h('h2', { id: 'nov-t' }, 'Lo último'), h('a', { href: '#/novedades' }, 'Todas las novedades')),

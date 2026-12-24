@@ -61,9 +61,10 @@ function avisarTorneos(ctx) {
     ranura.toggleAttribute('data-abiertos', n > 0);
     if (n) { ranura.append(marca); ranura.setAttribute('aria-label', `Torneos, ${n} con inscripciones abiertas`); } else { marca.remove(); ranura.removeAttribute('aria-label'); }
   };
-  const revisar = () => ctx.api.leer('estado', {}, (d) => { if (d) pintar(d); }).then(pintar).catch(() => { /* sin aviso */ });
-  window.addEventListener('hashchange', revisar);
-  revisar();
+  const revisar = () => ctx.api.leer('estado', {}, (d) => { if (d) pintar(d); }).then((d) => { pintar(d); return d; });
+  window.addEventListener('hashchange', () => { revisar().catch(() => { /* sin aviso */ }); });
+  // El torneo en marcha es lo que más se abre: se trae una vez, y al tocarlo aparece al instante.
+  revisar().then((d) => { const t = d.torneos.find((x) => x.estado !== 'finalizado'); if (t) ctx.api.adelantar('torneo', { id: t.id }); }).catch(() => { /* sin aviso */ });
 }
 
 // Solo en la página publicada: en la vista previa y en las pruebas estorbaría.

@@ -28,6 +28,9 @@
   // En el inicio la portada ya viene escrita: primero se ve, después llegan los módulos.
   comunes.concat(MODULOS[pagina] || []).forEach(function (m) { enlace({ rel: 'modulepreload', href: 'js/' + m + '.js' + v, fetchpriority: pagina === 'inicio' ? 'low' : 'high' }); });
 
+  // Las páginas de un torneo no se pintan sin la lista de especies.
+  if (pagina === 't') enlace({ rel: 'preload', as: 'script', href: 'js/especies.js' + v, fetchpriority: 'high' });
+
   // La foto de arriba de cada página. Los navegadores sin AVIF ignoran el pedido y cargan la otra versión.
   var FOTOS = { server: 'tundra', entrar: 'pueblo', novedades: 'cerezos', guia: 'aldea-colinas', wikis: 'bosque-azul', reglas: 'coliseo', privacidad: 'noche', torneos: 'estadio-afuera', historial: 'estadio-afuera', road: 'estadio-afuera' };
   var chica = matchMedia('(max-width: 700px)').matches;

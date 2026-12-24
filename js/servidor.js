@@ -1,8 +1,8 @@
 // El recorrido por el server, cómo entrar y las novedades. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=c0ceb233';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno } from './piezas.js?v=c0ceb233';
-import { FONDOS, urlFondo } from './fondos.js?v=c0ceb233';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=c0ceb233';
+import { h, icono, boton, enLinea } from './ui.js?v=ffb0e76a';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ffb0e76a';
+import { FONDOS, urlFondo } from './fondos.js?v=ffb0e76a';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=ffb0e76a';
 
 // ---------- Recorrido ----------
 function parada(p, i) {
@@ -55,8 +55,7 @@ function abrirVisor(i) {
 // ---------- Cómo entrar ----------
 export async function paginaEntrar(ctx) {
   const discord = () => boton('Ir al Discord', { clase: 'boton-primario', href: ctx.config.DISCORD, externo: true, icono: 'chat' });
-  const ip = SERVER.ip ? comando(SERVER.ip, 'Toca para copiarla') : h('p', { class: 'pequeno secundario' }, 'La IP está en el Discord, junto al modpack.');
-  const extra = [discord(), null, ip, null];
+  const extra = [discord(), null, conexion(ctx, SERVER.ip), null];
   return h('div', null,
     cabecera('pueblo', 'Cómo entrar', 'Cuatro pasos. Sirve cualquier cuenta de Minecraft Java, premium o no.'),
     h('ol', { class: 'contenedor pasos-entrar' }, PASOS_ENTRAR.map((p, i) => h('li', null,

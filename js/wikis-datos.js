@@ -166,6 +166,7 @@ export function delServer(S) {
     ...de('Casino', '#/guia/casino', S.CASINO.map(([n, cond, paga, nota]) => ({ n, d: `Paga ${paga} (${cond}). ${nota}`, k: 'casino apostar juego premio' }))),
     ...de('Claims', '#/guia/claims', S.CLAIMS.map(([n, d]) => ({ n, d, k: 'claim claims proteger base terreno' }))),
     ...de('Kit', '#/guia/kits', S.KITS.map(([n, cada, trae]) => ({ n: `Kit ${n}`, d: `${cada}: ${trae}`, k: 'kits gratis' }))),
+    ...(S.SERVER.ip ? de('Para entrar', '#/entrar', [{ n: 'IP del server', d: `${S.SERVER.ip}, con el modpack y Java ${S.SERVER.minecraft}`, k: 'ip direccion conectar entrar multijugador' }]) : []),
     ...de('Pregunta', '#/entrar', S.PREGUNTAS.map(([n, d]) => ({ n, d: d.replace(/\*\*/g, ''), k: 'ayuda' }))),
     ...de('Regla', '#/reglas', S.REGLAS_SERVER.map(([n, d]) => ({ n, d, k: 'regla ban prohibido x-ray xray' }))),
   ];
