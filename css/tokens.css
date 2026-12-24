@@ -37,6 +37,10 @@
   --c-stone-hi: #343a47;
   --c-stone-bevel-hi: #4a5263;
   --c-stone-bevel-lo: #14171d;
+  --c-plata: #6d7383;
+  --c-bronce: #8a5a2b;
+  --bisel-plata: inset 2px 2px 0 #a3a9b8, inset -2px -2px 0 #3c414d;
+  --bisel-bronce: inset 2px 2px 0 #b98250, inset -2px -2px 0 #523518;
   --overlay: linear-gradient(180deg, rgba(8, 9, 12, 0.55) 0%, rgba(8, 9, 12, 0.8) 42%, rgba(8, 9, 12, 0.95) 100%);
 
   /* Tipografía (múltiplos de 9 px: la fuente mide 9 píxeles de alto) */
