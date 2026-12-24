@@ -340,7 +340,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .reglas-nota { margin: var(--s-4) 0 0; font-size: var(--t-xs); color: var(--c-text-2); }
 .reglas { border-top: 2px solid var(--c-line); }
 .reglas details { border-bottom: 2px solid var(--c-line); }
-.reglas summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 60px; cursor: pointer; list-style: none; }
+.reglas summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 60px; padding-block: var(--s-3); cursor: pointer; list-style: none; }
+.reglas summary > span:last-child { white-space: nowrap; flex: none; }
 .reglas summary::-webkit-details-marker { display: none; }
 .reglas summary > span:first-child::before { content: "+"; color: var(--c-primary); display: inline-block; width: 1.4em; }
 .reglas details[open] summary > span:first-child::before { content: "-"; }
@@ -350,6 +351,9 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .reglas dt { color: var(--c-primary); }
 .reglas dd { margin: 0; color: var(--c-text-2); max-width: var(--lectura); }
 @media (min-width: 900px) { .reglas dl > div:has(dt) { grid-template-columns: 260px minmax(0, 1fr); gap: var(--s-5); } }
+.reglas dd ul { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.reglas dd li { margin: 0; padding-left: var(--s-4); border-left: 2px solid var(--c-line); }
+.reglas dd strong { color: var(--c-text); }
 .clasificados { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); color: var(--c-primary); }
 .clasificados li { margin: 0; }
 
@@ -520,6 +524,9 @@ dialog { border: 0; padding: 0; background: transparent; color: var(--c-text); m
 dialog::backdrop { background: rgba(4, 5, 7, .82); }
 .modal { width: min(560px, calc(100vw - 32px)); }
 .modal .panel { box-shadow: var(--bisel), var(--sombra-flotante); display: grid; gap: var(--s-4); }
+.modal-largo { width: min(820px, calc(100vw - 32px)); }
+.modal-largo .panel { max-height: calc(100dvh - 48px); grid-template-rows: auto minmax(0, 1fr) auto; }
+.modal-largo .reglas { overflow-y: auto; overscroll-behavior: contain; padding-right: var(--s-2); }
 .modal-acciones { display: flex; gap: var(--s-3); justify-content: flex-end; flex-wrap: wrap; }
 .visor { width: 100vw; height: 100vh; }
 .visor[open] { display: grid; grid-template-rows: 1fr auto; }
