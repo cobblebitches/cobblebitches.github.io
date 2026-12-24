@@ -1,10 +1,10 @@
 // Arranque: rutas, fondo de capturas, menú y manejo de errores.
-import { crearApi } from './api.js?v=7df3615d';
-import { h, icono, cargando, vacio, boton } from './ui.js?v=7df3615d';
-import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=7df3615d';
-import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaServer, paginaNoEncontrada } from './paginas.js?v=7df3615d';
-import { paginaInscripcion } from './inscripcion.js?v=7df3615d';
-import { paginaAdmin } from './admin.js?v=7df3615d';
+import { crearApi } from './api.js?v=65d3073f';
+import { h, icono, cargando, vacio, boton } from './ui.js?v=65d3073f';
+import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=65d3073f';
+import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaNoEncontrada } from './paginas.js?v=65d3073f';
+import { paginaInscripcion } from './inscripcion.js?v=65d3073f';
+import { paginaAdmin } from './admin.js?v=65d3073f';
 
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');
@@ -116,6 +116,7 @@ async function render(forzado) {
     else if (p[0] === 't' && p[1]) el = p[2] === 'inscribirme' ? await paginaInscripcion(ctx, decodeURIComponent(p[1])) : await paginaTorneo(ctx, decodeURIComponent(p[1]), p[2]);
     else if (p[0] === 'historial') el = await paginaHistorial(ctx);
     else if (p[0] === 'road') el = await paginaRoad(ctx, p[1]);
+    else if (p[0] === 'reglas') el = await paginaReglas(ctx);
     else if (p[0] === 'server') el = await paginaServer(ctx);
     else if (p[0] === 'admin') el = await paginaAdmin(ctx, p.slice(1));
     else el = await paginaNoEncontrada(ctx);

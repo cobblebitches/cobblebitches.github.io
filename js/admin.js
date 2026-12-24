@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, vacio, bandera, md } from './ui.js?v=7df3615d';
-import { crearCalendario } from './calendario.js?v=7df3615d';
-import { crearLlaves } from './llaves.js?v=7df3615d';
-import { verEquipo } from './equipo.js?v=7df3615d';
-import { FONDOS, urlFondo } from './fondos.js?v=7df3615d';
-import * as T from './tiempo.js?v=7df3615d';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, vacio, bandera, md } from './ui.js?v=65d3073f';
+import { crearCalendario } from './calendario.js?v=65d3073f';
+import { crearLlaves } from './llaves.js?v=65d3073f';
+import { verEquipo } from './equipo.js?v=65d3073f';
+import { FONDOS, urlFondo } from './fondos.js?v=65d3073f';
+import * as T from './tiempo.js?v=65d3073f';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';
@@ -13,7 +13,7 @@ const guardarToken = (t) => { try { if (t) sessionStorage.setItem(CLAVE, t); els
 
 const PLANTILLA = {
   descripcion: 'Torneo semanal de **Cobblebitches**. Formato **Singles 6v6**, nivel fijo 50 y eliminación directa. Si somos impares, hay pase directo por sorteo.',
-  reglas: '- **Team Lock:** al inscribirte tu equipo queda bloqueado todo el torneo.\n- **Equipo (máximo):** 1 inicial y 2 legendarios / ultraentes / míticos / paradoja.\n- **Legendarios exclusivos:** el primero que se inscribe con uno se lo queda.\n- **Gimmicks:** máximo 2, fijos todo el torneo.\n- **Puntualidad:** si no llegas después de 3 llamados en 10 minutos, pierdes por W.O.',
+  reglas: '',
   premios: '- **1.º:** \n- **2.º:** \n- **3.º:** ',
 };
 
@@ -262,7 +262,7 @@ function editorTorneo(ctx, datos, t, adminApi) {
     h('label', { class: 'casilla' }, f.repetidas, h('span', null, 'Se pueden repetir especies entre los 6 Pokémon')),
     h('section', { class: 'panel formulario' }, h('h3', null, 'Textos de la página'),
       h('p', { class: 'secundario' }, 'Usa **negrita** y líneas que empiecen con "- " para listas.'),
-      campo('ed-desc', 'Descripción', f.descripcion), campo('ed-reglas', 'Reglas', f.reglas), campo('ed-premios', 'Premios', f.premios)),
+      campo('ed-desc', 'Descripción', f.descripcion), campo('ed-reglas', 'Reglas propias de este torneo (opcional)', f.reglas, 'Las reglas generales ya salen solas en todos los torneos. Escribe aquí solo lo que sea distinto, por ejemplo: - **Tema:** la regla'), campo('ed-premios', 'Premios', f.premios)),
     h('div', { class: 'fila' }, guardar, h('a', { class: 'boton boton-discreto', href: '#/admin' }, 'Cancelar')));
 
   if (t.id && t.tipo === 'final') {

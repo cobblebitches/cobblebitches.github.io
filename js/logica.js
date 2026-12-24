@@ -44,16 +44,24 @@ var Logica = (function () {
   }
 
   // ---------- Especies ----------
+  // Dos entradas de la Pokédex que por regla cuentan como el mismo Pokémon.
+  var MISMO_POKEMON = { typenull: 'silvally' };
+
   function indiceEspecies(datos) {
     var porId = {};
     var lista = [];
     (datos && datos.lista || []).forEach(function (e, orden) {
-      var esp = { id: e[0], nombre: e[1], base: e[2], dex: e[3], cat: e[4], sub: e[5], tipos: (e[6] || '').split('/').filter(Boolean), orden: orden };
+      var esp = { id: e[0], nombre: e[1], base: MISMO_POKEMON[e[2]] || e[2], dex: e[3], cat: e[4], sub: e[5], tipos: (e[6] || '').split('/').filter(Boolean), orden: orden };
       esp.busqueda = normalizar(esp.nombre + ' ' + esp.id);
       porId[esp.id] = esp;
       lista.push(esp);
     });
     return { porId: porId, lista: lista };
+  }
+  function tomadosPorBase(tomados, indice) {
+    var r = {};
+    Object.keys(tomados || {}).forEach(function (k) { var e = especie(indice, k); r[e ? e.base : k] = tomados[k]; });
+    return r;
   }
   function especie(indice, id) { return (indice && indice.porId[id]) || null; }
   function categoria(esp) {
@@ -523,7 +531,7 @@ var Logica = (function () {
     REGLAS_DEF: REGLAS_DEF, CAL_DEF: CAL_DEF, GIMMICKS: GIMMICKS, TIPOS_TERA: TIPOS_TERA, NOMBRE_TIPO: NOMBRE_TIPO,
     PAISES: PAISES, SUBCAT: SUBCAT, ESTADOS: ESTADOS, PERU: PERU,
     mezclar: mezclar, textoSeguro: textoSeguro, claveNick: claveNick, normalizar: normalizar,
-    indiceEspecies: indiceEspecies, especie: especie, categoria: categoria, buscarEspecies: buscarEspecies,
+    indiceEspecies: indiceEspecies, tomadosPorBase: tomadosPorBase, especie: especie, categoria: categoria, buscarEspecies: buscarEspecies,
     validarJugador: validarJugador, validarEquipo: validarEquipo, validarGimmicks: validarGimmicks,
     legendariosDe: legendariosDe, puntajeEquipo: puntajeEquipo,
     epochDia: epochDia, dimensiones: dimensiones, slotInicio: slotInicio, validarCalendario: validarCalendario,

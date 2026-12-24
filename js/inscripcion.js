@@ -1,8 +1,10 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio } from './ui.js?v=7df3615d';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=7df3615d';
-import { crearCalendario } from './calendario.js?v=7df3615d';
+import { h, icono, bandera, boton, aviso, vacio, dialogo } from './ui.js?v=65d3073f';
+import { reglasDe } from './reglas.js?v=65d3073f';
+import { verReglas } from './paginas.js?v=65d3073f';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=65d3073f';
+import { crearCalendario } from './calendario.js?v=65d3073f';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -38,7 +40,7 @@ export async function paginaInscripcion(ctx, id) {
   const raiz = h('div', null, cabecera, h('div', { class: 'contenedor pila' }, pasos, errores, cuerpo));
 
   const selector = crearSelectorEquipo({
-    indice: ctx.indice, reglas: t.reglas, tomados: d.tomados, miNick: () => b.nick, valor: b.equipo,
+    indice: ctx.indice, reglas: t.reglas, tomados: L.tomadosPorBase(d.tomados, ctx.indice), miNick: () => b.nick, valor: b.equipo,
     alCambiar: (v) => { b.equipo = v; guardar(); },
   });
   // Si el admin movió las fechas, las horas del borrador que ya no existen se descartan.
@@ -116,6 +118,8 @@ export async function paginaInscripcion(ctx, id) {
       navegacion(),
     ];
   }
+
+  const leerReglas = () => dialogo({ titulo: `Reglas de ${t.nombre}`, contenido: verReglas(reglasDe(t.reglas, t.textos.reglas), 0), acciones: [{ texto: 'Cerrar', clase: 'boton-primario' }], clase: 'modal modal-largo' });
 
   // ---- Paso 2: Equipo ----
   function pasoEquipo() {
@@ -197,7 +201,8 @@ export async function paginaInscripcion(ctx, id) {
           h('div', { class: 'pila', style: 'gap:var(--s-3)' },
             check('reglas', 'Leí y acepto las reglas del torneo.'),
             check('teamLock', 'Entiendo que mi equipo queda bloqueado todo el torneo.'),
-            check('puntualidad', 'Si no llego después de 3 llamados en 10 minutos, pierdo por W.O.')),
+            check('puntualidad', 'Si no llego después de 3 llamados en 10 minutos, pierdo por W.O.'),
+            h('button', { type: 'button', class: 'boton boton-discreto', onclick: leerReglas }, icono('libro'), 'Leer las reglas')),
           h('div', { class: 'campo' }, h('label', { for: 'in-com' }, 'Comentario o duda (opcional)'), comentario))),
       trampa,
       h('div', { class: 'paso-acciones' }, h('button', { type: 'button', class: 'boton', onclick: () => irA(b.paso - 1) }, icono('izquierda'), 'Anterior'), enviar));

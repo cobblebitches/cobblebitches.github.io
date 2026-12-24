@@ -1,10 +1,11 @@
 // Páginas públicas: inicio, torneo, historial, Champions Road, galería del server y 404.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=7df3615d';
-import * as T from './tiempo.js?v=7df3615d';
-import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=7df3615d';
-import { crearCalendario } from './calendario.js?v=7df3615d';
-import { crearLlaves } from './llaves.js?v=7df3615d';
-import { verEquipo } from './equipo.js?v=7df3615d';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=65d3073f';
+import * as T from './tiempo.js?v=65d3073f';
+import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=65d3073f';
+import { crearCalendario } from './calendario.js?v=65d3073f';
+import { crearLlaves } from './llaves.js?v=65d3073f';
+import { verEquipo } from './equipo.js?v=65d3073f';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=65d3073f';
 
 const L = window.Logica;
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);
@@ -195,6 +196,10 @@ export async function paginaInicio(ctx) {
     h('div', { class: 'seccion-titulo' }, h('h2', { id: 'torneos-titulo' }, 'Torneos'), h('a', { href: '#/historial' }, 'Ver el historial completo')),
     lista.length ? h('div', { class: 'filas' }, lista.map(filaTorneo)) : vacio('calendario', 'Todavía no hay torneos', 'Cuando el admin abra uno, aparece aquí.')));
 
+  raiz.append(h('section', { class: 'seccion contenedor', 'aria-labelledby': 'reglas-titulo' },
+    h('div', { class: 'seccion-titulo' }, h('div', null, h('h2', { id: 'reglas-titulo' }, 'Reglas'), h('p', null, 'Valen para todos los torneos del server.')), h('a', { href: '#/reglas' }, 'Ver todas las reglas')),
+    verReglas(reglasDe(reglasVigentes(d)), 0)));
+
   raiz.append(h('section', { class: 'seccion contenedor', 'aria-labelledby': 'server-titulo' },
     h('div', { class: 'seccion-titulo' }, h('div', null, h('h2', { id: 'server-titulo' }, 'El server'), h('p', null, 'Todas son capturas del mundo de Cobblebitches.')), h('a', { href: '#/server' }, `Ver las ${FONDOS.length} capturas`)),
     mosaico(['tienda', 'estadio-arriba', 'cerezos', 'tundra', 'coliseo'], (f, i, img) => h('a', { class: 'galeria-item', href: '#/server', 'aria-label': f.nombre }, img, h('span', null, f.nombre)))));
@@ -280,38 +285,20 @@ function verPremios(texto) {
     h('h3', null, ORDINALES[p.puesto]), h('ul', null, p.cosas.map((x) => h('li', null, enLinea(x)))))));
 }
 
-// Reglas escritas como "- **Tema:** texto": se agrupan por momento del torneo. Con otro formato se muestran tal cual.
-const GRUPOS_REGLAS = [
-  { titulo: 'Cómo se juega', temas: /^(formato|horario|llaves|nivel)/ },
-  { titulo: 'Tu equipo', temas: /^(equipo|legendario|gimmick|team lock|evoluci|objeto|movimiento)/ },
-  { titulo: 'El día del torneo', temas: /^(puntual|desconexi|decisi|conducta|w\.?o)/ },
-];
-export function agruparReglas(texto) {
-  const lineas = String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean);
-  const grupos = GRUPOS_REGLAS.map((g) => ({ titulo: g.titulo, reglas: [] }));
-  const otras = { titulo: 'Además', reglas: [] };
-  let conTema = 0;
-  for (const l of lineas) {
-    const m = /^[-•]\s+\*\*([^*]+?)\s*:?\s*\*\*\s*:?\s*(.+)$/.exec(l);
-    if (!m) { otras.reglas.push({ tema: null, texto: l.replace(/^[-•]\s+/, '') }); continue; }
-    conTema++;
-    const i = GRUPOS_REGLAS.findIndex((g) => g.temas.test(L.normalizar(m[1])));
-    (i < 0 ? otras : grupos[i]).reglas.push({ tema: m[1], texto: m[2] });
-  }
-  if (conTema < 4) return null;
-  return grupos.concat(otras).filter((g) => g.reglas.length);
-}
-
-function verReglas(texto) {
-  const grupos = agruparReglas(texto);
-  if (!grupos) return h('div', { class: 'panel texto' }, md(texto));
-  // Las líneas sueltas, sin tema, van como nota al pie y no como un grupo más.
-  const notas = grupos.flatMap((g) => g.reglas.filter((r) => !r.tema));
-  const conTema = grupos.map((g) => ({ ...g, reglas: g.reglas.filter((r) => r.tema) })).filter((g) => g.reglas.length);
-  return h('div', { class: 'reglas' }, conTema.map((g, i) => h('details', { open: i === 0 || matchMedia('(min-width: 900px)').matches || null },
+// Reglas en grupos plegables. "abiertos": cuántos grupos se muestran abiertos de entrada.
+export function verReglas(grupos, abiertos) {
+  return h('div', { class: 'reglas' }, grupos.map((g, i) => h('details', { open: i < abiertos || null },
     h('summary', null, h('span', null, g.titulo), h('span', { class: 'pequeno tenue' }, g.reglas.length === 1 ? '1 regla' : `${g.reglas.length} reglas`)),
-    h('dl', null, g.reglas.map((r) => h('div', null, h('dt', null, r.tema), h('dd', null, enLinea(mayuscula(r.texto)))))))),
-  notas.map((n) => h('p', { class: 'reglas-nota' }, enLinea(n.texto))));
+    h('dl', null, g.reglas.map((r) => h('div', null, r.tema ? h('dt', null, r.tema) : null,
+      h('dd', null, enLinea(mayuscula(r.texto)), r.lista ? h('ul', null, r.lista.map((x) => h('li', null, enLinea(x)))) : null)))))),
+  h('p', { class: 'reglas-nota' }, NOTA_REGLAS));
+}
+const enPc = () => matchMedia('(min-width: 900px)').matches;
+
+// Los números del torneo en marcha o, si no hay, los del último.
+function reglasVigentes(d) {
+  const t = d && (d.torneos.find((x) => x.estado !== 'finalizado') || d.torneos[0]);
+  return Object.assign({}, L.REGLAS_DEF, t ? t.reglas : null);
 }
 
 function vistaInfo(ctx, d) {
@@ -337,7 +324,7 @@ function vistaInfo(ctx, d) {
   if (t.tipo === 'final') {
     raiz.append(bloque('Clasificados', d.clasificados && d.clasificados.length ? h('ul', { class: 'clasificados' }, d.clasificados.map((n) => h('li', null, n))) : h('p', { class: 'secundario' }, 'Todavía no hay clasificados.')));
   }
-  if (t.textos.reglas) raiz.append(bloque('Reglas', verReglas(t.textos.reglas)));
+  raiz.append(bloque('Reglas', verReglas(reglasDe(r, t.textos.reglas), enPc() ? 9 : 1)));
   return raiz;
 }
 
@@ -485,6 +472,19 @@ export async function paginaRoad(ctx, mesPedido) {
       h('section', { class: 'camino-grande', 'aria-label': `Camino de ${L.nombreMes(mes)}` }, h('h2', null, `Camino de ${L.nombreMes(mes)}`), caminoRoad(road)),
       comodines.length ? h('p', null, 'También van a la final como invitados: ', h('span', { class: 'oro' }, comodines.join(', ')), '.') : null,
       h('p', { class: 'pequeno secundario' }, 'Si alguien gana más de una semana ocupa un solo cupo. El admin puede sumar invitados.')));
+}
+
+// ---------- Reglas ----------
+export async function paginaReglas(ctx) {
+  ctx.fondo('estadio-arriba');
+  // El texto no depende del servidor: si tarda, se muestra ya y solo se repinta si cambian los números.
+  const pedido = ctx.leer('estado').catch(() => null);
+  const d = await Promise.race([pedido, new Promise((r) => setTimeout(() => r(null), 250))]);
+  const r = reglasVigentes(d);
+  if (!d) pedido.then((x) => { if (x && location.hash === '#/reglas' && ['maxIniciales', 'maxLegendarios', 'maxGimmicks', 'nivel', 'legendariosExclusivos', 'especiesRepetidas'].some((k) => reglasVigentes(x)[k] !== r[k])) ctx.recargar(); });
+  return h('div', null,
+    h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Reglas'), h('p', { class: 'bajada', style: 'max-width:56ch' }, 'Valen para todos los torneos del server. Si un torneo tiene alguna regla propia, sale en su página.')),
+    h('div', { class: 'contenedor seccion' }, verReglas(reglasDe(r), enPc() ? 9 : 1)));
 }
 
 // ---------- El server (galería) ----------

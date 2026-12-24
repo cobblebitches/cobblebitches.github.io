@@ -1,7 +1,7 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js?v=7df3615d';
-import * as T from './tiempo.js?v=7df3615d';
+import { h, icono, reemplazar } from './ui.js?v=65d3073f';
+import * as T from './tiempo.js?v=65d3073f';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
