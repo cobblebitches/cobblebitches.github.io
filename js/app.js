@@ -1,10 +1,13 @@
 // Arranque: rutas, fondo de capturas, menú y manejo de errores.
-import { crearApi } from './api.js?v=11c107ce';
-import { h, icono, cargando, vacio, boton } from './ui.js?v=11c107ce';
-import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=11c107ce';
-import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaNoEncontrada } from './paginas.js?v=11c107ce';
-import { paginaInscripcion } from './inscripcion.js?v=11c107ce';
-import { paginaAdmin } from './admin.js?v=11c107ce';
+import { crearApi } from './api.js?v=df5da587';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=df5da587';
+import { limpiarBorradores } from './borrador.js?v=df5da587';
+import { hace } from './tiempo.js?v=df5da587';
+import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=df5da587';
+import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaPrivacidad, paginaNoEncontrada } from './paginas.js?v=df5da587';
+import { paginaInscripcion } from './inscripcion.js?v=df5da587';
+import { paginaAdmin } from './admin.js?v=df5da587';
+import { guardarLlave } from './llave.js?v=df5da587';
 
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');
@@ -15,24 +18,49 @@ let turno = 0;
 let yaNavego = false; // en la primera carga no se mueve el foco: no hubo navegación que anunciar
 let claveFondo = null;
 let pase = null;
+let lecturas = []; // lo que muestra la página actual, para mantenerlo al día
 
 const ctx = {
-  api: crearApi(config),
+  api: crearApi(config, () => pintarAntiguedad()),
   config,
   indice: window.Logica.indiceEspecies(window.CB_ESPECIES),
   alSalir: (fn) => limpiezas.push(fn),
   navegar(hash) { if (location.hash === hash) render(true); else location.hash = hash; },
   recargar() { render(true); },
   fondo: ponerFondo,
+  sinGuardar: null, // función que dice si hay cambios sin guardar (editor del admin)
   editando: false, // mientras alguien edita, lo nuevo del servidor no le repinta la página
   // Datos para una página: al instante si ya se vieron, y se repinta sola si cambiaron.
   leer(accion, params) {
     const mio = turno;
+    if (!lecturas.some((x) => x.accion === accion)) lecturas.push({ accion, params });
     // Si justo está escribiendo, el cambio espera a que termine en vez de perderse.
     const repintar = () => { if (mio !== turno) return; if (ocupado()) setTimeout(repintar, 3000); else render(true); };
     return ctx.api.leer(accion, params, repintar);
   },
 };
+
+// ---------- Al día ----------
+const CADA = 45000;
+const VIEJO = 5 * 60000;
+const barraVieja = h('div', { class: 'datos-viejos', role: 'status', hidden: true });
+document.body.append(barraVieja);
+
+function pintarAntiguedad() {
+  const ms = Math.max(0, ...lecturas.map((x) => ctx.api.antiguedad(x.accion, x.params)));
+  barraVieja.hidden = ms < VIEJO;
+  if (ms >= VIEJO) barraVieja.textContent = `Datos de ${hace(Date.now() - ms)}. ${navigator.onLine === false ? 'No tienes conexión.' : 'Buscando lo último.'}`;
+}
+
+// Al volver a la app y cada 45 segundos. Si algo cambió, la página se repinta sola.
+function refrescar() {
+  if (document.visibilityState !== 'visible') return;
+  pintarAntiguedad();
+  if (!ocupado()) lecturas.forEach((x) => ctx.leer(x.accion, x.params).catch(() => { /* se reintenta en la próxima vuelta */ }));
+}
+setInterval(refrescar, CADA);
+document.addEventListener('visibilitychange', refrescar);
+window.addEventListener('online', refrescar);
 
 function ocupado() {
   if (ctx.editando || document.querySelector('dialog[open]')) return true;
@@ -82,6 +110,16 @@ function ponerFondo(slugs, opciones = {}) {
 // ---------- Rutas ----------
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 
+// Enlace personal (#/t/ID/mi-enlace/NICK/CLAVE): guarda el acceso y quita la clave de la barra y del historial.
+function abrirEnlacePersonal(p) {
+  let id;
+  try { id = decodeURIComponent(p[1]); } catch (e) { return; }
+  if (guardarLlave(id, p[3] || '', p[4] || '')) {
+    try { sessionStorage.setItem('cb-editar', id); } catch (e) { /* sin almacenamiento */ }
+  }
+  history.replaceState(null, '', `#/t/${p[1]}/disponibilidad`);
+}
+
 function marcarNav(p) {
   const seccion = !p.length || p[0] === 't' ? 'torneos' : p[0];
   document.querySelectorAll('.nav a[data-seccion]').forEach((a) => {
@@ -99,11 +137,14 @@ function paginaError(e) {
     h('div', { class: 'fila' }, boton('Reintentar', { clase: 'boton-primario', icono: 'recargar', alPulsar: () => render(true) }), boton('Ir al Discord', { href: config.DISCORD, externo: true }))));
 }
 
-async function render(forzado) {
+async function render(forzado, reintento) {
   const mio = ++turno;
   limpiezas.forEach((fn) => { try { fn(); } catch (e) { /* nada */ } });
   limpiezas = [];
   ctx.editando = false;
+  ctx.sinGuardar = null;
+  lecturas = [];
+  if (partes()[0] === 't' && partes()[2] === 'mi-enlace') abrirEnlacePersonal(partes());
   const p = partes();
   const ruta = p.slice(0, 2).join('/');
   const cambioDePagina = ruta !== rutaActual;
@@ -118,9 +159,12 @@ async function render(forzado) {
     else if (p[0] === 'road') el = await paginaRoad(ctx, p[1]);
     else if (p[0] === 'reglas') el = await paginaReglas(ctx);
     else if (p[0] === 'server') el = await paginaServer(ctx);
+    else if (p[0] === 'privacidad') el = await paginaPrivacidad(ctx);
     else if (p[0] === 'admin') el = await paginaAdmin(ctx, p.slice(1));
     else el = await paginaNoEncontrada(ctx);
   } catch (e) {
+    // Un error al dibujar puede venir de una copia dañada: se borran las copias y se pide todo de nuevo, una vez.
+    if (!e.codigo && !reintento && mio === turno) { clearTimeout(indicador); ctx.api.olvidar(); render(forzado, true); return; }
     el = e.codigo === 'no-existe' ? await paginaNoEncontrada(ctx) : paginaError(e);
     if (!e.codigo) console.error(e);
   }
@@ -140,6 +184,7 @@ async function render(forzado) {
     if (h1 && yaNavego) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   }
   yaNavego = true;
+  pintarAntiguedad();
 }
 
 // ---------- Menú móvil ----------
@@ -174,5 +219,23 @@ function adelantarEnlace(e) {
 document.addEventListener('pointerenter', adelantarEnlace, { capture: true, passive: true });
 document.addEventListener('touchstart', adelantarEnlace, { capture: true, passive: true });
 
+// ---------- Cambios sin guardar ----------
+document.addEventListener('click', async (e) => {
+  const a = ctx.sinGuardar && e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || !ctx.sinGuardar()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const salir = await dialogo({
+    titulo: 'Tienes cambios sin guardar', contenido: h('p', null, 'Si sales ahora, se pierde lo que escribiste.'),
+    acciones: [{ texto: 'Salir sin guardar', clase: 'boton-discreto boton-peligro', valor: true }, { texto: 'Seguir editando', clase: 'boton-primario', valor: false }],
+  });
+  if (!salir) return;
+  if (ctx.sinGuardar) ctx.sinGuardar(true); // descarta el borrador
+  ctx.sinGuardar = null;
+  ctx.navegar(a.getAttribute('href'));
+}, true);
+window.addEventListener('beforeunload', (e) => { if (ctx.sinGuardar && ctx.sinGuardar()) e.preventDefault(); });
+
+limpiarBorradores();
 window.addEventListener('hashchange', () => render(false));
 render(false);

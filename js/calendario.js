@@ -1,7 +1,7 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js?v=11c107ce';
-import * as T from './tiempo.js?v=11c107ce';
+import { h, icono, reemplazar } from './ui.js?v=df5da587';
+import * as T from './tiempo.js?v=df5da587';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
@@ -22,6 +22,16 @@ export function crearCalendario(op) {
   const todos = [];
   for (let d = 0; d < dim.dias; d++) for (let f = 0; f < dim.filas; f++) todos.push(L.slotInicio(cal, d, f));
 
+  // Con el dedo, deslizar mueve la página y un toque marca una hora. Pintar arrastrando es opcional.
+  const tactil = modo === 'pintar' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  let arrastrar = false;
+
+  // Al marcar horarios, lo que ya pasó no se puede elegir.
+  const ahora = Date.now();
+  const pasada = (s) => modo === 'pintar' && L.bloquePaso(cal, s, ahora);
+  todos.forEach((s) => { if (pasada(s)) seleccion.delete(s); });
+  const hayPasadas = todos.some(pasada);
+
   const conDetalle = modo === 'grupo' && op.detalle !== false;
   const raiz = h('div', { class: 'cal-envoltura' + (conDetalle ? ' con-detalle' : '') + (dim.dias <= 3 ? ' compacto' : ''), style: `--dias:${dim.dias}` });
   const izquierda = h('div', { class: 'pila' });
@@ -32,9 +42,16 @@ export function crearCalendario(op) {
   const cuenta = h('span', { class: 'cal-cuenta', 'aria-live': 'polite' });
   const rapidas = modo === 'pintar' ? h('div', { class: 'cal-rapidas' }, cuenta,
     h('button', { type: 'button', class: 'boton boton-chico', onclick: () => ponerTodo(true) }, 'Marcar todo'),
-    h('button', { type: 'button', class: 'boton boton-chico', onclick: () => ponerTodo(false) }, 'Limpiar')) : null;
+    h('button', { type: 'button', class: 'boton boton-chico', onclick: () => ponerTodo(false) }, 'Limpiar'),
+    tactil ? h('button', { type: 'button', class: 'boton boton-chico', 'aria-pressed': 'false', onclick: (e) => {
+      arrastrar = !arrastrar;
+      grid.classList.toggle('arrastrar', arrastrar);
+      e.currentTarget.setAttribute('aria-pressed', String(arrastrar));
+      dibujarLeyenda();
+    } }, 'Pintar arrastrando') : null) : null;
   if (rapidas) izquierda.append(rapidas);
-  izquierda.append(nav, h('div', { style: 'overflow-x:auto' }, grid), leyenda);
+  const cambioHora = h('p', { class: 'pequeno oro', hidden: true });
+  izquierda.append(nav, cambioHora, h('div', { style: 'overflow-x:auto' }, grid), leyenda);
   raiz.append(izquierda);
   if (detalle) raiz.append(detalle);
 
@@ -75,7 +92,7 @@ export function crearCalendario(op) {
     }
     for (let f = 0; f < dim.filas; f++) {
       const ref = L.slotInicio(cal, dias[0], f);
-      const rel = L.diaRelativo(ref, T.offset(zona));
+      const rel = L.diaRelativo(ref, T.offset(zona, ref));
       const partesHora = T.hora(ref, zona).split('\u00a0');
       const textoHora = [h('span', null, partesHora[0], rel ? h('sup', { title: rel > 0 ? 'Del día siguiente' : 'Del día anterior' }, rel > 0 ? '+1' : '−1') : null), h('small', null, partesHora.slice(1).join('\u00a0'))];
       hijos.push(modo === 'pintar'
@@ -87,7 +104,8 @@ export function crearCalendario(op) {
         let etiqueta = T.fechaHora(s, zona);
         if (modo === 'pintar') {
           if (seleccion.has(s)) clases.push('sel');
-          etiqueta += seleccion.has(s) ? ': puedes' : ': no puedes';
+          if (pasada(s)) clases.push('pasada');
+          etiqueta += pasada(s) ? ': ya pasó' : seleccion.has(s) ? ': puedes' : ': no puedes';
         } else {
           const c = mapa.celdas[d][f];
           const nv = nivel(c.n, mapa.total);
@@ -99,11 +117,12 @@ export function crearCalendario(op) {
         if (activa === s) clases.push('activa');
         hijos.push(h('button', {
           type: 'button', class: clases.join(' '), role: 'gridcell', 'aria-label': etiqueta,
-          'aria-pressed': modo === 'pintar' ? String(seleccion.has(s)) : null, tabindex: '-1',
+          'aria-pressed': modo === 'pintar' ? String(seleccion.has(s)) : null, 'aria-disabled': pasada(s) ? 'true' : null, tabindex: '-1',
           dataset: { s: String(s), d: String(d), f: String(f) },
         }));
       }
     }
+    avisarCambioDeHora(dias);
     grid.replaceChildren(...hijos);
     const primera = grid.querySelector('.celda');
     if (primera) primera.tabIndex = 0;
@@ -113,6 +132,18 @@ export function crearCalendario(op) {
     contar();
   }
 
+  // La columna de horas vale para el primer día: si la zona cambia la hora dentro de la semana, se dice.
+  function avisarCambioDeHora(dias) {
+    const base = T.offset(zona, L.slotInicio(cal, dias[0], 0));
+    const dia = dias.find((d) => T.offset(zona, L.slotInicio(cal, d, 0)) !== base);
+    cambioHora.hidden = dia === undefined;
+    if (dia === undefined) return;
+    const dif = (T.offset(zona, L.slotInicio(cal, dia, 0)) - base) / 60;
+    const donde = zona === 'local' ? 'tu zona' : (T.ZONAS.find((z) => z.id === zona) || T.ZONAS[0]).nombre;
+    const horas = String(Math.abs(dif)).replace('.', ',') + (Math.abs(dif) === 1 ? ' hora' : ' horas');
+    cambioHora.textContent = `Cambia la hora en ${donde}: desde el ${L.formatoDia(L.slotInicio(cal, dia, 0), L.PERU)} es ${horas} ${dif < 0 ? 'menos' : 'más'} de lo que dice la columna. Toca una casilla para ver su hora exacta.`;
+  }
+
   function contar() {
     if (modo !== 'pintar') return;
     const horas = todos.filter((s) => seleccion.has(s)).length * (cal.bloque / 60);
@@ -120,14 +151,14 @@ export function crearCalendario(op) {
   }
 
   function ponerTodo(marcar) {
-    if (marcar) todos.forEach((s) => seleccion.add(s)); else seleccion.clear();
+    if (marcar) todos.forEach((s) => { if (!pasada(s)) seleccion.add(s); }); else seleccion.clear();
     dibujar();
     op.alCambiar && op.alCambiar(seleccion);
   }
 
   function dibujarLeyenda() {
     if (modo === 'pintar') {
-      reemplazar(leyenda, h('span', { class: 'cal-escala' }, h('i', { style: 'background:var(--c-accent)' })), h('span', { class: 'cal-ayuda' }, 'Puedes jugar. Arrastra para marcar varias horas. Toca un día o una hora para marcar la fila entera. En celular, desliza sobre las horas para bajar la página.'));
+      reemplazar(leyenda, h('span', { class: 'cal-escala' }, h('i', { style: 'background:var(--c-accent)' })), h('span', { class: 'cal-ayuda' }, (tactil ? (arrastrar ? 'Desliza el dedo sobre las casillas para marcar varias. Para volver a mover la página, apaga "Pintar arrastrando".' : 'Puedes jugar. Toca una casilla para marcarla, o un día o una hora para marcar la fila entera.') : 'Puedes jugar. Arrastra para marcar varias horas. Toca un día o una hora para marcar la fila entera.') + (hayPasadas ? ' Las casillas rayadas son horas que ya pasaron.' : '')));
       return;
     }
     const total = mapa ? mapa.total : 0;
@@ -159,7 +190,9 @@ export function crearCalendario(op) {
       op.alTocar ? h('p', { class: 'pequeno oro' }, 'Toca la casilla para fijarla como hora oficial.') : null);
   }
 
-  function alternar(slots) {
+  function alternar(lista) {
+    const slots = lista.filter((s) => !pasada(s));
+    if (!slots.length) return;
     const todos = slots.every((s) => seleccion.has(s));
     slots.forEach((s) => (todos ? seleccion.delete(s) : seleccion.add(s)));
     dibujar();
@@ -168,8 +201,10 @@ export function crearCalendario(op) {
 
   // ---- Pintar arrastrando (mouse, dedo o lápiz) ----
   let pintando = null;
+  let toque = false; // el dedo tocó una casilla sin estar pintando: la marca el clic, si no fue un deslizamiento
   function aplicar(c) {
     const s = Number(c.dataset.s);
+    if (pasada(s)) return;
     if (pintando === 'agregar') seleccion.add(s); else seleccion.delete(s);
     c.classList.toggle('sel', seleccion.has(s));
     c.setAttribute('aria-pressed', String(seleccion.has(s)));
@@ -179,6 +214,8 @@ export function crearCalendario(op) {
     const c = e.target.closest('.celda');
     if (!c) return;
     if (modo !== 'pintar') return;
+    toque = e.pointerType !== 'mouse' && !arrastrar;
+    if (toque) return;
     e.preventDefault();
     pintando = seleccion.has(Number(c.dataset.s)) ? 'quitar' : 'agregar';
     aplicar(c);
@@ -204,7 +241,12 @@ export function crearCalendario(op) {
     if (!c) return;
     const s = Number(c.dataset.s);
     if (modo === 'pintar') {
-      if (e.detail === 0) { pintando = seleccion.has(s) ? 'quitar' : 'agregar'; aplicar(c); terminar(); }
+      if (e.detail === 0 || toque) {
+        toque = false;
+        pintando = seleccion.has(s) ? 'quitar' : 'agregar';
+        aplicar(c);
+        terminar();
+      }
       return;
     }
     activa = s;
