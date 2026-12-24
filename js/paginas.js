@@ -1,11 +1,13 @@
 // Páginas públicas: inicio, torneo, historial, Champions Road, galería del server y 404.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=11c107ce';
-import * as T from './tiempo.js?v=11c107ce';
-import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=11c107ce';
-import { crearCalendario } from './calendario.js?v=11c107ce';
-import { crearLlaves } from './llaves.js?v=11c107ce';
-import { verEquipo } from './equipo.js?v=11c107ce';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=11c107ce';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=df5da587';
+import * as T from './tiempo.js?v=df5da587';
+import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=df5da587';
+import { crearCalendario } from './calendario.js?v=df5da587';
+import { crearLlaves } from './llaves.js?v=df5da587';
+import { verEquipo } from './equipo.js?v=df5da587';
+import { borrarTodoLoGuardado } from './borrador.js?v=df5da587';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=df5da587';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=df5da587';
 
 const L = window.Logica;
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);
@@ -248,13 +250,6 @@ export async function paginaTorneo(ctx, id, pestana) {
   else if (pestana === 'llaves') contenido.append(vistaLlaves(ctx, d));
   else contenido.append(vistaInfo(ctx, d));
 
-  // Revisa cada tanto si algo cambió; si cambió, la página se repinta sola.
-  if (pestana !== 'info' && t.estado !== 'finalizado') {
-    const intervalo = setInterval(() => {
-      if (document.visibilityState === 'visible' && !ctx.editando) ctx.leer('torneo', { id }).catch(() => { /* se reintenta en la próxima vuelta */ });
-    }, 40000);
-    ctx.alSalir(() => clearInterval(intervalo));
-  }
   return raiz;
 }
 
@@ -328,6 +323,8 @@ function vistaInfo(ctx, d) {
   return raiz;
 }
 
+const nombreEspecie = (ctx, id) => { const e = L.especie(ctx.indice, id); return e ? e.nombre : id; };
+
 function vistaInscritos(ctx, d) {
   const t = d.torneo;
   if (!d.inscritos.length) {
@@ -344,12 +341,11 @@ function vistaInscritos(ctx, d) {
       h('span', { class: 'pequeno tenue' }, T.hace(i.creado))),
     t.equiposVisibles && i.equipo ? h('details', null, h('summary', null, 'Ver equipo'), h('div', { style: 'margin-top:var(--s-3)' }, verEquipo(i.equipo, i.gimmicks, ctx.indice))) : null)));
   return h('div', { class: 'pila' },
-    t.equiposVisibles ? null : h('div', { class: 'aviso aviso-oro' }, icono('ojo'), h('p', null, 'Los equipos completos se muestran cuando se publican las llaves. Mientras tanto solo se ven los legendarios, porque son exclusivos.')),
+    t.equiposVisibles ? null : h('div', { class: 'aviso aviso-oro' }, icono('ojo'), h('p', null, 'Los equipos completos se muestran cuando se publican las llaves. Mientras tanto solo se ve qué legendarios ya están tomados, sin decir de quién son.')),
     tomados.length && t.reglas.legendariosExclusivos ? h('section', { class: 'bloque' }, h('h2', null, 'Legendarios tomados'),
-      h('dl', { class: 'tomados' }, tomados.map(([base, nick]) => {
-        const e = L.especie(ctx.indice, base);
-        return h('div', null, h('dt', null, e ? e.nombre : base), h('dd', null, nick));
-      }))) : null,
+      t.equiposVisibles
+        ? h('dl', { class: 'tomados' }, tomados.map(([base, nick]) => h('div', null, h('dt', null, nombreEspecie(ctx, base)), h('dd', null, nick))))
+        : h('p', null, tomados.map(([base]) => nombreEspecie(ctx, base)).join(', '))) : null,
     lista);
 }
 
@@ -357,7 +353,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
   const t = d.torneo;
   const raiz = h('div', { class: 'pila' });
   const puedeEditar = (t.estado === 'abierto' || t.estado === 'cerrado') && !t.horaOficial && d.inscritos.length > 0;
-  const mejores = L.mejoresHorarios(t.calendario, d.inscritos, 3);
+  const mejores = L.mejoresHorarios(t.calendario, d.inscritos, 3, t.estado === 'finalizado' ? 0 : Date.now());
   if (t.horaOficial) raiz.append(h('div', { class: 'aviso aviso-oro' }, icono('estrella'), h('p', null, h('strong', null, 'Hora oficial: '), T.enAmbasZonas(t.horaOficial))));
   else if (!d.inscritos.length) raiz.append(h('div', { class: 'aviso' }, icono('info'), h('p', null, 'El calendario se llena a medida que la gente se inscribe y marca sus horarios.')));
 
@@ -367,7 +363,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
       h('div', null, h('h2', null, 'Mejores horarios'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, `Donde más gente puede jugar las ${horas % 1 ? horas.toFixed(1) : horas} horas que dura el torneo.`)),
       h('div', { class: 'mejores' }, mejores.map((m, i) => h('div', { class: 'mejor-item' },
         h('span', { class: 'num' }, String(i + 1)),
-        h('span', { class: 'cuando' }, h('span', null, `${mayuscula(L.formatoDiaLargo(m.inicio, L.PERU).replace(/ de .*$/, ''))}, ${L.formatoHora(m.inicio, L.PERU)}`), h('small', null, `${L.formatoHora(m.inicio, -180)} en Argentina y Chile`)),
+        h('span', { class: 'cuando' }, h('span', null, `${mayuscula(L.formatoDiaLargo(m.inicio, L.PERU).replace(/ de .*$/, ''))}, ${L.formatoHora(m.inicio, L.PERU)}`), h('small', null, T.enVecinos(m.inicio))),
         h('span', { class: 'verde' }, `${m.n} de ${d.inscritos.length}`))))));
   }
 
@@ -376,21 +372,36 @@ function vistaDisponibilidad(ctx, d, alEditar) {
 
   if (puedeEditar) {
     const zonaEdicion = h('section', { class: 'panel', id: 'mis-horarios' });
-    const empezar = () => {
+    const cancelar = () => { alEditar(false); dibujarInicio(); };
+    const empezar = async () => {
+      const guardado = leerLlave(t.id);
+      if (!guardado) { pedirPin(); return; }
+      alEditar(true);
+      try {
+        const r = await ctx.api.post('disponibilidad', { torneoId: t.id, ...guardado, soloVerificar: true });
+        editar(r.nick, { llave: guardado.llave }, r.disponibilidad);
+      } catch (err) {
+        if (err.codigo === 'llave') { olvidarLlave(t.id); pedirPin(); }
+        else alEditar(false);
+        avisoError(err.message);
+      }
+    };
+    const pedirPin = () => {
       const nick = h('input', { type: 'text', id: 'ed-nick', autocomplete: 'username', maxlength: '16', required: true });
-      const pin = h('input', { type: 'password', id: 'ed-pin', inputmode: 'numeric', pattern: '[0-9]{4}', maxlength: '4', autocomplete: 'current-password', required: true });
+      const pin = h('input', { type: 'text', class: 'pin', id: 'ed-pin', inputmode: 'numeric', pattern: '[0-9]{4,6}', maxlength: '6', autocomplete: 'off', required: true });
       const enviar = h('button', { type: 'submit', class: 'boton boton-primario' }, 'Continuar');
       const form = h('form', { class: 'formulario' },
         h('div', { class: 'doble' },
           h('div', { class: 'campo' }, h('label', { for: 'ed-nick' }, 'Tu nick'), nick),
-          h('div', { class: 'campo' }, h('label', { for: 'ed-pin' }, 'Tu PIN'), pin, h('span', { class: 'ayuda' }, 'El PIN de 4 números que elegiste al inscribirte. Si lo olvidaste, pídele al admin que lo reinicie.'))),
-        h('div', { class: 'fila' }, enviar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: () => { alEditar(false); dibujarInicio(); } }, 'Cancelar')));
+          h('div', { class: 'campo' }, h('label', { for: 'ed-pin' }, 'Tu PIN'), pin, h('span', { class: 'ayuda' }, 'El que elegiste al inscribirte. Si lo olvidaste, pídele al admin que lo reinicie.'))),
+        h('div', { class: 'fila' }, enviar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: cancelar }, 'Cancelar')));
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         enviar.disabled = true; enviar.classList.add('cargando');
         try {
           const r = await ctx.api.post('disponibilidad', { torneoId: t.id, nick: nick.value.trim(), pin: pin.value, soloVerificar: true });
-          editar(r.nick, pin.value, r.disponibilidad);
+          guardarLlave(t.id, r.nick, r.llave || '');
+          editar(r.nick, { pin: pin.value }, r.disponibilidad);
         } catch (err) {
           avisoError(err.message);
           enviar.disabled = false; enviar.classList.remove('cargando');
@@ -400,7 +411,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
       alEditar(true);
       nick.focus();
     };
-    const editar = (nick, pin, rangos) => {
+    const editar = (nick, acceso, rangos) => {
       const sel = L.slotsDesdeRangos(t.calendario, rangos);
       const cal = crearCalendario({ cal: t.calendario, modo: 'pintar', seleccion: sel });
       const guardar = h('button', { type: 'button', class: 'boton boton-primario' }, icono('check'), 'Guardar mis horarios');
@@ -409,7 +420,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
         if (!rang.length) { avisoError('Marca al menos una hora en la que puedas jugar.'); return; }
         guardar.disabled = true; guardar.classList.add('cargando');
         try {
-          await ctx.api.post('disponibilidad', { torneoId: t.id, nick, pin, disponibilidad: rang });
+          await ctx.api.post('disponibilidad', { torneoId: t.id, nick, ...acceso, disponibilidad: rang });
           aviso('Horarios guardados', 'Ya aparecen en el calendario de todos.', { icono: 'calendario' });
           alEditar(false);
           ctx.recargar();
@@ -419,12 +430,13 @@ function vistaDisponibilidad(ctx, d, alEditar) {
         }
       });
       zonaEdicion.replaceChildren(h('h2', null, `Horarios de ${nick}`), h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-4)' }, 'Pinta en verde las horas en que puedes jugar y guarda.'), cal.el,
-        h('div', { class: 'fila', style: 'margin-top:var(--s-4)' }, guardar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: () => { alEditar(false); dibujarInicio(); } }, 'Cancelar')));
+        h('div', { class: 'fila', style: 'margin-top:var(--s-4)' }, guardar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: cancelar }, 'Cancelar'),
+          acceso.llave ? h('button', { type: 'button', class: 'boton boton-discreto', onclick: () => { olvidarLlave(t.id); pedirPin(); } }, `No soy ${nick}`) : null));
     };
     const dibujarInicio = () => zonaEdicion.replaceChildren(
       h('div', { class: 'fila', style: 'justify-content:space-between' },
         h('div', null, h('h2', null, '¿Ya estás inscrito?'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, 'Puedes cambiar tus horarios con tu nick y tu PIN hasta que se fije la hora oficial.')),
-        h('button', { type: 'button', class: 'boton', onclick: empezar }, icono('lapiz'), 'Cambiar mis horarios')));
+        boton('Cambiar mis horarios', { icono: 'lapiz', alPulsar: empezar })));
     dibujarInicio();
     raiz.append(zonaEdicion);
     let pedido = false;
@@ -449,16 +461,31 @@ export async function paginaHistorial(ctx) {
   ctx.fondo('coliseo');
   const d = await ctx.leer('estado');
   const fin = d.torneos.filter((t) => t.estado === 'finalizado');
+  const filas = h('div', { class: 'filas' }, fin.map(filaTorneo));
+  let quedan = d.anteriores || 0;
+  let pagina = 0;
+  // El resumen trae los más recientes; los demás se piden por tandas.
+  const mas = quedan ? h('div', { style: 'margin-top:var(--s-5)' }, boton('Ver torneos anteriores', { icono: 'abajo', alPulsar: async () => {
+    try {
+      const r = await ctx.api.get('historial', { pagina: String(pagina + 1) });
+      pagina++;
+      quedan = r.quedan;
+      filas.append(...r.torneos.map(filaTorneo));
+      if (!quedan) mas.remove();
+    } catch (e) { avisoError(e.message); }
+  } })) : null;
   return h('div', null,
     h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Historial'), h('p', { class: 'secundario' }, 'Todos los torneos que ya se jugaron, con su podio.')),
-    h('div', { class: 'contenedor' }, fin.length ? h('div', { class: 'filas' }, fin.map(filaTorneo)) : vacio('trofeo', 'Todavía no hay torneos terminados', 'El primer campeón aparece aquí.')));
+    h('div', { class: 'contenedor' }, fin.length ? [filas, mas] : vacio('trofeo', 'Todavía no hay torneos terminados', 'El primer campeón aparece aquí.')));
 }
 
 // ---------- Champions Road ----------
 export async function paginaRoad(ctx, mesPedido) {
   ctx.fondo('estadio-afuera');
   const d = await ctx.leer('estado');
-  const meses = [...new Set(d.torneos.filter((t) => t.mes && (t.estado === 'finalizado' || t.tipo === 'final')).map((t) => t.mes).concat(d.road.mes))].sort().reverse();
+  // Con muchos torneos, el mes más viejo del resumen puede venir incompleto: no se ofrece.
+  const cortado = d.anteriores ? d.torneos[d.torneos.length - 1].mes : null;
+  const meses = [...new Set(d.torneos.filter((t) => t.mes && t.mes !== cortado && (t.estado === 'finalizado' || t.tipo === 'final')).map((t) => t.mes).concat(d.road.mes))].sort().reverse();
   const mes = meses.includes(mesPedido) ? mesPedido : d.road.mes;
   const road = L.championsRoad(d.torneos, mes);
   const campeones = new Set(road.campeones.map((c) => L.claveNick(c.nick)));
@@ -485,6 +512,22 @@ export async function paginaReglas(ctx) {
   return h('div', null,
     h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Reglas'), h('p', { class: 'bajada', style: 'max-width:56ch' }, 'Valen para todos los torneos del server. Si un torneo tiene alguna regla propia, sale en su página.')),
     h('div', { class: 'contenedor seccion' }, verReglas(reglasDe(r), enPc() ? 9 : 1)));
+}
+
+// ---------- Privacidad ----------
+export async function paginaPrivacidad(ctx) {
+  ctx.fondo('noche');
+  const bloque = (titulo, ...hijos) => h('section', { class: 'bloque' }, h('h2', null, titulo), hijos);
+  const puntos = (...xs) => h('ul', null, xs.map((x) => h('li', null, enLinea(x))));
+  return h('div', null,
+    h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Privacidad'), h('p', { class: 'bajada', style: 'max-width:56ch' }, 'Qué datos usa la página de torneos, quién los ve y cuánto duran.')),
+    h('div', { class: 'contenedor seccion info-torneo' },
+      bloque('Qué es público', puntos('Tu nick, tu país y los horarios que marcas, desde que te inscribes.', 'Tu equipo y tus gimmicks, cuando se publican las llaves.', 'Tus resultados. El aviso de tu inscripción (nick y país) también sale en el Discord del server.')),
+      bloque('Qué ve solo el admin', puntos('Tu usuario de Discord y tu comentario. Se usan para avisarte de tu partida y organizar el torneo.', 'El PIN que eliges no lo ve nadie, ni el admin: se guarda transformado y no se puede leer. Si lo olvidas, el admin te crea otro.')),
+      bloque('Dónde y cuánto tiempo', puntos('Todo se guarda en una hoja de cálculo de Google que maneja el admin.', 'Tu Discord, tu comentario y tu PIN se borran unos **30 días** después del torneo.', 'Tu nick, tu equipo y tus resultados se quedan en el historial.', 'Lo que ya se publicó en Discord no se borra desde aquí.')),
+      bloque('Tus opciones', h('p', null, 'Para ver, corregir o borrar tus datos, escríbele al admin en ', h('a', { href: ctx.config.DISCORD, target: '_blank', rel: 'noopener noreferrer' }, 'el Discord del server'), '.'),
+        h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para cambiar horarios y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
+        h('div', null, boton('Borrar lo guardado en este navegador', { icono: 'papelera', alPulsar: () => { borrarTodoLoGuardado(); aviso('Listo', 'Se borró lo guardado en este navegador.', { icono: 'papelera' }); } })))));
 }
 
 // ---------- El server (galería) ----------

@@ -31,16 +31,32 @@ var Logica = (function () {
 
   // ---------- Texto ----------
   function textoSeguro(s, max, multilinea) {
-    var t = s === null || s === undefined ? '' : String(s);
-    t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮]/g, '');
+    var t = s === null || s === undefined || typeof s === 'object' || typeof s === 'function' ? '' : String(s);
+    t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0]/g, ''); // de control e invisibles
     t = t.replace(/\r\n?/g, '\n');
     if (!multilinea) t = t.replace(/[\n\t]+/g, ' ');
     t = t.trim();
-    return max ? t.slice(0, max) : t;
+    return max ? t.slice(0, max).replace(/[\ud800-\udbff]$/, '') : t; // sin partir un emoji por la mitad
   }
   function claveNick(nick) { return String(nick || '').trim().toLowerCase(); }
   function normalizar(s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  // ---------- Texto que no debe volverse fórmula (hoja de cálculo y CSV) ----------
+  var INVISIBLES = '[\\s\\u00ad\\u061c\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufeff]*';
+  var OPERADOR = '[=+\\-@\\uff1d\\uff0b\\uff0d\\uff20]';
+  var FORMULA_AL_INICIO = new RegExp('^' + INVISIBLES + OPERADOR);
+  var FORMULA_TRAS_SEPARADOR = new RegExp('([;,|"\\t\\r\\n])(' + INVISIBLES + ')(?=' + OPERADOR + ')', 'g');
+  function sinFormula(v) { return typeof v === 'string' && FORMULA_AL_INICIO.test(v) ? "'" + v : v; }
+  // Según el idioma, Excel separa con ; y una celda nueva puede empezar a mitad del texto: también se protege ahí.
+  function csv(filas) {
+    return '\ufeff' + filas.map(function (f) {
+      return f.map(function (v) {
+        var s = sinFormula(String(v === null || v === undefined ? '' : v)).replace(FORMULA_TRAS_SEPARADOR, "$1$2'");
+        return '"' + s.replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\r\n');
   }
 
   // ---------- Especies ----------
@@ -63,7 +79,10 @@ var Logica = (function () {
     Object.keys(tomados || {}).forEach(function (k) { var e = especie(indice, k); r[e ? e.base : k] = tomados[k]; });
     return r;
   }
-  function especie(indice, id) { return (indice && indice.porId[id]) || null; }
+  // Solo claves propias: «constructor» o «toString» existen en todo objeto y no son especies ni países.
+  function tiene(obj, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(obj, k); }
+  function especie(indice, id) { return indice && tiene(indice.porId, id) ? indice.porId[id] : null; }
+  function nombrePais(p) { return tiene(PAISES, p) ? PAISES[p] : ''; }
   function categoria(esp) {
     if (!esp) return '';
     if (esp.cat === 2) return SUBCAT[esp.sub] || 'Legendario';
@@ -86,15 +105,33 @@ var Logica = (function () {
   }
 
   // ---------- Jugador y equipo ----------
+  // Letras y números de cualquier idioma. Si el motor no conociera \p{…}, se usa una versión simple en vez de fallar.
+  function regla(completa, simple) { try { return new RegExp(completa, 'iu'); } catch (e) { return new RegExp(simple, 'i'); } }
+  var LETRA_O_NUMERO = regla('[\\p{L}\\p{N}]', '[a-z0-9\\u00c0-\\uffff]');
+  var OBJETO = regla("^[\\p{L}\\p{N} '’().,\\-+%&:/]*$", "^[a-z0-9\\u00c0-\\u024f '’().,\\-+%&:/]*$");
+  var DIRECCION = regla('://|www\\.|[\\p{L}\\p{N}]\\.\\p{L}{2,}', '://|www\\.|[a-z0-9]\\.[a-z]{2,}');
+  // PIN que cualquiera probaría primero: 000000, 123456, 654321, 121212, 123123, 112233.
+  function pinDebil(pin) {
+    var p = String(pin);
+    return /^(\d{1,3})\1+$/.test(p) || /^(?:(\d)\1)+$/.test(p) ||
+      '01234567890'.indexOf(p) >= 0 || '09876543210'.indexOf(p) >= 0;
+  }
   function validarJugador(j) {
     var e = [];
     j = j || {};
     if (!/^[A-Za-z0-9_]{3,16}$/.test(String(j.nick || ''))) e.push('El nick de Minecraft debe tener de 3 a 16 caracteres (letras, números o _).');
     var d = textoSeguro(j.discord, 60);
-    if (d.length < 2 || d.length > 40) e.push('Escribe tu usuario de Discord (de 2 a 40 caracteres).');
-    if (!PAISES[j.pais]) e.push('Elige tu país.');
-    if (!/^\d{4}$/.test(String(j.pin || ''))) e.push('El PIN debe tener 4 números.');
+    if (d.length < 2 || d.length > 40 || !LETRA_O_NUMERO.test(d)) e.push('Escribe tu usuario de Discord (de 2 a 40 caracteres).');
+    if (!nombrePais(j.pais)) e.push('Elige tu país.');
+    if (!/^\d{6}$/.test(String(j.pin || ''))) e.push('El PIN debe tener 6 números. Si la página te pide 4, recárgala.');
+    else if (pinDebil(j.pin)) e.push('Ese PIN es muy fácil de adivinar. Evita repeticiones y secuencias como 123456.');
     return e;
+  }
+
+  // Los objetos se escriben a mano (en español o inglés): solo letras, números y signos comunes, y nada que parezca una dirección.
+  function objetoValido(o) {
+    var t = textoSeguro(o);
+    return OBJETO.test(t) && !DIRECCION.test(t);
   }
 
   function validarEquipo(equipo, reglas, indice, tomados, miNick) {
@@ -114,6 +151,7 @@ var Logica = (function () {
       var esp = especie(indice, p.especie);
       if (!esp) { errores.push('Pokémon ' + (i + 1) + ': esa especie no existe en Cobblemon 1.8.4.'); return; }
       if (textoSeguro(p.objeto).length > 40) errores.push('Pokémon ' + (i + 1) + ': el objeto es demasiado largo.');
+      else if (!objetoValido(p.objeto)) errores.push('Pokémon ' + (i + 1) + ': escribe solo el nombre del objeto, sin enlaces ni símbolos.');
       if (esp.cat === 1) iniciales++;
       if (esp.cat === 2) {
         legendarios++;
@@ -141,7 +179,7 @@ var Logica = (function () {
     if (gimmicks.length > reglas.maxGimmicks) e.push('Máximo ' + reglas.maxGimmicks + ' gimmicks por equipo.');
     var vistos = {};
     gimmicks.forEach(function (g) {
-      if (!g || !GIMMICKS[g.tipo]) { e.push('Gimmick desconocido.'); return; }
+      if (!g || !tiene(GIMMICKS, g.tipo)) { e.push('Gimmick desconocido.'); return; }
       if (vistos[g.tipo]) e.push('Cada gimmick se elige una sola vez.');
       vistos[g.tipo] = true;
       var slot = g.slot;
@@ -264,7 +302,35 @@ var Logica = (function () {
     return { total: sets.length, celdas: celdas };
   }
 
-  function mejoresHorarios(cal, inscritos, cuantos) {
+  // Un bloque ya pasó cuando terminó.
+  function bloquePaso(cal, inicio, ahoraMs) { return (inicio + cal.bloque) * 60000 <= ahoraMs; }
+  function sinPasados(rangos, cal, ahoraMs) {
+    var quedan = new Set();
+    slotsDesdeRangos(cal, rangos).forEach(function (s) { if (!bloquePaso(cal, s, ahoraMs)) quedan.add(s); });
+    return rangosDesdeSlots(quedan, cal.bloque);
+  }
+  // Si las inscripciones cierran después de la primera hora votable, alguien podría votar horas que ya pasaron.
+  function cierreTarde(cal, cierre) {
+    var c = cierre ? new Date(cierre).getTime() : NaN;
+    return !isNaN(c) && c > slotInicio(cal, 0, 0) * 60000;
+  }
+
+  // Qué se pierde al cambiar el calendario: jugadores afectados, minutos marcados y quiénes se quedan sin ninguna hora.
+  function perdidaDeVotos(antes, despues, inscritos) {
+    var r = { jugadores: 0, minutos: 0, sinHoras: 0 };
+    (inscritos || []).forEach(function (i) {
+      var tenia = slotsDesdeRangos(antes, i.disponibilidad || []).size * antes.bloque;
+      var queda = slotsDesdeRangos(despues, recortarRangos(i.disponibilidad || [], antes)).size * despues.bloque;
+      if (queda >= tenia) return;
+      r.jugadores++;
+      r.minutos += tenia - queda;
+      if (!queda) r.sinHoras++;
+    });
+    return r;
+  }
+
+  // Con ahoraMs no sugiere horas que ya pasaron.
+  function mejoresHorarios(cal, inscritos, cuantos, ahoraMs) {
     cuantos = cuantos || 3;
     var dim = dimensiones(cal);
     var ventana = Math.min(Math.max(1, Math.ceil(cal.duracion / cal.bloque)), dim.filas);
@@ -272,6 +338,7 @@ var Logica = (function () {
     var candidatos = [];
     for (var d = 0; d < dim.dias; d++) {
       for (var f = 0; f + ventana <= dim.filas; f++) {
+        if (ahoraMs && bloquePaso(cal, slotInicio(cal, d, f), ahoraMs)) continue;
         var pueden = null;
         var suma = 0;
         for (var k = 0; k < ventana; k++) {
@@ -308,6 +375,11 @@ var Logica = (function () {
   function formatoDiaLargo(epochMin, offset) {
     var d = fechaCon(epochMin, offset);
     return DIAS_LARGOS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MESES_LARGOS[d.getUTCMonth()];
+  }
+  // La hora de Argentina y la de Chile juntas si coinciden. En invierno Chile tiene 1 hora menos.
+  // Los desfases (en minutos, para esa fecha) los calcula quien llama: el navegador o Apps Script.
+  function horaVecinos(epochMin, argentina, chile, poner) {
+    return argentina === chile ? poner(argentina, 'Argentina y Chile') : [poner(argentina, 'Argentina'), poner(chile, 'Chile')];
   }
   function diaRelativo(epochMin, offset) {
     return Math.floor((epochMin + offset) / 1440) - Math.floor((epochMin + PERU) / 1440);
@@ -516,7 +588,7 @@ var Logica = (function () {
     semanales.sort(function (a, b) { return String(a.fecha || a.id).localeCompare(String(b.fecha || b.id)); });
     var campeones = semanales.map(function (t) { return { nick: t.podio.campeon, torneoId: t.id, nombre: t.nombre }; });
     var final = (torneos || []).filter(function (t) { return t.tipo === 'final' && t.mes === mes; })[0] || null;
-    var vistos = {};
+    var vistos = Object.create(null); // hay nicks válidos como «constructor»
     var clasificados = [];
     campeones.map(function (c) { return c.nick; }).concat(final && final.comodines || []).forEach(function (n) {
       var k = claveNick(n);
@@ -532,7 +604,9 @@ var Logica = (function () {
 
   return {
     REGLAS_DEF: REGLAS_DEF, CAL_DEF: CAL_DEF, GIMMICKS: GIMMICKS, TIPOS_TERA: TIPOS_TERA, NOMBRE_TIPO: NOMBRE_TIPO,
-    PAISES: PAISES, SUBCAT: SUBCAT, ESTADOS: ESTADOS, PERU: PERU,
+    PAISES: PAISES, nombrePais: nombrePais, SUBCAT: SUBCAT, ESTADOS: ESTADOS, PERU: PERU,
+    sinFormula: sinFormula, csv: csv, pinDebil: pinDebil, bloquePaso: bloquePaso, sinPasados: sinPasados, cierreTarde: cierreTarde,
+    objetoValido: objetoValido, horaVecinos: horaVecinos, perdidaDeVotos: perdidaDeVotos,
     mezclar: mezclar, textoSeguro: textoSeguro, claveNick: claveNick, normalizar: normalizar,
     indiceEspecies: indiceEspecies, tomadosPorBase: tomadosPorBase, especie: especie, categoria: categoria, buscarEspecies: buscarEspecies,
     validarJugador: validarJugador, validarEquipo: validarEquipo, validarGimmicks: validarGimmicks,

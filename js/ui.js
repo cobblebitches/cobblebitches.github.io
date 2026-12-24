@@ -105,8 +105,8 @@ const BANDERAS = {
   CL: { nombre: 'Chile', pintar: (x, y) => (y >= 4 ? '#d52b1e' : x < 4 ? ((x === 1 || x === 2) && (y === 1 || y === 2) ? '#ffffff' : '#0039a6') : '#ffffff') },
 };
 export function bandera(codigo) {
+  if (!Object.prototype.hasOwnProperty.call(BANDERAS, codigo)) return null;
   const b = BANDERAS[codigo];
-  if (!b) return null;
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 12 8');
@@ -234,6 +234,13 @@ export function vacio(nombreIcono, titulo, texto, accion) {
   return h('div', { class: 'vacio panel' }, icono(nombreIcono), h('h2', null, titulo), texto ? h('p', null, texto) : null, accion || null);
 }
 
+export function descargar(nombre, contenido, tipo) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const a = h('a', { href: url, download: nombre });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 export async function copiar(texto) {
   try {
     await navigator.clipboard.writeText(texto);
@@ -250,9 +257,21 @@ export function chipEstado(t) {
   return h('span', { class: 'chip ' + clase }, texto);
 }
 
+// Mientras la acción no termina, los toques repetidos no hacen nada.
+function unaVez(accion) {
+  let ocupado = false;
+  return async (e) => {
+    if (ocupado) return;
+    const b = e && e.currentTarget;
+    ocupado = true;
+    if (b) b.setAttribute('aria-disabled', 'true');
+    try { await accion(e); } finally { ocupado = false; if (b) b.removeAttribute('aria-disabled'); }
+  };
+}
+
 export function boton(texto, opciones = {}) {
   const tag = opciones.href ? 'a' : 'button';
-  const attrs = { class: 'boton ' + (opciones.clase || ''), type: tag === 'button' ? (opciones.tipo || 'button') : null, href: opciones.href || null, onclick: opciones.alPulsar || null, disabled: opciones.deshabilitado || null };
+  const attrs = { class: 'boton ' + (opciones.clase || ''), type: tag === 'button' ? (opciones.tipo || 'button') : null, href: opciones.href || null, onclick: opciones.alPulsar ? unaVez(opciones.alPulsar) : null, disabled: opciones.deshabilitado || null };
   if (opciones.externo) { attrs.target = '_blank'; attrs.rel = 'noopener noreferrer'; }
   return h(tag, attrs, opciones.icono ? icono(opciones.icono) : null, texto, opciones.externo ? icono('externo') : null);
 }

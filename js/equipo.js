@@ -1,15 +1,52 @@
 // Editor del equipo de 6 Pokémon con autocompletado de especies de Cobblemon y reglas en vivo.
-import { h } from './ui.js?v=11c107ce';
+import { h, boton, dialogo } from './ui.js?v=df5da587';
 
 const L = window.Logica;
 let contador = 0;
 
-export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () => '', valor = [], alCambiar }) {
+// ---------- Pokémon Showdown ----------
+const aplanar = (x) => L.normalizar(x).replace(/[^a-z0-9]/g, '');
+let porNombre = null;
+
+// "Urshifu-Rapid-Strike" -> urshifu-rapid-strike. Si la forma no existe aquí (Mega, Gmax…), vale la especie.
+function especieDeShowdown(nombre, indice) {
+  if (!porNombre) porNombre = new Map(indice.lista.map((e) => [aplanar(e.id), e.id]));
+  const partes = nombre.split('-');
+  for (let n = partes.length; n > 0; n--) {
+    const id = porNombre.get(aplanar(partes.slice(0, n).join('-')));
+    if (id) return id;
+  }
+  return null;
+}
+
+// Lee la primera línea de cada Pokémon: "Apodo (Especie) (M) @ Objeto". Lo demás no se usa.
+export function leerShowdown(texto, indice) {
+  const equipo = [];
+  const desconocidos = [];
+  let inicio = true;
+  for (const cruda of String(texto || '').split(/\r?\n/)) {
+    const linea = cruda.trim();
+    if (!linea || linea.startsWith('===')) { inicio = true; continue; }
+    const arroba = linea.lastIndexOf(' @ ');
+    const cabeza = inicio || (arroba > 0 && !linea.startsWith('-'));
+    inicio = false;
+    if (!cabeza || equipo.length === 6) continue;
+    const nombre = (arroba > 0 ? linea.slice(0, arroba) : linea).replace(/\s*\((?:M|F|N)\)\s*$/, '').trim();
+    const entre = /\(([^()]+)\)$/.exec(nombre);
+    const especie = (entre && especieDeShowdown(entre[1], indice)) || especieDeShowdown(nombre, indice);
+    if (especie) equipo.push({ especie, objeto: arroba > 0 ? L.textoSeguro(linea.slice(arroba + 3), 40) : '' });
+    else desconocidos.push(nombre);
+  }
+  return { equipo, desconocidos };
+}
+
+export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () => '', valor: inicial = [], alCambiar }) {
   reglas = L.mezclar(L.REGLAS_DEF, reglas);
-  const estado = Array.from({ length: 6 }, (_, i) => ({ especie: (valor[i] && valor[i].especie) || '', objeto: (valor[i] && valor[i].objeto) || '', texto: '' }));
+  const estado = Array.from({ length: 6 }, (_, i) => ({ especie: (inicial[i] && inicial[i].especie) || '', objeto: (inicial[i] && inicial[i].objeto) || '', texto: '' }));
   const contadores = h('div', { class: 'contadores', 'aria-live': 'polite' });
   const lista = h('div', { class: 'equipo-editor' });
-  const raiz = h('div', { class: 'pila' }, contadores, lista);
+  const pegar = boton('Pegar equipo', { clase: 'boton-chico', icono: 'copiar', alPulsar: abrirPegar });
+  const raiz = h('div', { class: 'pila' }, h('div', { class: 'fila' }, pegar, h('span', { class: 'pequeno secundario' }, 'Si lo tienes en Pokémon Showdown.')), contadores, lista);
   const miembros = [];
 
   const nombreDe = (id) => { const e = L.especie(indice, id); return e ? e.nombre : ''; };
@@ -20,6 +57,27 @@ export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () 
 
   for (let i = 0; i < 6; i++) miembros.push(crearMiembro(i));
   actualizarContadores();
+
+  function abrirPegar() {
+    const caja = h('textarea', { id: 'pegar-equipo', rows: '8', placeholder: 'Scizor @ Choice Band' });
+    const error = h('p', { class: 'error-texto', role: 'alert' });
+    return dialogo({
+      titulo: 'Pegar equipo',
+      contenido: h('div', { class: 'pila' }, h('div', { class: 'campo' }, h('label', { for: 'pegar-equipo' }, 'Pega aquí lo que copiaste con "Export" en Showdown'), caja, h('span', { class: 'ayuda' }, 'Se toman los Pokémon y sus objetos. Reemplaza lo que ya escribiste.')), error),
+      acciones: [{ texto: 'Cancelar', clase: 'boton-discreto' }, { texto: 'Usar este equipo', clase: 'boton-primario', alPulsar: () => {
+        const r = leerShowdown(caja.value, indice);
+        if (!r.equipo.length) { error.textContent = 'No reconocí ningún Pokémon en ese texto.'; return false; }
+        if (r.desconocidos.length && error.dataset.visto !== caja.value) {
+          error.dataset.visto = caja.value;
+          error.textContent = `No reconocí: ${r.desconocidos.join(', ')}. Toca otra vez para usar los demás.`;
+          return false;
+        }
+        for (let i = 0; i < 6; i++) miembros[i].poner(r.equipo[i] || { especie: '', objeto: '' });
+        notificar();
+        return true;
+      } }],
+    });
+  }
 
   function crearMiembro(i) {
     const id = 'pk-' + ++contador;
@@ -83,6 +141,22 @@ export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () 
     }
 
     input.addEventListener('input', () => { estado[i].especie = ''; info.replaceChildren(); mostrar(); notificar(); });
+    // Pegar "Scizor @ Choice Band" o un equipo entero en la casilla.
+    input.addEventListener('paste', (e) => {
+      const texto = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+      if (!/\n| @ /.test(texto.trim())) return;
+      const r = leerShowdown(texto, indice);
+      if (!r.equipo.length) return;
+      e.preventDefault();
+      const desde = i + r.equipo.length <= 6 ? i : 0;
+      r.equipo.forEach((p, k) => miembros[desde + k].poner(p));
+      cerrar();
+      notificar();
+    });
+    // En el celular el teclado tapa la mitad de abajo: la casilla sube para que se vean las sugerencias.
+    if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) {
+      input.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === input) caja.scrollIntoView({ block: 'start' }); }, 300));
+    }
     input.addEventListener('focus', () => { if (!estado[i].especie && input.value.trim()) mostrar(); });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); if (sug.hidden) mostrar(); marcar(Math.min(opciones.length - 1, marcado + 1)); }
@@ -101,7 +175,15 @@ export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () 
     objeto.addEventListener('input', () => { estado[i].objeto = objeto.value; notificar(); });
 
     pintarInfo();
-    return { input, pintarInfo };
+    function poner(p) {
+      estado[i].especie = p.especie;
+      estado[i].objeto = p.objeto;
+      input.value = nombreDe(p.especie);
+      objeto.value = p.objeto;
+      input.removeAttribute('aria-invalid');
+      pintarInfo();
+    }
+    return { input, pintarInfo, poner };
   }
 
   function actualizarContadores() {
