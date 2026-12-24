@@ -1,13 +1,13 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton } from './ui.js?v=b1c83dfd';
-import * as T from './tiempo.js?v=b1c83dfd';
-import { FONDOS, fondo } from './fondos.js?v=b1c83dfd';
-import { leerLlave } from './llave.js?v=b1c83dfd';
+import { h, icono, enLinea, md, copiar, boton } from './ui.js?v=c0ceb233';
+import * as T from './tiempo.js?v=c0ceb233';
+import { FONDOS, fondo } from './fondos.js?v=c0ceb233';
+import { leerLlave } from './llave.js?v=c0ceb233';
 
 const L = window.Logica;
 
 // ---------- Ítems pixelados 16×16 (img/items.png, una tira) ----------
-const ITEMS = ['casa', 'mundo', 'puerta', 'trofeo', 'libro', 'medalla', 'huevo', 'ala', 'espadas', 'dado', 'disco', 'gema', 'moneda', 'cofre', 'escudo', 'consola', 'cartel', 'voz', 'campana', 'chat'];
+const ITEMS = ['casa', 'mundo', 'puerta', 'trofeo', 'libro', 'medalla', 'huevo', 'ala', 'espadas', 'dado', 'disco', 'gema', 'moneda', 'cofre', 'escudo', 'consola', 'cartel', 'voz', 'campana', 'chat', 'brujula'];
 export const item = (nombre, clase) => h('i', { class: 'item' + (clase ? ' ' + clase : ''), style: `--i:${Math.max(0, ITEMS.indexOf(nombre))}`, 'aria-hidden': 'true' });
 
 // ---------- Fotos ----------

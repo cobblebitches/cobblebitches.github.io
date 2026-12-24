@@ -1,10 +1,10 @@
 // Arranque: rutas, carga de cada página cuando se necesita, barra de ranuras y manejo de errores.
-import { crearApi } from './api.js?v=b1c83dfd';
-import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=b1c83dfd';
-import { limpiarBorradores } from './borrador.js?v=b1c83dfd';
-import { hace } from './tiempo.js?v=b1c83dfd';
-import { guardarLlave } from './llave.js?v=b1c83dfd';
-import { cabecera } from './piezas.js?v=b1c83dfd';
+import { crearApi } from './api.js?v=c0ceb233';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=c0ceb233';
+import { limpiarBorradores } from './borrador.js?v=c0ceb233';
+import { hace } from './tiempo.js?v=c0ceb233';
+import { guardarLlave } from './llave.js?v=c0ceb233';
+import { cabecera } from './piezas.js?v=c0ceb233';
 
 // Si el navegador guardó la página anterior (sin esta barra), se pide la nueva una sola vez.
 if (!document.querySelector('.ranuras')) {
@@ -61,7 +61,7 @@ const ctx = {
 let pedidoIndice = null;
 function cargarIndice() {
   if (!pedidoIndice) {
-    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=b1c83dfd')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
+    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=c0ceb233')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
     pedidoIndice.catch(() => { pedidoIndice = null; });
   }
   return pedidoIndice;
@@ -105,12 +105,13 @@ function ocupado() {
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 // Si se cortó el internet a mitad, el navegador recuerda el módulo como fallido: hay que recargar.
 const parte = (cargar) => () => cargar().catch((e) => { throw Object.assign(new Error('No se pudo cargar esta parte de la página. Revisa tu internet e inténtalo otra vez.', { cause: e }), { codigo: 'modulo' }); });
-const inicio = parte(() => import('./inicio.js?v=b1c83dfd'));
-const torneos = parte(() => import('./torneos.js?v=b1c83dfd'));
-const servidor = parte(() => import('./servidor.js?v=b1c83dfd'));
-const guia = parte(() => import('./guia.js?v=b1c83dfd'));
-const inscripcion = parte(() => import('./inscripcion.js?v=b1c83dfd'));
-const panel = parte(() => import('./admin.js?v=b1c83dfd'));
+const inicio = parte(() => import('./inicio.js?v=c0ceb233'));
+const torneos = parte(() => import('./torneos.js?v=c0ceb233'));
+const servidor = parte(() => import('./servidor.js?v=c0ceb233'));
+const guia = parte(() => import('./guia.js?v=c0ceb233'));
+const wikis = parte(() => import('./wikis.js?v=c0ceb233'));
+const inscripcion = parte(() => import('./inscripcion.js?v=c0ceb233'));
+const panel = parte(() => import('./admin.js?v=c0ceb233'));
 const PAGINAS = {
   inicio: () => inicio().then((m) => m.paginaInicio(ctx)),
   server: (p) => servidor().then((m) => m.paginaServer(ctx, p[1])),
@@ -118,6 +119,7 @@ const PAGINAS = {
   novedades: () => servidor().then((m) => m.paginaNovedades(ctx)),
   guia: (p) => guia().then((m) => m.paginaGuia(ctx, p[1])),
   reglas: (p) => guia().then((m) => m.paginaReglas(ctx, p[1])),
+  wikis: (p) => wikis().then((m) => m.paginaWikis(ctx, p[1])),
   privacidad: () => guia().then((m) => m.paginaPrivacidad(ctx)),
   torneos: () => torneos().then((m) => m.paginaTorneos(ctx)),
   historial: () => torneos().then((m) => m.paginaTorneos(ctx, 'historial')),
@@ -253,7 +255,7 @@ if (window.CB_DEMO) {
 }
 
 // Al apuntar o tocar un enlace se pide lo que esa página va a necesitar, antes de que se abra.
-const MODULO = { server: servidor, entrar: servidor, novedades: servidor, guia, reglas: guia, torneos, historial: torneos, road: torneos, t: torneos };
+const MODULO = { server: servidor, entrar: servidor, novedades: servidor, guia, reglas: guia, wikis, torneos, historial: torneos, road: torneos, t: torneos };
 function adelantarEnlace(e) {
   const a = e.target.closest && e.target.closest('a[href^="#/"]');
   if (!a) return;
@@ -290,4 +292,4 @@ render(false);
 
 // Lo que no hace falta para ver la página, cuando ya está quieta.
 const enCalma = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-window.addEventListener('load', () => enCalma(() => import('./extras.js?v=b1c83dfd').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });
+window.addEventListener('load', () => enCalma(() => import('./extras.js?v=c0ceb233').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });
