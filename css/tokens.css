@@ -10,19 +10,27 @@
 :root {
   color-scheme: dark;
 
-  /* Color */
-  --c-bg: #08090c;
-  --c-panel: rgba(18, 21, 27, 0.92);
-  --c-panel-solid: #12151b;
-  --c-raised: #1a1e26;
-  --c-input: #0b0d11;
-  --c-line: #2a2f3a;
-  --c-borde-campo: #6d7383;
-  --c-bevel-hi: #3b4252;
-  --c-bevel-lo: #050608;
-  --c-text: #f2efe6;
-  --c-text-2: #b9b3a6;
-  --c-text-3: #8f897d;
+  /* Neutros: todos salen de la tinta del logo (#1b1521), una sola temperatura */
+  --c-bg: #120e17;
+  --c-hondo: #0d0a11;
+  --c-panel: #1b1521;
+  --c-panel-solid: #1b1521;
+  --c-raised: #272030;
+  --c-input: #0d0a11;
+  --c-line: #3b3247;
+  --c-borde-campo: #7d7290;
+  --c-bevel-hi: #453a53;
+  --c-bevel-lo: #0a070d;
+  --c-negro: #050307;
+  --c-text: #efe8f7;
+  --c-text-2: #b8adc6;
+  --c-text-3: #9a8fa9;
+  --c-stone: #3a3146;
+  --c-stone-hi: #473c56;
+  --c-stone-bevel-hi: #635674;
+  --c-stone-bevel-lo: #1a1520;
+
+  /* Oro: lo que se puede hacer. Verde: disponible o logrado. */
   --c-primary: #ffaa00;
   --c-primary-hi: #ffc23d;
   --c-primary-ink: #1f1400;
@@ -33,37 +41,32 @@
   --c-accent-rgb: 85, 255, 85;
   --c-accent-ink: #0b2a0b;
   --c-warn: #ffaa00;
-  --c-error: #ff5f5f;
-  --c-stone: #2b303b;
-  --c-stone-hi: #343a47;
-  --c-stone-bevel-hi: #4a5263;
-  --c-stone-bevel-lo: #14171d;
-  --c-plata: #6d7383;
+  --c-error: #ff6b6b;
+  --c-plata: #837a92;
   --c-bronce: #8a5a2b;
-  --bisel-plata: inset 2px 2px 0 #a3a9b8, inset -2px -2px 0 #3c414d;
+  --bisel-plata: inset 2px 2px 0 #bdb3cc, inset -2px -2px 0 #4a4356;
   --bisel-bronce: inset 2px 2px 0 #b98250, inset -2px -2px 0 #523518;
-  --overlay: linear-gradient(180deg, rgba(8, 9, 12, 0.55) 0%, rgba(8, 9, 12, 0.8) 42%, rgba(8, 9, 12, 0.95) 100%);
 
-  /* Tipografía (múltiplos de 9 px: la fuente mide 9 píxeles de alto). En rem, para seguir el tamaño de letra del celular: 1.125rem = 18 px */
+  /* El borde del logo. Solo se usa ahí, en la carga y en el ícono de la pestaña. */
+  --aro: conic-gradient(#8cea4c, #ffd854, #ff9137, #ff2b3e, #f0349a, #a03be0, #3f5bff, #00a8e8, #00d7eb, #18d98a, #8cea4c);
+  --aro-forma: polygon(45.94% 1.8%, 47.22% 1.2%, 48.59% .83%, 50% .71%, 51.41% .83%, 52.78% 1.2%, 54.06% 1.8%, 89.71% 22.38%, 90.87% 23.19%, 91.87% 24.19%, 92.69% 25.36%, 93.28% 26.64%, 93.65% 28.01%, 93.77% 29.42%, 93.77% 70.58%, 93.65% 71.99%, 93.28% 73.36%, 92.69% 74.64%, 91.87% 75.81%, 90.87% 76.81%, 89.71% 77.62%, 54.06% 98.2%, 52.78% 98.8%, 51.41% 99.17%, 50% 99.29%, 48.59% 99.17%, 47.22% 98.8%, 45.94% 98.2%, 10.29% 77.62%, 9.13% 76.81%, 8.13% 75.81%, 7.31% 74.64%, 6.72% 73.36%, 6.35% 71.99%, 6.23% 70.58%, 6.23% 29.42%, 6.35% 28.01%, 6.72% 26.64%, 7.31% 25.36%, 8.13% 24.19%, 9.13% 23.19%, 10.29% 22.38%);
+
+  /* Tipografía. La fuente mide 9 píxeles de alto: 15 px en celular y 18 px en PC caen casi justo en la pantalla. En rem, para seguir la letra del celular. */
   --font: "Monocraft", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --t-xs: 0.84375rem;
-  --t-base: 1.125rem;
-  --t-lg: min(1.6875rem, max(27px, 9vw)); /* con letra muy grande, un título no puede ser más ancho que la pantalla */
-  --t-xl: min(2.25rem, max(36px, 11vw));
-  --t-2xl: min(2.8125rem, max(45px, 10vw));
-  --t-3xl: 3.375rem;
-  --t-4xl: 4.5rem;
   --t-mini: 0.75rem;
-  --lh-xs: 1.45;
+  --t-xs: 0.84375rem;
+  --t-base: 0.9375rem;
+  --t-md: 1.125rem;
+  --t-lg: min(1.5rem, max(24px, 7.6vw)); /* con letra muy grande, un título no puede ser más ancho que la pantalla */
+  --t-xl: min(1.875rem, max(30px, 9vw));
+  --t-2xl: min(2.25rem, max(36px, 11vw));
+  --lh-xs: 1.5;
   --lh-base: 1.6;
-  --lh-lg: 1.3;
-  --lh-xl: 1.2;
-  --lh-2xl: 1.15;
-  --lh-3xl: 1.1;
-  --lh-4xl: 1.05;
-  --sombra-texto: 0.111em 0.111em 0 rgba(0, 0, 0, 0.65);
+  --lh-lg: 1.25;
+  --lh-xl: 1.15;
+  --sombra-texto: 0.111em 0.111em 0 rgba(5, 3, 7, 0.65);
   --sombra-texto-oro: 0.111em 0.111em 0 var(--c-primary-shadow);
-  --lectura: 64ch;
+  --lectura: 62ch;
 
   /* Espaciado (base 4) */
   --s-1: 4px;
@@ -75,26 +78,40 @@
   --s-7: 48px;
   --s-8: 64px;
   --s-9: 96px;
-  --ancho: 1180px;
+  --ancho: 1240px;
   --margen: 16px;
-  --seccion: 40px;
+  --seccion: 48px;
+  --barra: 60px;
+  --ranuras: calc(64px + env(safe-area-inset-bottom, 0px)); /* alto de la barra de abajo en celular */
 
-  /* Forma y profundidad */
-  --radio: 0;
+  /* Forma y profundidad: esquinas rectas y bisel, sin sombras difusas */
+  --borde: 2px solid var(--c-negro);
   --bisel: inset 2px 2px 0 var(--c-bevel-hi), inset -2px -2px 0 var(--c-bevel-lo);
+  --bisel-hundido: inset 2px 2px 0 var(--c-bevel-lo), inset -2px -2px 0 var(--c-line);
   --bisel-oro: inset 2px 2px 0 var(--c-primary-bevel-hi), inset -2px -2px 0 var(--c-primary-bevel-lo);
   --bisel-piedra: inset 2px 2px 0 var(--c-stone-bevel-hi), inset -2px -2px 0 var(--c-stone-bevel-lo);
-  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --borde: 2px solid #000;
+  --sombra-flotante: 0 12px 32px rgba(5, 3, 7, 0.6);
 
   /* Movimiento */
   --t-rapido: 120ms;
-  --t-medio: 240ms;
+  --t-medio: 220ms;
+  --entra: cubic-bezier(0.32, 0.72, 0, 1); /* aparece o se va */
+  --mueve: cubic-bezier(0.77, 0, 0.175, 1); /* cambia de lugar */
 }
 
 @media (min-width: 720px) {
-  :root { --margen: 24px; }
+  :root {
+    --margen: 24px;
+    --t-base: 1.125rem;
+    --t-md: 1.125rem;
+    --t-lg: 1.6875rem;
+    --t-xl: 2.25rem;
+    --t-2xl: 2.8125rem;
+  }
+}
+@media (min-width: 900px) {
+  :root { --barra: 84px; --ranuras: 0px; }
 }
 @media (min-width: 1100px) {
-  :root { --margen: 32px; --seccion: 64px; }
+  :root { --margen: 32px; --seccion: 72px; --t-2xl: 3.375rem; }
 }
