@@ -108,6 +108,7 @@ var Logica = (function () {
       errores.push('Tu equipo debe tener 6 Pokémon (tienes ' + lleno.length + ').');
     }
     var bases = {};
+    var especiales = {};
     (Array.isArray(equipo) ? equipo : []).forEach(function (p, i) {
       if (!p || !p.especie) return;
       var esp = especie(indice, p.especie);
@@ -116,6 +117,8 @@ var Logica = (function () {
       if (esp.cat === 1) iniciales++;
       if (esp.cat === 2) {
         legendarios++;
+        if (especiales[esp.base]) errores.push('No puedes llevar dos veces el mismo legendario, mítico, ultraente o paradoja: ' + especiales[esp.base] + (especiales[esp.base] === esp.nombre ? '.' : ' y ' + esp.nombre + ' cuentan como el mismo.'));
+        else especiales[esp.base] = esp.nombre;
         var dueño = tomados[esp.base];
         if (reglas.legendariosExclusivos && dueño && claveNick(dueño) !== claveNick(miNick)) {
           errores.push(esp.nombre + ' ya lo tomó ' + dueño + ' en este torneo (los legendarios son exclusivos).');

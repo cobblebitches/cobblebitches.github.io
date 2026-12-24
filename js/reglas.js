@@ -8,9 +8,9 @@ export function reglasGenerales(r) {
   const leg = r.maxLegendarios;
   const normales = Math.max(0, 6 - ini - leg);
   const equipo = [];
-  if (ini) equipo.push(`**${plural(ini, 'inicial único', 'iniciales únicos')}.** Cuentan las 9 generaciones, incluidas las formas de Galar y Hisui, y toda la línea evolutiva. Pikachu y Eevee no cuentan como iniciales, van como normales.`);
-  if (leg) equipo.push(`**${plural(leg, 'slot', 'slots')} para Legendarios, Ultraentes, Míticos o Paradoja.** Tienen que ser únicos.`);
-  equipo.push(`**${normales} Pokémon normales cualquiera.** ${r.especiesRepetidas ? 'Estos sí se pueden repetir, no necesitan ser únicos.' : 'No se puede repetir especie.'} Si no usas tu inicial o tus legendarios, esos espacios también van con normales.`);
+  if (ini) equipo.push(`**${plural(ini, 'inicial', 'iniciales')} por equipo.** Dos jugadores pueden llevar el mismo (Charizard y Charizard, por ejemplo), pero nadie puede tener más de ${ini} en su equipo. Cuentan las 9 generaciones, incluidas las formas de Galar y Hisui, y toda la línea evolutiva. Pikachu y Eevee no cuentan como iniciales, van como normales.`);
+  if (leg) equipo.push(`**${plural(leg, 'slot', 'slots')} para Legendarios, Ultraentes, Míticos o Paradoja.** ${r.legendariosExclusivos ? 'Estos son únicos: no se repiten dentro de tu equipo ni entre jugadores.' : 'Estos no se repiten dentro de tu equipo.'}`);
+  equipo.push(`**${normales} Pokémon normales cualquiera.** ${r.especiesRepetidas ? 'Estos sí se pueden repetir, dentro de tu equipo y entre jugadores.' : 'No se puede repetir especie.'} Si no usas tu inicial o tus legendarios, esos espacios también van con normales.`);
 
   return [
     { titulo: 'Formato', reglas: [
@@ -22,7 +22,7 @@ export function reglasGenerales(r) {
     ] },
     { titulo: 'Reglas de equipo', reglas: [
       { tema: 'Tu equipo de 6', texto: 'Puede tener como máximo:', lista: equipo },
-      { tema: 'Qué cuenta como único', texto: `Entradas distintas en la Pokédex. Latios y Latias son entradas distintas, así que ocupan 2 slots. Las formas de un mismo Pokémon, como Arceus o Silvally y Type: Null (Código Cero), cuentan como el mismo.` },
+      { tema: 'Qué cuenta como único', texto: `Solo aplica a Legendarios, Ultraentes, Míticos y Paradoja. Son únicos los que tienen entradas distintas en la Pokédex. Latios y Latias son entradas distintas, así que ocupan 2 slots. Las formas de un mismo Pokémon, como Arceus o Silvally y Type: Null (Código Cero), cuentan como el mismo.` },
       r.legendariosExclusivos ? { tema: 'Legendarios exclusivos', texto: 'El primero que se inscribe con un legendario se lo queda para ese torneo. La página te avisa si ya está tomado.' } : null,
       { tema: 'Evoluciones', texto: 'Puedes evolucionar un Pokémon de tu equipo hasta que cierren las inscripciones, avisándole al admin. Después del cierre, no.' },
       { tema: 'Objetos equipados', texto: 'Se pueden repetir dentro del equipo.' },

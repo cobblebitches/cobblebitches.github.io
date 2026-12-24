@@ -1,6 +1,6 @@
 // Zonas horarias y formatos de tiempo. El calendario del torneo se arma en hora de Perú;
 // el selector solo cambia cómo se leen las horas.
-import { h } from './ui.js?v=65d3073f';
+import { h } from './ui.js?v=11c107ce';
 
 const L = window.Logica;
 const offsetLocal = () => -new Date().getTimezoneOffset();

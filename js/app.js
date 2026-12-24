@@ -1,10 +1,10 @@
 // Arranque: rutas, fondo de capturas, menú y manejo de errores.
-import { crearApi } from './api.js?v=65d3073f';
-import { h, icono, cargando, vacio, boton } from './ui.js?v=65d3073f';
-import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=65d3073f';
-import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaNoEncontrada } from './paginas.js?v=65d3073f';
-import { paginaInscripcion } from './inscripcion.js?v=65d3073f';
-import { paginaAdmin } from './admin.js?v=65d3073f';
+import { crearApi } from './api.js?v=11c107ce';
+import { h, icono, cargando, vacio, boton } from './ui.js?v=11c107ce';
+import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=11c107ce';
+import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaNoEncontrada } from './paginas.js?v=11c107ce';
+import { paginaInscripcion } from './inscripcion.js?v=11c107ce';
+import { paginaAdmin } from './admin.js?v=11c107ce';
 
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');

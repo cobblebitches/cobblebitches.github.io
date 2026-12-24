@@ -1,10 +1,10 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio, dialogo } from './ui.js?v=65d3073f';
-import { reglasDe } from './reglas.js?v=65d3073f';
-import { verReglas } from './paginas.js?v=65d3073f';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=65d3073f';
-import { crearCalendario } from './calendario.js?v=65d3073f';
+import { h, icono, bandera, boton, aviso, vacio, dialogo } from './ui.js?v=11c107ce';
+import { reglasDe } from './reglas.js?v=11c107ce';
+import { verReglas } from './paginas.js?v=11c107ce';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=11c107ce';
+import { crearCalendario } from './calendario.js?v=11c107ce';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -127,7 +127,7 @@ export async function paginaInscripcion(ctx, id) {
     return [
       h('h2', null, 'Tu equipo'),
       h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-5)' },
-        `6 Pokémon, nivel ${r.nivel}. Máximo ${r.maxIniciales} inicial (cuenta toda su línea y formas regionales) y ${r.maxLegendarios} legendarios, míticos, ultraentes o paradoja.`,
+        `6 Pokémon, nivel ${r.nivel}. Máximo ${r.maxIniciales} inicial (cuenta toda su línea y formas regionales; otro jugador puede llevar el mismo) y ${r.maxLegendarios} legendarios, míticos, ultraentes o paradoja, distintos entre sí.`,
         r.legendariosExclusivos ? ' Los legendarios son exclusivos: si alguien ya lo eligió, aparece como tomado.' : ''),
       selector.el,
       h('div', { class: 'aviso aviso-oro', style: 'margin-top:var(--s-5)' }, icono('candado'), h('p', null, 'Team Lock: al inscribirte el equipo queda bloqueado todo el torneo, incluidos movimientos, objetos, naturaleza y habilidad.')),

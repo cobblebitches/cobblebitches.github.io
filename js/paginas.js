@@ -1,11 +1,11 @@
 // Páginas públicas: inicio, torneo, historial, Champions Road, galería del server y 404.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=65d3073f';
-import * as T from './tiempo.js?v=65d3073f';
-import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=65d3073f';
-import { crearCalendario } from './calendario.js?v=65d3073f';
-import { crearLlaves } from './llaves.js?v=65d3073f';
-import { verEquipo } from './equipo.js?v=65d3073f';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=65d3073f';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=11c107ce';
+import * as T from './tiempo.js?v=11c107ce';
+import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=11c107ce';
+import { crearCalendario } from './calendario.js?v=11c107ce';
+import { crearLlaves } from './llaves.js?v=11c107ce';
+import { verEquipo } from './equipo.js?v=11c107ce';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=11c107ce';
 
 const L = window.Logica;
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);
