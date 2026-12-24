@@ -541,8 +541,8 @@ td .fila { gap: var(--s-2); }
 .logo > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes aro { to { transform: rotate(1turn); } }
 
-/* ---------- Ítems pixelados: una tira de 20 dibujos de 16x16 ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 21) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+/* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=ffb0e76a") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 21) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }
@@ -655,6 +655,12 @@ html:not([data-ruta="inicio"]) main > .portada { display: none; }
 .pasos-cortos { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; }
 .pasos-cortos li { margin: 0; display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: var(--s-4); align-items: center; padding-block: var(--s-4); border-top: 2px solid var(--c-line); }
 .pasos-cortos p { margin: var(--s-1) 0 0; }
+.conexion { display: grid; border-bottom: 2px solid var(--c-line); }
+.conexion .comando code { color: var(--c-primary); font-size: var(--t-md); }
+.conexion-ayuda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-2); border-top: 2px solid var(--c-line); }
+.conexion-ayuda p { margin: 0; }
+#entrar > .conexion { margin-top: var(--s-5); }
+@media (min-width: 900px) { #entrar > .conexion { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } }
 @media (min-width: 620px) { .pasos-cortos { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); } }
 @media (min-width: 1100px) { .pasos-cortos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pasos-cortos li { align-items: start; } }
 
