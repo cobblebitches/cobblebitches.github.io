@@ -17,6 +17,7 @@
   --c-raised: #1a1e26;
   --c-input: #0b0d11;
   --c-line: #2a2f3a;
+  --c-borde-campo: #6d7383;
   --c-bevel-hi: #3b4252;
   --c-bevel-lo: #050608;
   --c-text: #f2efe6;
@@ -43,15 +44,16 @@
   --bisel-bronce: inset 2px 2px 0 #b98250, inset -2px -2px 0 #523518;
   --overlay: linear-gradient(180deg, rgba(8, 9, 12, 0.55) 0%, rgba(8, 9, 12, 0.8) 42%, rgba(8, 9, 12, 0.95) 100%);
 
-  /* Tipografía (múltiplos de 9 px: la fuente mide 9 píxeles de alto) */
+  /* Tipografía (múltiplos de 9 px: la fuente mide 9 píxeles de alto). En rem, para seguir el tamaño de letra del celular: 1.125rem = 18 px */
   --font: "Monocraft", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --t-xs: 13.5px;
-  --t-base: 18px;
-  --t-lg: 27px;
-  --t-xl: 36px;
-  --t-2xl: 45px;
-  --t-3xl: 54px;
-  --t-4xl: 72px;
+  --t-xs: 0.84375rem;
+  --t-base: 1.125rem;
+  --t-lg: min(1.6875rem, max(27px, 9vw)); /* con letra muy grande, un título no puede ser más ancho que la pantalla */
+  --t-xl: min(2.25rem, max(36px, 11vw));
+  --t-2xl: min(2.8125rem, max(45px, 10vw));
+  --t-3xl: 3.375rem;
+  --t-4xl: 4.5rem;
+  --t-mini: 0.75rem;
   --lh-xs: 1.45;
   --lh-base: 1.6;
   --lh-lg: 1.3;
