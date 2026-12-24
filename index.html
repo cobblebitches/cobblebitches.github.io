@@ -2,78 +2,78 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Torneos Cobblebitches</title>
-  <meta name="description" content="Inscríbete a los torneos Pokémon del server Cobblebitches, marca tus horarios y sigue las llaves en vivo.">
-  <meta name="theme-color" content="#ffaa00">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cobblebitches</title>
+  <meta name="description" content="Server de Minecraft con Cobblemon: gimnasios, casino, claims y torneos cada semana. Entra con cuenta premium o sin ella.">
+  <meta name="theme-color" content="#120e17">
   <meta property="og:site_name" content="Cobblebitches">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Torneos Cobblebitches">
-  <meta property="og:description" content="Inscríbete con tu equipo, marca las horas en que puedes jugar y sigue las llaves en vivo.">
+  <meta property="og:title" content="Cobblebitches">
+  <meta property="og:description" content="Minecraft con Pokémon y torneos cada semana. Cómo entrar, comandos, precios, gimnasios e inscripciones.">
   <meta property="og:image" content="https://cobblebitches.github.io/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://cobblebitches.github.io/">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- Todo lo que hace falta para la primera vista se pide junto; las dos primeras no esperan a los estilos. -->
+  <link rel="preload" href="css/tokens.css?v=b1c83dfd" as="style">
+  <link rel="preload" href="css/app.css?v=b1c83dfd" as="style">
+  <link rel="preload" href="js/arranque.js?v=b1c83dfd" as="script">
+  <link rel="preload" href="fonts/Monocraft.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="config.js?v=b1c83dfd"></script>
+  <script src="js/arranque.js?v=b1c83dfd"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=b1c83dfd">
+  <link rel="stylesheet" href="css/app.css?v=b1c83dfd">
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="img/icono-32.png">
   <link rel="apple-touch-icon" href="img/icono-180.png">
-  <link rel="preload" href="fonts/Monocraft.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=df5da587">
-  <link rel="stylesheet" href="css/app.css?v=df5da587">
-  <script defer src="config.js?v=df5da587"></script>
-  <script defer src="js/adelanto.js?v=df5da587"></script>
-  <script defer src="js/logica.js?v=df5da587"></script>
-  <script defer src="js/especies.js?v=df5da587"></script>
-  <link rel="modulepreload" href="js/app.js?v=df5da587">
-  <link rel="modulepreload" href="js/api.js?v=df5da587">
-  <link rel="modulepreload" href="js/ui.js?v=df5da587">
-  <link rel="modulepreload" href="js/fondos.js?v=df5da587">
-  <link rel="modulepreload" href="js/paginas.js?v=df5da587">
-  <link rel="modulepreload" href="js/reglas.js?v=df5da587">
-  <link rel="modulepreload" href="js/tiempo.js?v=df5da587">
-  <link rel="modulepreload" href="js/calendario.js?v=df5da587">
-  <link rel="modulepreload" href="js/llaves.js?v=df5da587">
-  <link rel="modulepreload" href="js/equipo.js?v=df5da587">
-  <link rel="modulepreload" href="js/inscripcion.js?v=df5da587">
-  <link rel="modulepreload" href="js/admin.js?v=df5da587">
-  <link rel="modulepreload" href="js/borrador.js?v=df5da587">
-  <link rel="modulepreload" href="js/llave.js?v=df5da587">
-  <script type="module" src="js/app.js?v=df5da587"></script>
+  <script defer src="js/logica.js?v=b1c83dfd"></script>
+  <script type="module" src="js/app.js?v=b1c83dfd"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <div class="fondo" aria-hidden="true"></div>
   <header class="barra">
     <div class="contenedor">
-      <a class="marca" href="#/"><img src="img/icono-32.png" alt="" width="32" height="32">COBBLEBITCHES <span>Torneos</span></a>
-      <button class="menu-boton boton boton-chico" type="button" aria-expanded="false" aria-controls="nav-principal" aria-label="Menú"></button>
-      <nav class="nav" id="nav-principal" aria-label="Principal">
-        <a href="#/" data-seccion="torneos" data-icono="trofeo">Torneos</a>
-        <a href="#/reglas" data-seccion="reglas" data-icono="libro">Reglas</a>
-        <a href="#/historial" data-seccion="historial" data-icono="calendario">Historial</a>
-        <a href="#/road" data-seccion="road" data-icono="bandera">Champions Road</a>
-        <a href="#/server" data-seccion="server" data-icono="imagen">El server</a>
-        <a href="https://discord.gg/SNbsVQajBe" data-discord target="_blank" rel="noopener noreferrer" data-icono="chat">Discord</a>
+      <a class="marca" href="#/"><span class="logo" aria-hidden="true"><i><b></b></i><svg viewBox="0 0 64 64"><g id="bola"><path fill="#1b1521" d="M29.70 6.73A4.6 4.6 0 0 1 34.30 6.73L52.74 17.37A4.6 4.6 0 0 1 55.04 21.36L55.04 42.64A4.6 4.6 0 0 1 52.74 46.63L34.30 57.27A4.6 4.6 0 0 1 29.70 57.27L11.26 46.63A4.6 4.6 0 0 1 8.96 42.64L8.96 21.36A4.6 4.6 0 0 1 11.26 17.37Z"/><path fill="#ff2b3e" d="M32.00 10.05L51.01 21.02L51.01 40.38L15.24 19.73Z"/><path fill="#dcd1ea" d="M48.76 44.27L32.00 53.95L12.99 42.98L12.99 23.62Z"/><circle cx="32" cy="32" r="11" fill="#1b1521"/><circle cx="32" cy="32" r="6.7" fill="#dcd1ea"/></g></svg></span><span>COBBLEBITCHES</span></a>
+      <nav class="ranuras" aria-label="Principal">
+        <span class="ranura-marco" aria-hidden="true"></span>
+        <a href="#/" data-seccion="inicio"><i class="item" style="--i:0" aria-hidden="true"></i><span>Inicio</span></a>
+        <a href="#/server" data-seccion="server"><i class="item" style="--i:1" aria-hidden="true"></i><span><span class="largo">El server</span><span class="corto">Server</span></span></a>
+        <a href="#/entrar" data-seccion="entrar"><i class="item" style="--i:2" aria-hidden="true"></i><span><span class="largo">Cómo entrar</span><span class="corto">Entrar</span></span></a>
+        <a href="#/torneos" data-seccion="torneos"><i class="item" style="--i:3" aria-hidden="true"></i><span>Torneos</span></a>
+        <a href="#/guia" data-seccion="guia"><i class="item" style="--i:4" aria-hidden="true"></i><span>Guía</span></a>
       </nav>
+      <a class="boton boton-chico barra-discord" href="https://discord.gg/SNbsVQajBe" data-discord target="_blank" rel="noopener noreferrer" data-icono="chat" aria-label="Discord"><span>Discord</span></a>
     </div>
   </header>
-  <main id="contenido" tabindex="-1"></main>
+  <main id="contenido" tabindex="-1">
+    <section class="portada" aria-labelledby="portada-t">
+      <picture class="portada-foto">
+        <source media="(max-width: 700px)" type="image/avif" srcset="img/fondos/spawn-alto.avif">
+        <source media="(max-width: 700px)" srcset="img/fondos/spawn-alto.webp">
+        <source type="image/avif" srcset="img/fondos/spawn-480.avif 480w, img/fondos/spawn-960.avif 960w, img/fondos/spawn-1920.avif 1920w" sizes="100vw">
+        <img loading="lazy" fetchpriority="high" alt="" width="1920" height="1057" sizes="100vw" srcset="img/fondos/spawn-480.webp 480w, img/fondos/spawn-960.webp 960w, img/fondos/spawn-1920.webp 1920w" src="img/fondos/spawn-960.webp">
+      </picture>
+      <div class="contenedor">
+        <div class="portada-jefe"></div>
+        <span class="logo logo-grande" aria-hidden="true"><i><b></b></i><svg viewBox="0 0 64 64"><use href="#bola"/></svg></span>
+        <h1 id="portada-t">Minecraft con Pokémon y torneos cada semana</h1>
+        <p class="bajada">Un server de Cobblemon con gente de Perú, Argentina y Chile. Entras con cuenta premium o sin ella.</p>
+        <div class="fila"><a class="boton boton-primario" href="#/entrar">Cómo entrar</a><a class="boton" href="#/server">Ver el server</a></div>
+      </div>
+    </section>
+  </main>
   <footer class="pie">
     <div class="contenedor">
-      <div class="pie-enlaces">
-        <a href="#/">Torneos</a>
-        <a href="#/reglas">Reglas</a>
-        <a href="#/historial">Historial</a>
-        <a href="#/road">Champions Road</a>
-        <a href="#/server">El server</a>
-        <a href="#/privacidad">Privacidad</a>
-        <a href="#/admin">Admin</a>
-      </div>
-      <p>Hecho para la comunidad de Cobblebitches. Minecraft es una marca de Mojang. Pokémon es una marca de Nintendo, Game Freak y The Pokémon Company. Esta página no está afiliada a ninguna de ellas.</p>
-      <p>Letra: <a href="https://github.com/IdreesInc/Monocraft" target="_blank" rel="noopener noreferrer">Monocraft</a> (licencia OFL). Fondos: capturas del server.</p>
+      <nav class="pie-enlaces" aria-label="Todas las páginas">
+        <a href="#/server">El server</a><a href="#/entrar">Cómo entrar</a><a href="#/torneos">Torneos</a><a href="#/road">Champions Road</a><a href="#/guia">Comandos</a><a href="#/guia/gimnasios">Gimnasios</a><a href="#/guia/precios">Precios</a><a href="#/guia/casino">Casino</a><a href="#/reglas">Reglas</a><a href="#/novedades">Novedades</a><a href="#/privacidad">Privacidad</a><a href="#/admin">Admin</a>
+      </nav>
+      <p>Hecho por Luchito280 para la gente de Cobblebitches. Minecraft es una marca de Mojang. Pokémon es una marca de Nintendo, Game Freak y The Pokémon Company. Esta página no está afiliada a ninguna de ellas.</p>
+      <p>Letra: <a href="https://github.com/IdreesInc/Monocraft" target="_blank" rel="noopener noreferrer">Monocraft</a> (licencia OFL). Las fotos son capturas del server.</p>
     </div>
   </footer>
   <noscript><p class="contenedor">Esta página necesita JavaScript para funcionar.</p></noscript>
