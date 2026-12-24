@@ -28,7 +28,7 @@ export function reglasGenerales(r) {
       { tema: 'Objetos equipados', texto: 'Se pueden repetir dentro del equipo.' },
     ].filter(Boolean) },
     { titulo: 'Reglas de combate', reglas: [
-      { tema: 'Gimmicks', texto: `Máximo ${r.maxGimmicks} para todo el torneo entre Mega, Tera, Dinamax y Movimiento Z${r.maxGimmicks === 2 ? ' (por ejemplo, Mega y Movimiento Z)' : ''}. Quedan fijos: no se pueden cambiar entre combates. Cada uno va en un solo Pokémon, que declaras al inscribirte. Con Tera también eliges el tipo.` },
+      { tema: 'Gimmicks', texto: `Máximo ${r.maxGimmicks} para todo el torneo entre Mega, Tera, Dynamax y Z-Move${r.maxGimmicks === 2 ? ' (por ejemplo, Mega y Z-Move)' : ''}. Quedan fijos: no se pueden cambiar entre combates. Cada uno va en un solo Pokémon, que declaras al inscribirte. Con Tera también eliges el tipo.` },
       { tema: 'Ítems de mochila', texto: 'Solo 1 Revive para todo el torneo, y no se recupera entre rondas. Prohibidos el Max Revive, las pociones y cualquier otro ítem.' },
       { tema: 'Sleep Clause', texto: 'Máximo 2 Pokémon rivales dormidos a la vez.' },
       { tema: 'OHKO', texto: 'Permitido, pero no spameable: máximo 1 movimiento OHKO por combate.' },

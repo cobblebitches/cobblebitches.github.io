@@ -1,33 +1,39 @@
-// Arranque: rutas, fondo de capturas, menú y manejo de errores.
-import { crearApi } from './api.js?v=df5da587';
-import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=df5da587';
-import { limpiarBorradores } from './borrador.js?v=df5da587';
-import { hace } from './tiempo.js?v=df5da587';
-import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=df5da587';
-import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaReglas, paginaServer, paginaPrivacidad, paginaNoEncontrada } from './paginas.js?v=df5da587';
-import { paginaInscripcion } from './inscripcion.js?v=df5da587';
-import { paginaAdmin } from './admin.js?v=df5da587';
-import { guardarLlave } from './llave.js?v=df5da587';
+// Arranque: rutas, carga de cada página cuando se necesita, barra de ranuras y manejo de errores.
+import { crearApi } from './api.js?v=b1c83dfd';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=b1c83dfd';
+import { limpiarBorradores } from './borrador.js?v=b1c83dfd';
+import { hace } from './tiempo.js?v=b1c83dfd';
+import { guardarLlave } from './llave.js?v=b1c83dfd';
+import { cabecera } from './piezas.js?v=b1c83dfd';
+
+// Si el navegador guardó la página anterior (sin esta barra), se pide la nueva una sola vez.
+if (!document.querySelector('.ranuras')) {
+  if (!location.search.includes('nueva')) location.replace(`${location.pathname}?nueva${location.hash}`);
+  throw new Error('Página anterior: se vuelve a cargar.');
+}
+
+// En pantalla, los mismos nombres que se ven dentro del server.
+Object.assign(window.Logica.GIMMICKS, { mega: 'Mega', z: 'Z-Move', tera: 'Tera', dinamax: 'Dynamax' });
+Object.assign(window.Logica.NOMBRE_TIPO, { fuego: 'Fire', agua: 'Water', planta: 'Grass', electrico: 'Electric', hielo: 'Ice', lucha: 'Fighting', veneno: 'Poison', tierra: 'Ground', volador: 'Flying', psiquico: 'Psychic', bicho: 'Bug', roca: 'Rock', fantasma: 'Ghost', dragon: 'Dragon', siniestro: 'Dark', acero: 'Steel', hada: 'Fairy', astral: 'Stellar' });
 
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');
-const capaFondo = document.querySelector('.fondo');
+const portada = main.querySelector('.portada'); // viene escrita en index.html: se ve antes que cualquier script
 let limpiezas = [];
-let rutaActual = null;
+let paginaActual = null;
 let turno = 0;
 let yaNavego = false; // en la primera carga no se mueve el foco: no hubo navegación que anunciar
-let claveFondo = null;
-let pase = null;
+let yaOlvide = false;
 let lecturas = []; // lo que muestra la página actual, para mantenerlo al día
 
 const ctx = {
   api: crearApi(config, () => pintarAntiguedad()),
   config,
-  indice: window.Logica.indiceEspecies(window.CB_ESPECIES),
+  portada,
+  indice: null, // especies: se cargan solo en las páginas que muestran equipos
   alSalir: (fn) => limpiezas.push(fn),
   navegar(hash) { if (location.hash === hash) render(true); else location.hash = hash; },
   recargar() { render(true); },
-  fondo: ponerFondo,
   sinGuardar: null, // función que dice si hay cambios sin guardar (editor del admin)
   editando: false, // mientras alguien edita, lo nuevo del servidor no le repinta la página
   // Datos para una página: al instante si ya se vieron, y se repinta sola si cambiaron.
@@ -38,7 +44,34 @@ const ctx = {
     const repintar = () => { if (mio !== turno) return; if (ocupado()) setTimeout(repintar, 3000); else render(true); };
     return ctx.api.leer(accion, params, repintar);
   },
+  // Lo mismo, para una página que ya se está viendo: rellena su parte cuando lleguen los datos.
+  vivo(accion, params, pintar, alFallar) {
+    const mio = turno;
+    ctx.leer(accion, params).then((d) => { if (mio === turno) pintar(d); }).catch((e) => {
+      if (mio !== turno) return;
+      // Un error al dibujar puede venir de una copia dañada: se borra y se pide de nuevo, una vez.
+      if (!e.codigo && !yaOlvide) { yaOlvide = true; ctx.api.olvidar(); render(true); return; }
+      if (!e.codigo) console.error(e);
+      alFallar(e);
+    });
+  },
+  cargarIndice,
 };
+
+let pedidoIndice = null;
+function cargarIndice() {
+  if (!pedidoIndice) {
+    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=b1c83dfd')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
+    pedidoIndice.catch(() => { pedidoIndice = null; });
+  }
+  return pedidoIndice;
+}
+function cargarScript(src) {
+  return new Promise((si, no) => {
+    const falla = () => { const e = new Error('No se pudo cargar una parte de la página. Revisa tu internet e inténtalo otra vez.'); e.codigo = 'red'; no(e); };
+    document.head.append(h('script', { src, onload: si, onerror: falla }));
+  });
+}
 
 // ---------- Al día ----------
 const CADA = 45000;
@@ -68,47 +101,38 @@ function ocupado() {
   return Boolean(a && main.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));
 }
 
-// ---------- Fondo con las capturas del server ----------
-function ponerFondo(slugs, opciones = {}) {
-  const lista = Array.isArray(slugs) ? slugs : [slugs];
-  const clave = lista.join(',') + (opciones.inicio ? '|inicio' : '');
-  capaFondo.classList.toggle('inicio', Boolean(opciones.inicio));
-  if (clave === claveFondo) return;
-  claveFondo = clave;
-  clearInterval(pase);
-  let i = 0;
-  const mostrar = (slug) => {
-    const f = datosFondo(slug);
-    const img = new Image();
-    img.alt = '';
-    img.decoding = 'async';
-    // Fuera del inicio la captura va muy oscurecida: en celular alcanza la mediana.
-    img.sizes = opciones.inicio ? '100vw' : '(max-width: 700px) 50vw, 100vw';
-    img.srcset = srcsetFondo(f.slug);
-    img.src = urlFondo(f.slug, 1920);
-    img.style.objectPosition = f.foco;
-    img.addEventListener('load', () => {
-      if (clave !== claveFondo) { img.remove(); return; }
-      capaFondo.querySelectorAll('img.visible').forEach((v) => { v.classList.remove('visible'); setTimeout(() => v.remove(), 900); });
-      requestAnimationFrame(() => img.classList.add('visible'));
-      document.querySelectorAll('[data-pie-foto]').forEach((el) => { el.textContent = f.nombre; });
-    }, { once: true });
-    capaFondo.append(img);
-  };
-  mostrar(lista[0]);
-  const ahorro = navigator.connection && navigator.connection.saveData;
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (lista.length > 1 && !ahorro && !reducido) {
-    pase = setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
-      i = (i + 1) % lista.length;
-      mostrar(lista[i]);
-    }, 12000);
-  }
-}
-
 // ---------- Rutas ----------
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+// Si se cortó el internet a mitad, el navegador recuerda el módulo como fallido: hay que recargar.
+const parte = (cargar) => () => cargar().catch((e) => { throw Object.assign(new Error('No se pudo cargar esta parte de la página. Revisa tu internet e inténtalo otra vez.', { cause: e }), { codigo: 'modulo' }); });
+const inicio = parte(() => import('./inicio.js?v=b1c83dfd'));
+const torneos = parte(() => import('./torneos.js?v=b1c83dfd'));
+const servidor = parte(() => import('./servidor.js?v=b1c83dfd'));
+const guia = parte(() => import('./guia.js?v=b1c83dfd'));
+const inscripcion = parte(() => import('./inscripcion.js?v=b1c83dfd'));
+const panel = parte(() => import('./admin.js?v=b1c83dfd'));
+const PAGINAS = {
+  inicio: () => inicio().then((m) => m.paginaInicio(ctx)),
+  server: (p) => servidor().then((m) => m.paginaServer(ctx, p[1])),
+  entrar: () => servidor().then((m) => m.paginaEntrar(ctx)),
+  novedades: () => servidor().then((m) => m.paginaNovedades(ctx)),
+  guia: (p) => guia().then((m) => m.paginaGuia(ctx, p[1])),
+  reglas: (p) => guia().then((m) => m.paginaReglas(ctx, p[1])),
+  privacidad: () => guia().then((m) => m.paginaPrivacidad(ctx)),
+  torneos: () => torneos().then((m) => m.paginaTorneos(ctx)),
+  historial: () => torneos().then((m) => m.paginaTorneos(ctx, 'historial')),
+  road: (p) => torneos().then((m) => m.paginaTorneos(ctx, 'road', p[1])),
+  t: async (p) => {
+    let id;
+    try { id = decodeURIComponent(p[1] || ''); } catch (e) { return noEncontrada(); }
+    const [m] = await Promise.all([p[2] === 'inscribirme' ? inscripcion() : torneos(), cargarIndice()]);
+    return p[2] === 'inscribirme' ? m.paginaInscripcion(ctx, id) : m.paginaTorneo(ctx, id, p[2]);
+  },
+  admin: async (p) => { const [m] = await Promise.all([panel(), cargarIndice()]); return m.paginaAdmin(ctx, p.slice(1)); },
+};
+// A qué ranura pertenece cada página, y cuáles son la misma página con otra parte a la vista.
+const RANURA = { t: 'torneos', historial: 'torneos', road: 'torneos', reglas: 'guia', novedades: 'server' };
+const nombrePagina = (p) => (!p.length ? 'inicio' : p[0] === 't' ? `t/${p[1]}${p[2] === 'inscribirme' ? '/inscribirme' : ''}` : p[0] === 'admin' ? p.slice(0, 3).join('/') : /^(torneos|historial|road)$/.test(p[0]) ? 'torneos' : p[0]);
 
 // Enlace personal (#/t/ID/mi-enlace/NICK/CLAVE): guarda el acceso y quita la clave de la barra y del historial.
 function abrirEnlacePersonal(p) {
@@ -120,13 +144,23 @@ function abrirEnlacePersonal(p) {
   history.replaceState(null, '', `#/t/${p[1]}/disponibilidad`);
 }
 
+const ranuras = document.querySelector('.ranuras');
 function marcarNav(p) {
-  const seccion = !p.length || p[0] === 't' ? 'torneos' : p[0];
-  document.querySelectorAll('.nav a[data-seccion]').forEach((a) => {
-    if (a.dataset.seccion === seccion) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
-  });
-  cerrarMenu();
+  const seccion = RANURA[p[0]] || p[0] || 'inicio';
+  const enlaces = [...ranuras.querySelectorAll('a')];
+  enlaces.forEach((a) => { if (a.dataset.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const i = enlaces.findIndex((a) => a.dataset.seccion === seccion);
+  document.documentElement.classList.toggle('sin-marca', i < 0);
+  if (i >= 0) document.documentElement.style.setProperty('--puesto', i);
+  document.documentElement.dataset.ruta = p[0] || 'inicio';
+  document.documentElement.classList.toggle('sin-ranuras', p[2] === 'inscribirme' || p[0] === 'admin');
+}
+
+// Mientras llegan los datos se ve la cabecera de la página, no una pantalla vacía.
+const FOTO_ESPERA = { t: 'estadio-arriba', torneos: 'estadio-afuera', historial: 'estadio-afuera', road: 'estadio-afuera' };
+function espera(p) {
+  if (!FOTO_ESPERA[p[0]] || p[2] === 'inscribirme') return cargando();
+  return h('div', null, cabecera(FOTO_ESPERA[p[0]], p[0] === 't' ? 'Torneo' : 'Torneos', 'Buscando los datos del torneo.'), h('div', { class: 'contenedor seccion' }, cargando()));
 }
 
 function paginaError(e) {
@@ -134,38 +168,55 @@ function paginaError(e) {
   return h('div', { class: 'contenedor seccion' }, vacio(sinConfig ? 'info' : 'alerta',
     sinConfig ? 'La página todavía no está conectada' : 'No se pudo cargar',
     e.message,
-    h('div', { class: 'fila' }, boton('Reintentar', { clase: 'boton-primario', icono: 'recargar', alPulsar: () => render(true) }), boton('Ir al Discord', { href: config.DISCORD, externo: true }))));
+    h('div', { class: 'fila' }, boton('Reintentar', { clase: 'boton-primario', icono: 'recargar', alPulsar: () => (e.codigo === 'modulo' ? location.reload() : render(true)) }), boton('Ir al Discord', { href: config.DISCORD, externo: true }))));
+}
+const noEncontrada = () => h('div', { class: 'contenedor seccion' }, vacio('alerta', 'Aquí no hay nada', 'Esa página no existe o el torneo se borró.', boton('Volver al inicio', { clase: 'boton-primario', href: '#/' }), 'h1'));
+
+function titular(p) {
+  const h1 = main.querySelector('h1');
+  const parte = main.firstElementChild && main.firstElementChild.dataset.titulo;
+  document.title = h1 && p.length ? `${parte ? parte + ' | ' : ''}${h1.textContent} | Cobblebitches` : 'Cobblebitches | Minecraft con Pokémon y torneos';
+  return h1;
+}
+
+// Baja hasta la parte de la página que pide la dirección (#/server/casino), o arriba si no pide ninguna.
+function bajarA(ancla, suave) {
+  const el = ancla && document.getElementById(ancla);
+  if (el && main.contains(el)) el.scrollIntoView({ behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant', block: 'start' });
+  return Boolean(el);
 }
 
 async function render(forzado, reintento) {
+  if (partes()[0] === 't' && partes()[2] === 'mi-enlace') abrirEnlacePersonal(partes());
+  const p = partes();
+  const nombre = nombrePagina(p);
+  const cambioDePagina = nombre !== paginaActual;
+  const vista = main.firstElementChild;
+  marcarNav(p);
+  // La misma página con otra parte a la vista: no se vuelve a dibujar.
+  if (!forzado && !cambioDePagina && vista && vista.cambiar && vista.cambiar(p)) {
+    titular(p);
+    bajarA(vista.dataset.ancla, true);
+    return;
+  }
+
   const mio = ++turno;
   limpiezas.forEach((fn) => { try { fn(); } catch (e) { /* nada */ } });
   limpiezas = [];
   ctx.editando = false;
   ctx.sinGuardar = null;
   lecturas = [];
-  if (partes()[0] === 't' && partes()[2] === 'mi-enlace') abrirEnlacePersonal(partes());
-  const p = partes();
-  const ruta = p.slice(0, 2).join('/');
-  const cambioDePagina = ruta !== rutaActual;
-  rutaActual = ruta;
-  marcarNav(p);
-  const indicador = setTimeout(() => { if (mio === turno && cambioDePagina) main.replaceChildren(cargando()); }, 180);
+  paginaActual = nombre;
+  const esperar = () => { if (mio === turno && cambioDePagina) main.replaceChildren(espera(p)); };
+  const indicador = yaNavego || !p.length ? setTimeout(esperar, 180) : esperar();
   let el;
   try {
-    if (!p.length) el = await paginaInicio(ctx);
-    else if (p[0] === 't' && p[1]) el = p[2] === 'inscribirme' ? await paginaInscripcion(ctx, decodeURIComponent(p[1])) : await paginaTorneo(ctx, decodeURIComponent(p[1]), p[2]);
-    else if (p[0] === 'historial') el = await paginaHistorial(ctx);
-    else if (p[0] === 'road') el = await paginaRoad(ctx, p[1]);
-    else if (p[0] === 'reglas') el = await paginaReglas(ctx);
-    else if (p[0] === 'server') el = await paginaServer(ctx);
-    else if (p[0] === 'privacidad') el = await paginaPrivacidad(ctx);
-    else if (p[0] === 'admin') el = await paginaAdmin(ctx, p.slice(1));
-    else el = await paginaNoEncontrada(ctx);
+    const pagina = Object.prototype.hasOwnProperty.call(PAGINAS, p[0] || 'inicio') ? PAGINAS[p[0] || 'inicio'] : null;
+    el = pagina ? await pagina(p) : noEncontrada();
   } catch (e) {
     // Un error al dibujar puede venir de una copia dañada: se borran las copias y se pide todo de nuevo, una vez.
     if (!e.codigo && !reintento && mio === turno) { clearTimeout(indicador); ctx.api.olvidar(); render(forzado, true); return; }
-    el = e.codigo === 'no-existe' ? await paginaNoEncontrada(ctx) : paginaError(e);
+    el = e.codigo === 'no-existe' ? noEncontrada() : paginaError(e);
     if (!e.codigo) console.error(e);
   }
   clearTimeout(indicador);
@@ -176,45 +227,39 @@ async function render(forzado, reintento) {
   main.replaceChildren(el);
   const nuevos = main.querySelectorAll('details');
   if (abiertos.length === nuevos.length) nuevos.forEach((d, i) => { d.open = abiertos[i]; });
-  if (!cambioDePagina && window.scrollY !== alto) window.scrollTo(0, alto);
-  const h1 = main.querySelector('h1');
-  document.title = h1 && p.length ? `${h1.textContent} | Torneos Cobblebitches` : 'Torneos Cobblebitches';
+  const h1 = titular(p);
   if (cambioDePagina && !forzado) {
-    window.scrollTo(0, 0);
+    if (yaNavego || el.dataset.ancla) { window.scrollTo(0, 0); bajarA(el.dataset.ancla); }
     if (h1 && yaNavego) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
-  }
+  } else if (window.scrollY !== alto) window.scrollTo(0, alto);
+  if (cambioDePagina) document.documentElement.classList.remove('barra-fija');
   yaNavego = true;
+  requestAnimationFrame(() => document.documentElement.classList.add('lista')); // desde aquí, el marco se desliza
   pintarAntiguedad();
 }
 
-// ---------- Menú móvil ----------
-const nav = document.querySelector('.nav');
-const botonMenu = document.querySelector('.menu-boton');
-function cerrarMenu() {
-  nav.classList.remove('abierto');
-  botonMenu.setAttribute('aria-expanded', 'false');
-}
-botonMenu.append(icono('menu'));
-botonMenu.addEventListener('click', () => {
-  const abierto = nav.classList.toggle('abierto');
-  botonMenu.setAttribute('aria-expanded', String(abierto));
-});
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenu(); });
+// ---------- Barra ----------
 document.querySelectorAll('[data-icono]').forEach((el) => el.prepend(icono(el.dataset.icono)));
 document.querySelectorAll('a[data-discord]').forEach((a) => { a.href = config.DISCORD; });
+// Arriba la barra flota sobre la foto; al bajar se pone sólida.
+const alBajar = () => document.documentElement.classList.toggle('barra-fija', window.scrollY > 24);
+window.addEventListener('scroll', alBajar, { passive: true });
 
 // ---------- Vista previa ----------
 if (window.CB_DEMO) {
   document.body.prepend(h('div', { class: 'demo-banner', role: 'note' }, h('div', { class: 'contenedor' },
-    h('span', null, 'Vista previa con datos de prueba: nada se guarda en tu Google Sheet. Contraseña de admin: ', h('b', null, window.CB_DEMO.password)),
-    h('button', { type: 'button', onclick: () => { window.CB_DEMO.reiniciar(); location.hash = '#/'; location.reload(); } }, 'Reiniciar demo'))));
+    h('span', null, 'Vista previa: los torneos son de prueba. Clave de admin: ', h('b', null, window.CB_DEMO.password)),
+    h('button', { type: 'button', onclick: () => { window.CB_DEMO.reiniciar(); location.hash = '#/'; location.reload(); } }, 'Reiniciar'))));
 }
 
-// Al apuntar o tocar un torneo se piden sus datos antes de que se abra.
+// Al apuntar o tocar un enlace se pide lo que esa página va a necesitar, antes de que se abra.
+const MODULO = { server: servidor, entrar: servidor, novedades: servidor, guia, reglas: guia, torneos, historial: torneos, road: torneos, t: torneos };
 function adelantarEnlace(e) {
-  const a = e.target.closest && e.target.closest('a[href^="#/t/"]');
+  const a = e.target.closest && e.target.closest('a[href^="#/"]');
   if (!a) return;
-  try { ctx.api.adelantar('torneo', { id: decodeURIComponent(a.getAttribute('href').split('/')[2]) }); } catch (err) { /* enlace raro */ }
+  const p = a.getAttribute('href').slice(2).split('/');
+  if (MODULO[p[0]]) MODULO[p[0]]().catch(() => { /* se vuelve a pedir al entrar */ });
+  if (p[0] === 't') try { ctx.api.adelantar('torneo', { id: decodeURIComponent(p[1]) }); cargarIndice().catch(() => {}); } catch (err) { /* enlace raro */ }
 }
 document.addEventListener('pointerenter', adelantarEnlace, { capture: true, passive: true });
 document.addEventListener('touchstart', adelantarEnlace, { capture: true, passive: true });
@@ -236,6 +281,13 @@ document.addEventListener('click', async (e) => {
 }, true);
 window.addEventListener('beforeunload', (e) => { if (ctx.sinGuardar && ctx.sinGuardar()) e.preventDefault(); });
 
+// "Saltar al contenido" es un ancla: no debe cambiar de página.
+document.querySelector('.saltar').addEventListener('click', (e) => { e.preventDefault(); main.focus(); });
+
 limpiarBorradores();
 window.addEventListener('hashchange', () => render(false));
 render(false);
+
+// Lo que no hace falta para ver la página, cuando ya está quieta.
+const enCalma = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+window.addEventListener('load', () => enCalma(() => import('./extras.js?v=b1c83dfd').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });

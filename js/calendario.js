@@ -1,7 +1,7 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js?v=df5da587';
-import * as T from './tiempo.js?v=df5da587';
+import { h, icono, reemplazar } from './ui.js?v=b1c83dfd';
+import * as T from './tiempo.js?v=b1c83dfd';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
@@ -123,7 +123,9 @@ export function crearCalendario(op) {
       }
     }
     avisarCambioDeHora(dias);
-    grid.replaceChildren(...hijos);
+    // Una fila por hora, para que un lector de pantalla pueda recorrerla (en pantalla no cambian nada).
+    const ancho = dias.length + 1;
+    grid.replaceChildren(...Array.from({ length: dim.filas + 1 }, (_, f) => h('div', { class: 'cal-fila', role: 'row' }, hijos.slice(f * ancho, (f + 1) * ancho))));
     const primera = grid.querySelector('.celda');
     if (primera) primera.tabIndex = 0;
     dibujarNav();
@@ -174,7 +176,7 @@ export function crearCalendario(op) {
   function mostrarDetalle(s) {
     if (!detalle) return;
     if (s === null || !mapa) {
-      reemplazar(detalle, h('h4', null, 'Quién puede'), h('p', { class: 'secundario' }, mapa && mapa.total ? 'Toca una casilla para ver quién puede a esa hora.' : 'Todavía nadie marcó horarios.'));
+      reemplazar(detalle, h('h3', null, 'Quién puede'), h('p', { class: 'secundario' }, mapa && mapa.total ? 'Toca una casilla para ver quién puede a esa hora.' : 'Todavía nadie marcó horarios.'));
       return;
     }
     let celda = null;
@@ -182,7 +184,7 @@ export function crearCalendario(op) {
     if (!celda) return;
     const no = inscritos.map((i) => i.nick).filter((n) => !celda.nombres.includes(n));
     reemplazar(detalle,
-      h('h4', null, T.fechaHora(s, zona)),
+      h('h3', null, T.fechaHora(s, zona)),
       h('p', { class: 'verde' }, `Pueden (${celda.n})`),
       celda.nombres.length ? h('ul', null, celda.nombres.map((n) => h('li', null, n))) : h('p', { class: 'tenue' }, 'Nadie.'),
       h('p', { class: 'secundario' }, `No pueden (${no.length})`),
