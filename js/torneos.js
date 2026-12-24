@@ -1,12 +1,12 @@
 // Páginas de torneos: la lista con la Champions Road y el historial, y la página de cada torneo.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=c0ceb233';
-import * as T from './tiempo.js?v=c0ceb233';
-import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=c0ceb233';
-import { crearCalendario } from './calendario.js?v=c0ceb233';
-import { crearLlaves } from './llaves.js?v=c0ceb233';
-import { verEquipo } from './equipo.js?v=c0ceb233';
-import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=c0ceb233';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=c0ceb233';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=ffb0e76a';
+import * as T from './tiempo.js?v=ffb0e76a';
+import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=ffb0e76a';
+import { crearCalendario } from './calendario.js?v=ffb0e76a';
+import { crearLlaves } from './llaves.js?v=ffb0e76a';
+import { verEquipo } from './equipo.js?v=ffb0e76a';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=ffb0e76a';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=ffb0e76a';
 
 const L = window.Logica;
 

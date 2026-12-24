@@ -1,7 +1,7 @@
 // Copia de la página en el celular: abre al instante la próxima vez y la guía se lee aunque se corte el internet.
 // La versión y la lista las pone tools/build_publicar.js. Con cada publicación nueva se borra la copia anterior.
-const VERSION = 'c0ceb233';
-const NUCLEO = ["./","config.js?v=c0ceb233","css/app.css?v=c0ceb233","css/tokens.css?v=c0ceb233","js/api.js?v=c0ceb233","js/app.js?v=c0ceb233","js/arranque.js?v=c0ceb233","js/borrador.js?v=c0ceb233","js/buscador.js?v=c0ceb233","js/calendario.js?v=c0ceb233","js/datos.js?v=c0ceb233","js/equipo.js?v=c0ceb233","js/extras.js?v=c0ceb233","js/fondos.js?v=c0ceb233","js/guia.js?v=c0ceb233","js/inicio.js?v=c0ceb233","js/llave.js?v=c0ceb233","js/llaves.js?v=c0ceb233","js/logica.js?v=c0ceb233","js/piezas.js?v=c0ceb233","js/reglas.js?v=c0ceb233","js/servidor.js?v=c0ceb233","js/tiempo.js?v=c0ceb233","js/torneos.js?v=c0ceb233","js/ui.js?v=c0ceb233","js/wikis-datos.js?v=c0ceb233","js/wikis.js?v=c0ceb233","fonts/Monocraft.woff2","img/items.png","img/icono-32.png"];
+const VERSION = 'ffb0e76a';
+const NUCLEO = ["./","config.js?v=ffb0e76a","css/app.css?v=ffb0e76a","css/tokens.css?v=ffb0e76a","js/api.js?v=ffb0e76a","js/app.js?v=ffb0e76a","js/arranque.js?v=ffb0e76a","js/borrador.js?v=ffb0e76a","js/buscador.js?v=ffb0e76a","js/calendario.js?v=ffb0e76a","js/datos.js?v=ffb0e76a","js/equipo.js?v=ffb0e76a","js/extras.js?v=ffb0e76a","js/fondos.js?v=ffb0e76a","js/guia.js?v=ffb0e76a","js/inicio.js?v=ffb0e76a","js/llave.js?v=ffb0e76a","js/llaves.js?v=ffb0e76a","js/logica.js?v=ffb0e76a","js/piezas.js?v=ffb0e76a","js/reglas.js?v=ffb0e76a","js/servidor.js?v=ffb0e76a","js/tiempo.js?v=ffb0e76a","js/torneos.js?v=ffb0e76a","js/ui.js?v=ffb0e76a","js/wikis-datos.js?v=ffb0e76a","js/wikis.js?v=ffb0e76a","fonts/Monocraft.woff2","img/items.png?v=ffb0e76a","img/icono-32.png"];
 const COPIA = 'cb-pagina-' + VERSION;
 
 self.addEventListener('install', (e) => {

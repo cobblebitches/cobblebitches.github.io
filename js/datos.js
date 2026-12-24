@@ -2,8 +2,8 @@
 // Sale de los archivos del server en vivo y de los anuncios del Discord (24 dic 2026).
 
 export const SERVER = {
-  // Dirección para conectarse. Vacía = la página dice que se pide en el Discord.
-  ip: '',
+  // Dirección para conectarse. Si queda vacía, la página dice que se pide en el Discord.
+  ip: 'cobblebitches.mctun.net',
   minecraft: '1.21.1',
   cobblemon: '1.8.4',
   reinicio: '6:00 a. m. de Perú',
@@ -34,15 +34,15 @@ export const COFRE = [
   { item: 'cartel', nombre: 'Reglas', n: '6', de: 'reglas', texto: 'Las seis del server y las de los torneos.', href: '#/reglas' },
   { item: 'voz', nombre: 'Voz', texto: 'Hablas con quien tengas cerca, sin salir del juego.', href: '#/server/vida' },
   { item: 'campana', nombre: 'Novedades', texto: 'Lo último que cambió en el server.', href: '#/novedades' },
-  { item: 'chat', nombre: 'Discord', texto: 'Anuncios, modpack, IP y soporte.', href: 'discord' },
+  { item: 'chat', nombre: 'Discord', texto: 'Anuncios, modpack, ayuda y soporte.', href: 'discord' },
 ];
 
 // ---------- Entrar ----------
 export const PASOS_ENTRAR = [
-  { corto: 'Entra al Discord', nota: 'Ahí están el modpack y la IP', titulo: 'Entra al Discord', texto: 'Ahí están el modpack, la IP y la gente que te ayuda si algo falla.' },
+  { corto: 'Entra al Discord', nota: 'Ahí está el modpack', titulo: 'Entra al Discord', texto: 'Ahí están el modpack, los avisos y la gente que te ayuda si algo falla.' },
   { corto: 'Instala el modpack', nota: 'Low End o High End', titulo: 'Instala el modpack', texto: 'Está en el canal **mods**. Bájalo como .mrpack y ábrelo con Modrinth App, o copia los mods a mano: en el canal está la guía de las dos formas.',
     lista: [['Low End', 'Si tu PC sufre con Minecraft'], ['High End', 'Si tu PC aguanta: más visuales']] },
-  { corto: 'Conéctate', nota: 'Java 1.21.1', titulo: 'Conéctate', texto: 'Abre el juego con el modpack, entra a Multijugador y agrega el server.' },
+  { corto: 'Conéctate', nota: 'Java 1.21.1', titulo: 'Conéctate', texto: 'Abre el juego con el modpack, entra a Multijugador, elige Añadir servidor y pega la IP.' },
   { corto: 'Crea tu cuenta', nota: 'Una vez y listo', titulo: 'Crea tu cuenta', texto: 'La primera vez te registras y después solo entras con tu clave. No uses la clave de otros juegos.',
     comandos: [['/register <clave> <clave>', 'La primera vez'], ['/login <clave>', 'Cada vez que entras']] },
 ];
