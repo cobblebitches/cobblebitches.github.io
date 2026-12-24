@@ -1,8 +1,8 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio } from './ui.js';
-import { crearSelectorEquipo, verEquipo } from './equipo.js';
-import { crearCalendario } from './calendario.js';
+import { h, icono, bandera, boton, aviso, vacio } from './ui.js?v=bfddf210';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=bfddf210';
+import { crearCalendario } from './calendario.js?v=bfddf210';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -41,8 +41,13 @@ export async function paginaInscripcion(ctx, id) {
     indice: ctx.indice, reglas: t.reglas, tomados: d.tomados, miNick: () => b.nick, valor: b.equipo,
     alCambiar: (v) => { b.equipo = v; guardar(); },
   });
+  // Si el admin movió las fechas, las horas del borrador que ya no existen se descartan.
+  const dim = L.dimensiones(t.calendario);
+  const validos = new Set();
+  for (let dd = 0; dd < dim.dias; dd++) for (let ff = 0; ff < dim.filas; ff++) validos.add(L.slotInicio(t.calendario, dd, ff));
+  b.slots = (b.slots || []).filter((s) => validos.has(s));
   const calendario = crearCalendario({
-    cal: t.calendario, modo: 'pintar', seleccion: new Set((b.slots || []).filter(Number.isFinite)),
+    cal: t.calendario, modo: 'pintar', seleccion: new Set(b.slots),
     alCambiar: (sel) => { b.slots = [...sel]; guardar(); },
   });
 
@@ -166,7 +171,7 @@ export async function paginaInscripcion(ctx, id) {
   function pasoHorarios() {
     return [
       h('h2', null, '¿Cuándo puedes jugar?'),
-      h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-5)' }, 'Marca en verde todas las horas en que podrías jugar. Con esto se elige el horario que le sirve a más gente.'),
+      h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-5)' }, t.calendario.dias > 1 ? 'Marca en verde todas las horas en que podrías jugar, en cualquiera de los días. El torneo se juega un solo día: el que le sirva a más gente.' : 'Marca en verde todas las horas en que podrías jugar. Con esto se elige el horario que le sirve a más gente.'),
       calendario.el,
       navegacion(),
     ];
@@ -226,12 +231,12 @@ export async function paginaInscripcion(ctx, id) {
   }
 
   function exito(nick) {
-    aviso('¡Logro desbloqueado!', `Inscrito en ${t.nombre}`, { icono: 'trofeo', duracion: 7000 });
+    aviso('Logro desbloqueado', `Inscrito en ${t.nombre}`, { icono: 'trofeo', duracion: 7000 });
     pasos.remove();
     mostrarErrores([]);
     cuerpo.className = 'panel panel-oro';
     cuerpo.replaceChildren(h('div', { class: 'pila' },
-      h('div', { class: 'campeon-cabeza' }, h('img', { src: 'img/icono-180.png', alt: '' }), h('h2', { tabindex: '-1' }, `¡Listo, ${nick}! Ya estás inscrito.`)),
+      h('div', { class: 'campeon-cabeza' }, h('img', { src: 'img/icono-180.png', alt: '' }), h('h2', { tabindex: '-1' }, `${nick}, ya estás inscrito`)),
       h('p', null, 'Tu PIN es ', h('strong', null, pin), '. Guárdalo: lo necesitas para cambiar tus horarios hasta que se fije la hora oficial.'),
       h('p', { class: 'secundario' }, 'Las llaves y la hora oficial se anuncian en Discord y aparecen en esta página.'),
       h('div', { class: 'fila' },
@@ -243,13 +248,14 @@ export async function paginaInscripcion(ctx, id) {
 
   function pintar() {
     pasos.replaceChildren(...PASOS.map((nombre, i) => h('li', { class: i === b.paso ? 'actual' : i < b.paso ? 'hecho' : '', 'aria-current': i === b.paso ? 'step' : null },
-      h('span', null, i < b.paso ? '✔' : String(i + 1)), h('small', null, nombre))));
+      h('span', null, i < b.paso ? icono('check') : String(i + 1)), h('small', null, nombre))));
     const vistas = [pasoJugador, pasoEquipo, pasoGimmicks, pasoHorarios, pasoConfirmar];
     cuerpo.replaceChildren(...vistas[b.paso]());
   }
 
   // Si el borrador quedó en un paso avanzado, se vuelve al primero porque el PIN no se guarda.
   if (b.paso > 0) b.paso = 0;
+  ctx.editando = true; // lo nuevo del servidor no debe repintar el formulario
   pintar();
   return raiz;
 }

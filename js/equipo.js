@@ -1,5 +1,5 @@
 // Editor del equipo de 6 Pokémon con autocompletado de especies de Cobblemon y reglas en vivo.
-import { h } from './ui.js';
+import { h } from './ui.js?v=bfddf210';
 
 const L = window.Logica;
 let contador = 0;
@@ -137,12 +137,12 @@ export function verEquipo(equipo, gimmicks, indice) {
   if (!equipo || !equipo.length) return h('p', { class: 'tenue' }, 'Equipo no registrado.');
   const porSlot = {};
   (gimmicks || []).forEach((g) => { porSlot[g.slot] = (porSlot[g.slot] || []).concat(g); });
-  return h('div', { class: 'slots' }, equipo.map((p, i) => {
+  return h('div', { class: 'slots-caja' }, h('ul', { class: 'slots' }, equipo.map((p, i) => {
     const e = L.especie(indice, p.especie);
     const gs = porSlot[i] || [];
-    return h('div', { class: 'slot' },
+    return h('li', { class: 'slot' + (gs.length ? ' slot-especial' : '') },
       h('span', { class: 'slot-nombre' + (e ? '' : ' slot-vacio') }, e ? e.nombre : 'Vacío'),
       p.objeto ? h('span', { class: 'slot-objeto' }, p.objeto) : null,
-      gs.map((g) => h('span', { class: 'chip chip-oro' }, g.tipo === 'tera' ? `Tera ${L.NOMBRE_TIPO[g.tera] || ''}` : L.GIMMICKS[g.tipo])));
-  }));
+      gs.map((g) => h('span', { class: 'slot-gimmick' }, g.tipo === 'tera' ? `Tera ${L.NOMBRE_TIPO[g.tera] || ''}` : L.GIMMICKS[g.tipo])));
+  })));
 }

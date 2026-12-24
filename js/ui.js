@@ -112,14 +112,23 @@ export function bandera(codigo) {
   svg.setAttribute('class', 'bandera');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', b.nombre);
+  // Un trazo por color en vez de 96 cuadritos por bandera.
+  const colores = new Map();
   for (let y = 0; y < 8; y++) {
-    for (let x = 0; x < 12; x++) {
-      const r = document.createElementNS(ns, 'rect');
-      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
-      r.setAttribute('fill', b.pintar(x, y));
-      svg.append(r);
+    for (let x = 0; x < 12;) {
+      const color = b.pintar(x, y);
+      let fin = x;
+      while (fin < 12 && b.pintar(fin, y) === color) fin++;
+      colores.set(color, (colores.get(color) || '') + `M${x} ${y}h${fin - x}v1h-${fin - x}z`);
+      x = fin;
     }
   }
+  colores.forEach((d, color) => {
+    const trazo = document.createElementNS(ns, 'path');
+    trazo.setAttribute('d', d);
+    trazo.setAttribute('fill', color);
+    svg.append(trazo);
+  });
   return svg;
 }
 
@@ -200,7 +209,7 @@ export function md(texto) {
   return frag;
 }
 
-function enLinea(texto) {
+export function enLinea(texto) {
   const frag = document.createDocumentFragment();
   const re = /\*\*([^*]+)\*\*|(https:\/\/[^\s<>"')]+)/g;
   let ultimo = 0;

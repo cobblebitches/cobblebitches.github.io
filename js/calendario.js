@@ -1,7 +1,7 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js';
-import * as T from './tiempo.js';
+import { h, icono, reemplazar } from './ui.js?v=bfddf210';
+import * as T from './tiempo.js?v=bfddf210';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
@@ -19,14 +19,21 @@ export function crearCalendario(op) {
   let activa = null;
   let mapa = null;
   const paginas = Math.ceil(dim.dias / POR_PAGINA);
+  const todos = [];
+  for (let d = 0; d < dim.dias; d++) for (let f = 0; f < dim.filas; f++) todos.push(L.slotInicio(cal, d, f));
 
   const conDetalle = modo === 'grupo' && op.detalle !== false;
-  const raiz = h('div', { class: 'cal-envoltura' + (conDetalle ? ' con-detalle' : '') });
+  const raiz = h('div', { class: 'cal-envoltura' + (conDetalle ? ' con-detalle' : '') + (dim.dias <= 3 ? ' compacto' : '') });
   const izquierda = h('div', { class: 'pila' });
   const nav = h('div', { class: 'cal-nav' });
   const grid = h('div', { class: 'cal' + (modo === 'pintar' ? ' pintar' : ''), role: 'grid', 'aria-label': modo === 'pintar' ? 'Tu disponibilidad' : 'Disponibilidad de todos' });
   const leyenda = h('div', { class: 'cal-leyenda' });
   const detalle = conDetalle ? h('aside', { class: 'cal-detalle panel', 'aria-live': 'polite' }) : null;
+  const cuenta = h('span', { class: 'cal-cuenta', 'aria-live': 'polite' });
+  const rapidas = modo === 'pintar' ? h('div', { class: 'cal-rapidas' }, cuenta,
+    h('button', { type: 'button', class: 'boton boton-chico', onclick: () => ponerTodo(true) }, 'Marcar todo'),
+    h('button', { type: 'button', class: 'boton boton-chico', onclick: () => ponerTodo(false) }, 'Limpiar')) : null;
+  if (rapidas) izquierda.append(rapidas);
   izquierda.append(nav, h('div', { style: 'overflow-x:auto' }, grid), leyenda);
   raiz.append(izquierda);
   if (detalle) raiz.append(detalle);
@@ -54,6 +61,7 @@ export function crearCalendario(op) {
     mapa = modo === 'grupo' ? L.mapaCalor(cal, inscritos) : null;
     const dias = diasVisibles();
     grid.style.setProperty('--dias', dias.length);
+    grid.classList.toggle('pocos-dias', dias.length <= 3);
     const hijos = [];
     const zonaNombre = (T.ZONAS.find((z) => z.id === zona) || T.ZONAS[0]).nombre;
     hijos.push(h('div', { class: 'cal-esquina', role: 'columnheader' }, zona === 'pe' ? 'Hora Perú' : 'Hora ' + zonaNombre));
@@ -102,11 +110,24 @@ export function crearCalendario(op) {
     dibujarNav();
     dibujarLeyenda();
     if (detalle) mostrarDetalle(activa);
+    contar();
+  }
+
+  function contar() {
+    if (modo !== 'pintar') return;
+    const horas = todos.filter((s) => seleccion.has(s)).length * (cal.bloque / 60);
+    cuenta.textContent = horas ? `Marcaste ${String(horas).replace('.', ',')} ${horas === 1 ? 'hora' : 'horas'}` : 'Todavía no marcas horas';
+  }
+
+  function ponerTodo(marcar) {
+    if (marcar) todos.forEach((s) => seleccion.add(s)); else seleccion.clear();
+    dibujar();
+    op.alCambiar && op.alCambiar(seleccion);
   }
 
   function dibujarLeyenda() {
     if (modo === 'pintar') {
-      reemplazar(leyenda, h('span', { class: 'cal-escala' }, h('i', { style: 'background:var(--c-accent)' })), 'Puedes jugar. Arrastra para marcar varias horas; toca un día u hora para marcar toda la fila.');
+      reemplazar(leyenda, h('span', { class: 'cal-escala' }, h('i', { style: 'background:var(--c-accent)' })), h('span', { class: 'cal-ayuda' }, 'Puedes jugar. Arrastra para marcar varias horas. Toca un día o una hora para marcar la fila entera. En celular, desliza sobre las horas para bajar la página.'));
       return;
     }
     const total = mapa ? mapa.total : 0;
@@ -122,7 +143,7 @@ export function crearCalendario(op) {
   function mostrarDetalle(s) {
     if (!detalle) return;
     if (s === null || !mapa) {
-      reemplazar(detalle, h('h4', null, 'Quién puede'), h('p', { class: 'secundario' }, mapa && mapa.total ? 'Pasa el mouse o toca una casilla para ver quién puede a esa hora.' : 'Todavía nadie marcó horarios.'));
+      reemplazar(detalle, h('h4', null, 'Quién puede'), h('p', { class: 'secundario' }, mapa && mapa.total ? 'Toca una casilla para ver quién puede a esa hora.' : 'Todavía nadie marcó horarios.'));
       return;
     }
     let celda = null;
@@ -152,6 +173,7 @@ export function crearCalendario(op) {
     if (pintando === 'agregar') seleccion.add(s); else seleccion.delete(s);
     c.classList.toggle('sel', seleccion.has(s));
     c.setAttribute('aria-pressed', String(seleccion.has(s)));
+    contar();
   }
   grid.addEventListener('pointerdown', (e) => {
     const c = e.target.closest('.celda');

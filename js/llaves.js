@@ -1,5 +1,5 @@
 // Dibujo de las llaves (eliminación directa) a partir del estado guardado.
-import { h, icono } from './ui.js';
+import { h, icono } from './ui.js?v=bfddf210';
 
 const L = window.Logica;
 
@@ -8,6 +8,8 @@ export function crearLlaves({ llaves, alTocar }) {
   const total = res.rondas.length;
   const filas = res.rondas[0].length;
   const cont = h('div', { class: 'llaves' });
+  const final = res.rondas[total - 1][0];
+  const campeon = (final && final.ganador) || null; // su camino se pinta en dorado
 
   res.rondas.forEach((ronda, i) => {
     const span = Math.pow(2, i);
@@ -16,7 +18,16 @@ export function crearLlaves({ llaves, alTocar }) {
       const clases = ['partida-celda'];
       if (i > 0) clases.push('con-origen');
       if (i < total - 1) clases.push('con-destino');
-      partidas.append(h('div', { class: clases.join(' '), style: `grid-row:${k * span + 1} / span ${span}` }, tarjeta(m, alTocar)));
+      if (campeon && m.ganador === campeon) clases.push('camino-oro');
+      if (campeon && i > 0) {
+        const previa = res.rondas[i - 1];
+        if (previa[k * 2] && previa[k * 2].ganador === campeon) clases.push('oro-arriba');
+        else if (previa[k * 2 + 1] && previa[k * 2 + 1].ganador === campeon) clases.push('oro-abajo');
+      }
+      partidas.append(h('div', { class: clases.join(' '), style: `grid-row:${k * span + 1} / span ${span}` },
+        i > 0 ? [h('i', { class: 'cx cx-tronco' }), h('i', { class: 'cx cx-entra' })] : null,
+        tarjeta(m, alTocar),
+        i < total - 1 ? h('i', { class: 'cx cx-sale' }) : null));
     });
     const col = h('section', { class: 'ronda', 'aria-label': L.nombreRonda(i, total) }, h('h3', { class: 'ronda-titulo' }, L.nombreRonda(i, total)), partidas);
     if (i === total - 1 && res.tercer) {

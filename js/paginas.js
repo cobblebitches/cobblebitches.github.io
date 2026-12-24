@@ -1,10 +1,10 @@
 // Páginas públicas: inicio, torneo, historial, Champions Road, galería del server y 404.
-import { h, icono, bandera, boton, chipEstado, md, vacio, aviso, avisoError, dialogo } from './ui.js';
-import * as T from './tiempo.js';
-import { FONDOS, urlFondo, srcsetFondo } from './fondos.js';
-import { crearCalendario } from './calendario.js';
-import { crearLlaves } from './llaves.js';
-import { verEquipo } from './equipo.js';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError, dialogo } from './ui.js?v=bfddf210';
+import * as T from './tiempo.js?v=bfddf210';
+import { FONDOS, urlFondo, srcsetFondo } from './fondos.js?v=bfddf210';
+import { crearCalendario } from './calendario.js?v=bfddf210';
+import { crearLlaves } from './llaves.js?v=bfddf210';
+import { verEquipo } from './equipo.js?v=bfddf210';
 
 const L = window.Logica;
 const FONDOS_TARJETA = FONDOS.filter((f) => !['noche', 'tierras-muertas'].includes(f.slug)).map((f) => f.slug);
@@ -20,15 +20,23 @@ function foto(slug, alt, tamanos = '(min-width: 900px) 33vw, 100vw') {
   return h('img', { src: urlFondo(slug, 960), srcset: srcsetFondo(slug), sizes: tamanos, alt: alt || '', loading: 'lazy', decoding: 'async' });
 }
 
+const cuantosVan = (n) => (n === 0 ? 'Todavía no hay inscritos' : n === 1 ? 'Ya va 1 inscrito' : `Ya van ${n} inscritos`);
+
 function cuandoTexto(t) {
   if (t.horaOficial) return T.enAmbasZonas(t.horaOficial);
   if (t.calendario && t.calendario.inicio) {
-    const ini = L.slotInicio(t.calendario, 0, 0);
-    const fin = L.slotInicio(t.calendario, t.calendario.dias - 1, 0);
-    return t.calendario.dias > 1 ? `Entre el ${L.formatoDia(ini, L.PERU)} y el ${L.formatoDia(fin, L.PERU)} (hora por votar)` : `${L.formatoDiaLargo(ini, L.PERU)} (hora por votar)`;
+    const dias = t.calendario.dias;
+    const ini = L.formatoDiaLargo(L.slotInicio(t.calendario, 0, 0), L.PERU);
+    const fin = L.formatoDiaLargo(L.slotInicio(t.calendario, dias - 1, 0), L.PERU);
+    if (dias === 1) return `${ini}, a la hora que más gente pueda`;
+    // Se juega un solo día: "lunes 28 o martes 29 de diciembre".
+    const mes = (x) => x.replace(/^.*? de /, '');
+    if (dias === 2) return `${mes(ini) === mes(fin) ? ini.replace(/ de .*$/, '') : ini} o ${fin}, según cuándo pueda más gente`;
+    return `Un día entre el ${ini} y el ${fin}, según cuándo pueda más gente`;
   }
   return 'Fecha por definir';
 }
+const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
 // ---------- Barra de jefe ----------
 export function barraJefe(t, ctx) {
@@ -44,30 +52,30 @@ export function barraJefe(t, ctx) {
     let texto = '';
     const cierre = t.cierre ? new Date(t.cierre).getTime() : null;
     if (t.estado === 'abierto' && L.inscripcionesAbiertas(t, ahora)) {
-      tit = `${t.nombre}: inscripciones abiertas`;
+      tit = 'Inscripciones abiertas';
       if (cierre) {
         const ini = Math.min(new Date(t.creado).getTime(), cierre - 864e5);
         frac = (cierre - ahora) / Math.max(1, cierre - ini);
-        texto = `Cierran en ${T.duracion(cierre - ahora)}. Ya van ${t.inscritos} inscritos.`;
+        texto = `Cierran en ${T.duracion(cierre - ahora)}. ${cuantosVan(t.inscritos)}.`;
       } else {
-        texto = `Ya van ${t.inscritos} inscritos.`;
+        texto = `${cuantosVan(t.inscritos)}.`;
       }
     } else if (t.horaOficial && t.horaOficial * 60000 > ahora && t.estado !== 'finalizado') {
       const fin = t.horaOficial * 60000;
       frac = Math.min(1, (fin - ahora) / (7 * 864e5));
-      tit = `${t.nombre} empieza en ${T.duracion(fin - ahora)}`;
+      tit = `Empieza en ${T.duracion(fin - ahora)}`;
       texto = T.enAmbasZonas(t.horaOficial);
     } else if (t.estado === 'llaves') {
-      tit = `${t.nombre}: en juego`;
+      tit = 'En juego';
       texto = 'Las llaves están en marcha.';
     } else if (t.estado === 'finalizado') {
       frac = 0;
-      tit = `${t.nombre}: terminado`;
+      tit = 'Terminado';
       texto = t.podio ? `Campeón: ${t.podio.campeon}` : '';
     } else {
       frac = 0.5;
-      tit = `${t.nombre}: inscripciones cerradas`;
-      texto = 'Falta fijar la hora oficial. Mira el calendario de horarios.';
+      tit = 'Inscripciones cerradas';
+      texto = t.horaOficial ? 'Falta publicar las llaves.' : 'Falta fijar el día y la hora oficial.';
     }
     frac = Math.max(0, Math.min(1, frac));
     titulo.textContent = tit;
@@ -82,93 +90,115 @@ export function barraJefe(t, ctx) {
   return el;
 }
 
-function tarjetaTorneo(t) {
-  const enlace = '#/t/' + encodeURIComponent(t.id);
-  return h('a', { class: 'tarjeta', href: enlace },
-    h('div', { class: 'tarjeta-foto' }, foto(portadaDe(t), ''), chipEstado(t)),
-    h('div', { class: 'tarjeta-cuerpo' },
-      h('span', { class: 'tarjeta-titulo' }, t.nombre),
+// ---------- Piezas compartidas ----------
+const enlaceTorneo = (id) => '#/t/' + encodeURIComponent(id);
+
+// Una fila por torneo: captura, datos y, si terminó, su podio.
+function filaTorneo(t) {
+  const p = t.podio;
+  const puesto = (n, nick) => h('li', { class: 'p' + n }, h('span', { class: 'num' }, String(n)), h('span', { class: 'nick' }, nick || 'Desierto'));
+  return h('a', { class: 'fila-torneo', href: enlaceTorneo(t.id) },
+    h('div', { class: 'fila-foto' }, foto(portadaDe(t), '', '(min-width: 720px) 240px, 100vw')),
+    h('div', { class: 'fila-datos' },
+      h('h3', null, t.nombre),
       h('div', { class: 'meta' },
-        h('span', null, icono('calendario'), t.horaOficial ? T.fechaHora(t.horaOficial, T.zonaActual()) : cuandoTexto(t)),
-        h('span', null, icono('persona'), `${t.inscritos} inscritos`),
-        t.podio ? h('span', { class: 'oro' }, icono('trofeo'), t.podio.campeon) : null,
+        h('span', null, icono('calendario'), t.horaOficial ? L.formatoDiaLargo(t.horaOficial, L.PERU) : mayuscula(cuandoTexto(t))),
+        h('span', null, icono('persona'), `${t.inscritos} ${t.estado === 'finalizado' ? 'jugador' : 'inscrito'}${t.inscritos === 1 ? '' : (t.estado === 'finalizado' ? 'es' : 's')}`),
         t.estado === 'abierto' && t.cierre && t.inscripcionesAbiertas ? h('span', null, icono('reloj'), 'Cierra en ' + T.duracion(new Date(t.cierre) - Date.now())) : null),
-      t.tipo === 'final' ? h('span', { class: 'chip chip-oro' }, 'Final del mes') : null));
+      t.tipo === 'final' ? h('span', { class: 'chip chip-oro' }, 'Final del mes') : null),
+    p ? h('ol', { class: 'fila-podio', 'aria-label': 'Podio' }, puesto(1, p.campeon), puesto(2, p.subcampeon), puesto(3, p.tercero))
+      : h('div', { class: 'fila-estado' }, chipEstado(t)));
+}
+
+// Mosaico de capturas: una de cada cinco va en grande.
+function mosaico(slugs, crear) {
+  return h('div', { class: 'mosaico' }, slugs.map((slug, i) => {
+    const f = FONDOS.find((x) => x.slug === slug);
+    const grande = i % 5 === 0;
+    const el = crear(f, i, foto(slug, '', grande ? '(min-width: 900px) 580px, 100vw' : '(min-width: 900px) 290px, 50vw'));
+    el.classList.add('mosaico-item');
+    if (grande) el.classList.add('grande', i % 10 === 5 ? 'derecha' : 'izquierda');
+    return el;
+  }));
+}
+
+// El camino del mes: campeones semanales y, al fondo, la final.
+function caminoRoad(road) {
+  const mes = L.nombreMes(road.mes) || 'este mes';
+  const f = road.final;
+  const pasos = road.campeones.map((c) => h('li', { class: 'paso' },
+    h('a', { href: enlaceTorneo(c.torneoId) }, h('span', { class: 'paso-nick' }, c.nick), h('span', { class: 'paso-nota' }, `Ganó el ${c.nombre}`))));
+  if (!f) pasos.push(h('li', { class: 'paso pendiente' }, h('span', { class: 'paso-nick' }, 'Próximo campeón'), h('span', { class: 'paso-nota' }, 'Quien gane el siguiente torneo semanal')));
+  const meta = f && f.campeon
+    ? [h('span', { class: 'paso-nick' }, f.campeon), h('span', { class: 'paso-nota' }, `Campeón de ${mes}`)]
+    : [h('span', { class: 'paso-nick' }, f ? f.nombre : `Final de ${mes}`), h('span', { class: 'paso-nota' }, f ? L.ESTADOS[f.estado] : 'Se anuncia cuando terminen los torneos semanales')];
+  pasos.push(h('li', { class: 'paso final' + (f && f.campeon ? '' : ' pendiente') }, h('span', { class: 'paso-marca', 'aria-hidden': 'true' }, icono('trofeo')), f ? h('a', { href: enlaceTorneo(f.id) }, meta) : meta));
+  return h('ol', { class: 'camino', style: `--pasos:${pasos.length}` }, pasos);
 }
 
 // ---------- Inicio ----------
 export async function paginaInicio(ctx) {
   ctx.fondo(['spawn', 'estadio-afuera', 'tienda', 'cerezos', 'selva', 'coliseo', 'pueblo', 'aldea-colinas'], { pase: true, inicio: true });
-  const d = await ctx.api.get('estado');
+  const d = await ctx.leer('estado');
   const vivos = d.torneos.filter((t) => t.estado !== 'finalizado');
   const destacado = vivos[0] || null;
-  const raiz = h('div');
-
-  const acciones = h('div', { class: 'fila' });
-  if (destacado) {
-    if (destacado.inscripcionesAbiertas) {
-      acciones.append(boton('Inscribirme', { clase: 'boton-primario', href: `#/t/${encodeURIComponent(destacado.id)}/inscribirme`, icono: 'espada' }));
-      acciones.append(boton('Ver el torneo', { href: `#/t/${encodeURIComponent(destacado.id)}` }));
-    } else {
-      acciones.append(boton('Ver el torneo', { clase: 'boton-primario', href: `#/t/${encodeURIComponent(destacado.id)}` }));
-    }
-  } else {
-    acciones.append(boton('Ir al Discord', { clase: 'boton-primario', href: ctx.config.DISCORD, externo: true, icono: 'chat' }));
-    acciones.append(boton('Ver campeones', { href: '#/historial', icono: 'trofeo' }));
-  }
-  raiz.append(h('section', { class: 'hero' }, h('div', { class: 'contenedor' },
-    h('p', { class: 'pie-foto', 'data-pie-foto': '' }),
-    h('h1', null, 'Torneos Cobblebitches'),
-    h('p', { class: 'bajada' }, 'Torneos Pokémon cada semana en el server. Inscríbete con tu equipo, marca las horas en que puedes jugar y sigue las llaves en vivo.'),
-    destacado ? barraJefe(destacado, ctx) : h('p', { class: 'bajada secundario' }, 'No hay torneos abiertos ahora. El próximo se anuncia en Discord.'),
-    acciones)));
-
-  // Campeón vigente + Champions Road
-  const bloque = h('div', { class: 'rejilla-2' });
   const c = d.campeonVigente;
-  if (c) {
-    bloque.append(h('article', { class: 'panel panel-oro campeon', 'aria-labelledby': 'campeon-titulo' },
-      h('div', { class: 'campeon-cabeza' }, h('img', { src: 'img/icono-180.png', alt: '' }),
-        h('div', null, h('h2', { id: 'campeon-titulo', class: 'pequeno secundario', style: 'text-shadow:none' }, 'Campeón vigente'),
-          h('div', { class: 'campeon-nick' }, c.nick))),
-      h('p', { class: 'secundario' }, `Ganó el ${c.torneo}`, c.fecha ? `, ${L.formatoDiaLargo(c.fecha, L.PERU)}` : '', '.'),
-      c.equipo ? verEquipo(c.equipo, c.gimmicks, ctx.indice) : null,
-      h('div', null, boton('Ver ese torneo', { href: `#/t/${encodeURIComponent(c.torneoId)}`, clase: 'boton-chico' }))));
-  }
-  bloque.append(resumenRoad(d));
-  raiz.append(h('section', { class: 'seccion contenedor' }, bloque));
+  const raiz = h('div', { class: 'inicio' });
+  const pie = h('p', { class: 'pie-foto', 'data-pie-foto': '' });
 
-  // Torneos
-  const lista = vivos.concat(d.torneos.filter((t) => t.estado === 'finalizado').slice(0, 6 - Math.min(vivos.length, 3)));
+  // Un solo protagonista: el torneo en marcha o, si no hay, el campeón.
+  if (destacado) {
+    const abierto = destacado.inscripcionesAbiertas;
+    const enlace = enlaceTorneo(destacado.id);
+    raiz.append(h('section', { class: 'hero' }, h('div', { class: 'contenedor' },
+      h('h1', null, destacado.nombre),
+      h('p', { class: 'bajada' }, destacado.horaOficial ? `Se juega el ${cuandoTexto(destacado)}.` : `${mayuscula(cuandoTexto(destacado))}.`, abierto ? ' Inscríbete con tu equipo y marca todas las horas en que puedes jugar.' : ''),
+      barraJefe(destacado, ctx),
+      h('div', { class: 'fila' },
+        abierto ? boton('Inscribirme', { clase: 'boton-primario', href: enlace + '/inscribirme', icono: 'espada' }) : null,
+        boton(destacado.estado === 'llaves' ? 'Ver las llaves' : 'Ver el torneo', { clase: abierto ? '' : 'boton-primario', href: destacado.estado === 'llaves' ? enlace + '/llaves' : enlace }))), pie));
+    ctx.api.adelantar('torneo', { id: destacado.id });
+  } else if (c) {
+    raiz.append(h('section', { class: 'hero' }, h('div', { class: 'contenedor' },
+      h('h1', null, h('span', { class: 'oro' }, c.nick), ' es el campeón vigente'),
+      h('p', { class: 'bajada' }, `Ganó el ${c.torneo}`, c.fecha ? ` el ${L.formatoDiaLargo(c.fecha, L.PERU)}` : '', '. El próximo torneo se anuncia en Discord.'),
+      h('div', { class: 'fila' },
+        boton('Ir al Discord', { clase: 'boton-primario', href: ctx.config.DISCORD, externo: true, icono: 'chat' }),
+        boton('Ver cómo ganó', { href: enlaceTorneo(c.torneoId) + '/llaves', icono: 'trofeo' }))), pie));
+    ctx.api.adelantar('torneo', { id: c.torneoId });
+  } else {
+    raiz.append(h('section', { class: 'hero' }, h('div', { class: 'contenedor' },
+      h('h1', null, 'Torneos Pokémon cada semana'),
+      h('p', { class: 'bajada' }, 'Inscríbete con tu equipo, marca las horas en que puedes jugar y sigue las llaves en vivo. El próximo torneo se anuncia en Discord.'),
+      h('div', { class: 'fila' }, boton('Ir al Discord', { clase: 'boton-primario', href: ctx.config.DISCORD, externo: true, icono: 'chat' }))), pie));
+  }
+
+  // El equipo campeón, en su barra de objetos
+  if (c && (destacado || c.equipo)) {
+    raiz.append(h('section', { class: 'franja-campeon', 'aria-labelledby': 'campeon-titulo' }, h('div', { class: 'contenedor' },
+      h('div', { class: 'franja-cabeza' }, h('img', { src: 'img/icono-180.png', alt: '', width: '48', height: '48' }),
+        h('div', null,
+          h('h2', { id: 'campeon-titulo' }, destacado ? [h('span', { class: 'oro' }, c.nick), ' es el campeón vigente'] : 'El equipo campeón'),
+          destacado ? h('p', { class: 'secundario' }, `Ganó el ${c.torneo}. `, h('a', { href: enlaceTorneo(c.torneoId) + '/llaves' }, 'Ver cómo ganó')) : null)),
+      c.equipo ? verEquipo(c.equipo, c.gimmicks, ctx.indice) : null)));
+  }
+
+  const mes = L.nombreMes(d.road.mes);
+  raiz.append(h('section', { class: 'seccion contenedor', 'aria-labelledby': 'road-titulo' },
+    h('div', { class: 'seccion-titulo' },
+      h('div', null, h('h2', { id: 'road-titulo' }, 'Champions Road'), h('p', null, `Cada campeón semanal de ${mes || 'este mes'} va a la final. Quien la gane es el Campeón del mes.`)),
+      h('a', { href: '#/road' }, 'Ver el camino completo')),
+    caminoRoad(d.road)));
+
+  const lista = vivos.concat(d.torneos.filter((t) => t.estado === 'finalizado').slice(0, 4));
   raiz.append(h('section', { class: 'seccion contenedor', 'aria-labelledby': 'torneos-titulo' },
     h('div', { class: 'seccion-titulo' }, h('h2', { id: 'torneos-titulo' }, 'Torneos'), h('a', { href: '#/historial' }, 'Ver el historial completo')),
-    lista.length ? h('div', { class: 'torneos' }, lista.map(tarjetaTorneo)) : vacio('calendario', 'Todavía no hay torneos', 'Cuando el admin abra uno, aparece aquí.')));
+    lista.length ? h('div', { class: 'filas' }, lista.map(filaTorneo)) : vacio('calendario', 'Todavía no hay torneos', 'Cuando el admin abra uno, aparece aquí.')));
 
-  // El server
-  const muestra = ['estadio-arriba', 'tienda', 'cerezos', 'tundra', 'coliseo', 'noche'];
   raiz.append(h('section', { class: 'seccion contenedor', 'aria-labelledby': 'server-titulo' },
-    h('div', { class: 'seccion-titulo' }, h('div', null, h('h2', { id: 'server-titulo' }, 'El server'), h('p', null, 'Así se ve Cobblebitches. Todas son capturas del mundo.')), h('a', { href: '#/server' }, 'Ver las 15 capturas')),
-    h('div', { class: 'tira' }, muestra.map((slug) => {
-      const f = FONDOS.find((x) => x.slug === slug);
-      return h('a', { class: 'galeria-item', href: '#/server', 'aria-label': f.nombre }, foto(slug, f.nombre, '(min-width: 900px) 16vw, 33vw'));
-    }))));
+    h('div', { class: 'seccion-titulo' }, h('div', null, h('h2', { id: 'server-titulo' }, 'El server'), h('p', null, 'Todas son capturas del mundo de Cobblebitches.')), h('a', { href: '#/server' }, `Ver las ${FONDOS.length} capturas`)),
+    mosaico(['tienda', 'estadio-arriba', 'cerezos', 'tundra', 'coliseo'], (f, i, img) => h('a', { class: 'galeria-item', href: '#/server', 'aria-label': f.nombre }, img, h('span', null, f.nombre)))));
   return raiz;
-}
-
-function resumenRoad(d) {
-  const r = d.road;
-  const mes = L.nombreMes(r.mes);
-  const panel = h('article', { class: 'panel', 'aria-labelledby': 'road-titulo' },
-    h('div', { class: 'panel-titulo' }, icono('bandera', 'oro'), h('h2', { id: 'road-titulo' }, 'Champions Road')),
-    h('p', { class: 'secundario' }, `Cada campeón semanal de ${mes || 'este mes'} va a la final del mes. Quien la gane es el Campeón del mes.`));
-  const camino = h('div', { class: 'camino' });
-  r.campeones.forEach((c) => camino.append(h('div', { class: 'paso-camino' }, h('span', { class: 'oro' }, c.nick), h('div', { class: 'pequeno secundario' }, `Ganó el ${c.nombre}`))));
-  if (!r.final || !r.final.campeon) camino.append(h('div', { class: 'paso-camino pendiente' }, h('span', { class: 'secundario' }, 'Próximo campeón semanal'), h('div', { class: 'pequeno tenue' }, 'Puede ser tú.')));
-  camino.append(h('div', { class: 'paso-camino final' + (r.final && r.final.campeon ? '' : ' pendiente') },
-    h('span', null, r.final && r.final.campeon ? `${r.final.campeon}, Campeón de ${mes}` : `Final de ${mes || 'mes'}`),
-    h('div', { class: 'pequeno tenue' }, r.final ? Logica.ESTADOS[r.final.estado] : 'Se juega cuando terminen los torneos del mes.')));
-  panel.append(camino, h('a', { href: '#/road' }, 'Ver el Champions Road'));
-  return panel;
 }
 
 // ---------- Página de un torneo ----------
@@ -180,7 +210,7 @@ const PESTANAS = [
 ];
 
 export async function paginaTorneo(ctx, id, pestana) {
-  let d = await ctx.api.get('torneo', { id });
+  const d = await ctx.leer('torneo', { id });
   const t = d.torneo;
   ctx.fondo(portadaDe(t) === 'estadio-arriba' || !t.portada ? 'estadio-arriba' : portadaDe(t));
   if (!PESTANAS.some((p) => p.id === pestana)) pestana = 'info';
@@ -195,7 +225,7 @@ export async function paginaTorneo(ctx, id, pestana) {
     h('nav', { class: 'migas', 'aria-label': 'Ruta' }, h('a', { href: '#/' }, 'Torneos'), h('span', { 'aria-hidden': 'true' }, '/'), h('span', null, t.nombre)),
     h('div', { class: 'titulo-fila' }, h('h1', null, t.nombre), chipEstado(t), t.tipo === 'final' ? h('span', { class: 'chip chip-oro' }, `Final de ${L.nombreMes(t.mes)}`) : null),
     h('div', { class: 'meta' },
-      h('span', null, icono('calendario'), cuandoTexto(t)),
+      h('span', null, icono('calendario'), mayuscula(cuandoTexto(t))),
       h('span', null, icono('persona'), `${t.inscritos} de ${t.reglas.cupo} inscritos`),
       t.cierre && t.estado === 'abierto' ? h('span', null, icono('reloj'), `Inscripciones hasta el ${T.fechaHora(T.minutos(t.cierre), 'pe')} (Perú)`) : null),
     t.estado !== 'finalizado' ? barraJefe(t, ctx) : null,
@@ -208,22 +238,15 @@ export async function paginaTorneo(ctx, id, pestana) {
   const contenido = h('div', { class: 'seccion' });
   const raiz = h('div', null, cab, h('div', { class: 'contenedor' }, hotbar, contenido));
 
-  let editando = false;
-  const pintar = () => {
-    if (pestana === 'info') contenido.replaceChildren(vistaInfo(ctx, d));
-    else if (pestana === 'inscritos') contenido.replaceChildren(vistaInscritos(ctx, d));
-    else if (pestana === 'disponibilidad') contenido.replaceChildren(vistaDisponibilidad(ctx, d, (v) => { editando = v; }));
-    else if (pestana === 'llaves') contenido.replaceChildren(vistaLlaves(ctx, d));
-  };
-  pintar();
+  if (pestana === 'inscritos') contenido.append(vistaInscritos(ctx, d));
+  else if (pestana === 'disponibilidad') contenido.append(vistaDisponibilidad(ctx, d, (v) => { ctx.editando = v; }));
+  else if (pestana === 'llaves') contenido.append(vistaLlaves(ctx, d));
+  else contenido.append(vistaInfo(ctx, d));
 
+  // Revisa cada tanto si algo cambió; si cambió, la página se repinta sola.
   if (pestana !== 'info' && t.estado !== 'finalizado') {
-    const intervalo = setInterval(async () => {
-      if (document.visibilityState !== 'visible' || editando) return;
-      try {
-        d = await ctx.api.get('torneo', { id });
-        if (!editando) pintar();
-      } catch (e) { /* se reintenta en la próxima vuelta */ }
+    const intervalo = setInterval(() => {
+      if (document.visibilityState === 'visible' && !ctx.editando) ctx.leer('torneo', { id }).catch(() => { /* se reintenta en la próxima vuelta */ });
     }, 40000);
     ctx.alSalir(() => clearInterval(intervalo));
   }
@@ -232,36 +255,90 @@ export async function paginaTorneo(ctx, id, pestana) {
 
 function podio(p, nota) {
   if (!p) return null;
-  const puesto = (n, nick, num) => h('div', { class: `podio-puesto podio-${n}${nick ? '' : ' podio-vacio'}` },
-    h('span', { class: 'podio-nick' }, nick || 'Desierto'), h('div', { class: 'podio-bloque' }, num));
+  const puesto = (n, nick) => h('li', { class: `podio-puesto podio-${n}${nick ? '' : ' podio-vacio'}` },
+    h('span', { class: 'podio-nick' }, nick || 'Desierto'), h('span', { class: 'podio-bloque' }, String(n)));
   return h('div', { class: 'pila' },
-    h('div', { class: 'podio', role: 'list', 'aria-label': 'Podio' }, puesto(2, p.subcampeon, '2'), puesto(1, p.campeon, '1'), puesto(3, p.tercero, '3')),
+    h('ol', { class: 'podio', 'aria-label': 'Podio' }, puesto(1, p.campeon), puesto(2, p.subcampeon), puesto(3, p.tercero)),
     nota ? h('p', { class: 'secundario' }, nota) : null);
+}
+
+// Premios escritos como "- **1.º:** cosa · cosa": una columna por puesto. Con otro formato se muestran tal cual.
+const ORDINALES = { 1: '1.er puesto', 2: '2.º puesto', 3: '3.er puesto' };
+export function leerPremios(texto) {
+  const lineas = String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const res = lineas.map((l) => {
+    const m = /^[-•]\s+\*\*\s*([123])\s*\.?\s*(?:[ºo°]|er|do)?\s*(?:puesto|lugar)?\s*:?\s*\*\*\s*:?\s*(.+)$/i.exec(l);
+    return m ? { puesto: Number(m[1]), cosas: m[2].split(/\s+·\s+/).filter(Boolean) } : null;
+  });
+  return res.length && res.every(Boolean) && new Set(res.map((r) => r.puesto)).size === res.length ? res.sort((x, y) => x.puesto - y.puesto) : null;
+}
+
+function verPremios(texto) {
+  const premios = leerPremios(texto);
+  if (!premios) return h('div', { class: 'panel texto' }, md(texto));
+  return h('div', { class: 'premios' }, premios.map((p) => h('section', { class: 'premio premio-' + p.puesto },
+    h('h3', null, ORDINALES[p.puesto]), h('ul', null, p.cosas.map((x) => h('li', null, enLinea(x)))))));
+}
+
+// Reglas escritas como "- **Tema:** texto": se agrupan por momento del torneo. Con otro formato se muestran tal cual.
+const GRUPOS_REGLAS = [
+  { titulo: 'Cómo se juega', temas: /^(formato|horario|llaves|nivel)/ },
+  { titulo: 'Tu equipo', temas: /^(equipo|legendario|gimmick|team lock|evoluci|objeto|movimiento)/ },
+  { titulo: 'El día del torneo', temas: /^(puntual|desconexi|decisi|conducta|w\.?o)/ },
+];
+export function agruparReglas(texto) {
+  const lineas = String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const grupos = GRUPOS_REGLAS.map((g) => ({ titulo: g.titulo, reglas: [] }));
+  const otras = { titulo: 'Además', reglas: [] };
+  let conTema = 0;
+  for (const l of lineas) {
+    const m = /^[-•]\s+\*\*([^*]+?)\s*:?\s*\*\*\s*:?\s*(.+)$/.exec(l);
+    if (!m) { otras.reglas.push({ tema: null, texto: l.replace(/^[-•]\s+/, '') }); continue; }
+    conTema++;
+    const i = GRUPOS_REGLAS.findIndex((g) => g.temas.test(L.normalizar(m[1])));
+    (i < 0 ? otras : grupos[i]).reglas.push({ tema: m[1], texto: m[2] });
+  }
+  if (conTema < 4) return null;
+  return grupos.concat(otras).filter((g) => g.reglas.length);
+}
+
+function verReglas(texto) {
+  const grupos = agruparReglas(texto);
+  if (!grupos) return h('div', { class: 'panel texto' }, md(texto));
+  // Las líneas sueltas, sin tema, van como nota al pie y no como un grupo más.
+  const notas = grupos.flatMap((g) => g.reglas.filter((r) => !r.tema));
+  const conTema = grupos.map((g) => ({ ...g, reglas: g.reglas.filter((r) => r.tema) })).filter((g) => g.reglas.length);
+  return h('div', { class: 'reglas' }, conTema.map((g, i) => h('details', { open: i === 0 || matchMedia('(min-width: 900px)').matches || null },
+    h('summary', null, h('span', null, g.titulo), h('span', { class: 'pequeno tenue' }, g.reglas.length === 1 ? '1 regla' : `${g.reglas.length} reglas`)),
+    h('dl', null, g.reglas.map((r) => h('div', null, h('dt', null, r.tema), h('dd', null, enLinea(mayuscula(r.texto)))))))),
+  notas.map((n) => h('p', { class: 'reglas-nota' }, enLinea(n.texto))));
 }
 
 function vistaInfo(ctx, d) {
   const t = d.torneo;
   const r = t.reglas;
-  const izquierda = h('div', { class: 'pila' });
-  if (t.estado === 'finalizado') izquierda.append(h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-5)' }, 'Podio'), podio(t.podio, t.nota)));
-  if (t.textos.descripcion) izquierda.append(h('section', { class: 'panel texto' }, md(t.textos.descripcion)));
-  if (t.textos.reglas) izquierda.append(h('section', { class: 'panel texto' }, h('h2', { style: 'margin-bottom:var(--s-4)' }, 'Reglas'), md(t.textos.reglas)));
-  const derecha = h('div', { class: 'pila' });
-  derecha.append(h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-4)' }, 'En resumen'),
-    h('ul', { class: 'texto' },
-      h('li', null, `Singles 6v6, nivel ${r.nivel}.`),
-      h('li', null, `Máximo ${r.maxIniciales} inicial y ${r.maxLegendarios} legendarios, míticos, ultraentes o paradoja.`),
-      r.legendariosExclusivos ? h('li', null, 'Los legendarios son exclusivos: el primero que se inscribe se lo queda.') : null,
-      h('li', null, `Hasta ${r.maxGimmicks} gimmicks, fijos todo el torneo.`),
-      r.especiesRepetidas ? null : h('li', null, 'No se puede repetir especie.'),
-      h('li', null, `Cupo: ${r.cupo} jugadores.`),
-      t.requiereCodigo ? h('li', null, 'Para inscribirte necesitas el código que se da en Discord o en el server.') : null)));
-  if (t.textos.premios) derecha.append(h('section', { class: 'panel panel-oro texto' }, h('h2', { style: 'margin-bottom:var(--s-4)' }, 'Premios'), md(t.textos.premios)));
+  const bloque = (titulo, ...hijos) => h('section', { class: 'bloque' }, h('h2', null, titulo), hijos);
+  const dato = (nombre, valor) => h('div', null, h('dt', null, nombre), h('dd', null, valor));
+  const raiz = h('div', { class: 'info-torneo' });
+  if (t.estado === 'finalizado') raiz.append(bloque('Podio', podio(t.podio, t.nota)));
+  if (t.textos.premios) raiz.append(bloque('Premios', verPremios(t.textos.premios)));
+  raiz.append(bloque('En resumen',
+    t.textos.descripcion ? h('div', { class: 'texto' }, md(t.textos.descripcion)) : null,
+    h('dl', { class: 'datos' },
+      dato('Formato', 'Singles 6v6'),
+      dato('Nivel', String(r.nivel)),
+      dato('Cupo', `${r.cupo} jugadores`),
+      dato('Iniciales', `Máximo ${r.maxIniciales}`),
+      dato('Legendarios', `Máximo ${r.maxLegendarios}${r.legendariosExclusivos ? ', exclusivos' : ''}`),
+      dato('Gimmicks', `Hasta ${r.maxGimmicks}`)),
+    r.legendariosExclusivos ? h('p', { class: 'pequeno secundario' }, 'Míticos, ultraentes y paradoja cuentan como legendarios. El primero que se inscribe con uno se lo queda.') : null,
+    r.especiesRepetidas ? null : h('p', { class: 'pequeno secundario' }, 'No se puede repetir especie.'),
+    t.requiereCodigo ? h('p', { class: 'pequeno secundario' }, 'Para inscribirte necesitas el código que se da en Discord o en el server.') : null));
   if (t.tipo === 'final') {
-    derecha.append(h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-4)' }, 'Clasificados'),
-      d.clasificados && d.clasificados.length ? h('ul', null, d.clasificados.map((n) => h('li', null, n))) : h('p', { class: 'secundario' }, 'Todavía no hay clasificados.')));
+    raiz.append(bloque('Clasificados', d.clasificados && d.clasificados.length ? h('ul', { class: 'clasificados' }, d.clasificados.map((n) => h('li', null, n))) : h('p', { class: 'secundario' }, 'Todavía no hay clasificados.')));
   }
-  return h('div', { class: 'rejilla-2' }, izquierda, derecha);
+  if (t.textos.reglas) raiz.append(bloque('Reglas', verReglas(t.textos.reglas)));
+  return raiz;
 }
 
 function vistaInscritos(ctx, d) {
@@ -276,15 +353,15 @@ function vistaInscritos(ctx, d) {
       h('span', { class: 'inscrito-num' }, String(n + 1)),
       bandera(i.pais),
       h('span', { class: 'inscrito-nick' }, i.nick),
-      i.legendarios.map((l) => h('span', { class: 'chip chip-oro' }, l)),
+      i.legendarios.length ? h('span', { class: 'inscrito-legendarios' }, i.legendarios.join(', ')) : null,
       h('span', { class: 'pequeno tenue' }, T.hace(i.creado))),
     t.equiposVisibles && i.equipo ? h('details', null, h('summary', null, 'Ver equipo'), h('div', { style: 'margin-top:var(--s-3)' }, verEquipo(i.equipo, i.gimmicks, ctx.indice))) : null)));
   return h('div', { class: 'pila' },
     t.equiposVisibles ? null : h('div', { class: 'aviso aviso-oro' }, icono('ojo'), h('p', null, 'Los equipos completos se muestran cuando se publican las llaves. Mientras tanto solo se ven los legendarios, porque son exclusivos.')),
-    tomados.length && t.reglas.legendariosExclusivos ? h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-3)' }, 'Legendarios tomados'),
-      h('div', { class: 'fila' }, tomados.map(([base, nick]) => {
+    tomados.length && t.reglas.legendariosExclusivos ? h('section', { class: 'bloque' }, h('h2', null, 'Legendarios tomados'),
+      h('dl', { class: 'tomados' }, tomados.map(([base, nick]) => {
         const e = L.especie(ctx.indice, base);
-        return h('span', { class: 'chip chip-oro' }, `${e ? e.nombre : base}: ${nick}`);
+        return h('div', null, h('dt', null, e ? e.nombre : base), h('dd', null, nick));
       }))) : null,
     lista);
 }
@@ -303,7 +380,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
       h('div', null, h('h2', null, 'Mejores horarios'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, `Donde más gente puede jugar las ${horas % 1 ? horas.toFixed(1) : horas} horas que dura el torneo.`)),
       h('div', { class: 'mejores' }, mejores.map((m, i) => h('div', { class: 'mejor-item' },
         h('span', { class: 'num' }, String(i + 1)),
-        h('span', { class: 'cuando' }, h('span', null, `${L.formatoDiaLargo(m.inicio, L.PERU)}, ${L.formatoHora(m.inicio, L.PERU)}`), h('small', null, `${L.formatoHora(m.inicio, -180)} en Argentina y Chile`)),
+        h('span', { class: 'cuando' }, h('span', null, `${mayuscula(L.formatoDiaLargo(m.inicio, L.PERU).replace(/ de .*$/, ''))}, ${L.formatoHora(m.inicio, L.PERU)}`), h('small', null, `${L.formatoHora(m.inicio, -180)} en Argentina y Chile`)),
         h('span', { class: 'verde' }, `${m.n} de ${d.inscritos.length}`))))));
   }
 
@@ -375,58 +452,39 @@ function vistaDisponibilidad(ctx, d, alEditar) {
 function vistaLlaves(ctx, d) {
   const t = d.torneo;
   if (!t.llaves) return vacio('espada', 'Las llaves todavía no se publican', 'Se publican cuando cierren las inscripciones y se fije la hora.');
-  return h('div', { class: 'pila' },
-    t.estado === 'finalizado' ? h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-5)' }, 'Podio'), podio(t.podio, t.nota)) : null,
-    h('section', { class: 'pila' }, h('h2', null, 'Llaves'), crearLlaves({ llaves: t.llaves })));
+  return h('div', { class: 'info-torneo' },
+    t.estado === 'finalizado' ? h('section', { class: 'bloque' }, h('h2', null, 'Podio'), podio(t.podio, t.nota)) : null,
+    h('section', { class: 'bloque' }, h('h2', null, 'Llaves'), crearLlaves({ llaves: t.llaves })));
 }
 
 // ---------- Historial ----------
 export async function paginaHistorial(ctx) {
   ctx.fondo('coliseo');
-  const d = await ctx.api.get('estado');
+  const d = await ctx.leer('estado');
   const fin = d.torneos.filter((t) => t.estado === 'finalizado');
   return h('div', null,
-    h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Historial'), h('p', { class: 'secundario' }, 'Todos los torneos que ya se jugaron y sus campeones.')),
-    h('div', { class: 'contenedor' }, fin.length
-      ? h('div', { class: 'torneos' }, fin.map((t) => h('a', { class: 'tarjeta', href: '#/t/' + encodeURIComponent(t.id) },
-        h('div', { class: 'tarjeta-foto' }, foto(portadaDe(t), ''), chipEstado(t)),
-        h('div', { class: 'tarjeta-cuerpo' },
-          h('span', { class: 'tarjeta-titulo' }, t.nombre),
-          h('div', { class: 'meta' }, h('span', null, icono('calendario'), t.horaOficial ? L.formatoDiaLargo(t.horaOficial, L.PERU) : cuandoTexto(t)), h('span', null, icono('persona'), `${t.inscritos} jugadores`)),
-          t.podio ? h('div', { class: 'pila', style: 'gap:var(--s-1)' },
-            h('span', { class: 'oro' }, icono('trofeo'), ' ', t.podio.campeon),
-            h('span', { class: 'pequeno secundario' }, `Subcampeón: ${t.podio.subcampeon || '—'}`),
-            h('span', { class: 'pequeno secundario' }, `Tercer puesto: ${t.podio.tercero || 'desierto'}`)) : null))))
-      : vacio('trofeo', 'Todavía no hay torneos terminados', 'El primer campeón aparece aquí.')));
+    h('header', { class: 'cabecera contenedor' }, h('h1', null, 'Historial'), h('p', { class: 'secundario' }, 'Todos los torneos que ya se jugaron, con su podio.')),
+    h('div', { class: 'contenedor' }, fin.length ? h('div', { class: 'filas' }, fin.map(filaTorneo)) : vacio('trofeo', 'Todavía no hay torneos terminados', 'El primer campeón aparece aquí.')));
 }
 
 // ---------- Champions Road ----------
 export async function paginaRoad(ctx, mesPedido) {
   ctx.fondo('estadio-afuera');
-  const d = await ctx.api.get('estado');
+  const d = await ctx.leer('estado');
   const meses = [...new Set(d.torneos.filter((t) => t.mes && (t.estado === 'finalizado' || t.tipo === 'final')).map((t) => t.mes).concat(d.road.mes))].sort().reverse();
   const mes = meses.includes(mesPedido) ? mesPedido : d.road.mes;
   const road = L.championsRoad(d.torneos, mes);
-  const nombre = L.nombreMes(mes);
-  const camino = h('div', { class: 'camino' });
-  road.campeones.forEach((c, i) => camino.append(h('div', { class: 'paso-camino' },
-    h('div', { class: 'pequeno tenue' }, `Semana ${i + 1}`),
-    h('a', { href: '#/t/' + encodeURIComponent(c.torneoId), class: 'oro' }, c.nick),
-    h('div', { class: 'pequeno secundario' }, `Campeón del ${c.nombre}`))));
-  if (!road.final || !road.final.campeon) camino.append(h('div', { class: 'paso-camino pendiente' }, h('span', { class: 'secundario' }, 'Próximo campeón semanal'), h('div', { class: 'pequeno tenue' }, 'Cada torneo de la semana suma un clasificado.')));
-  camino.append(h('div', { class: 'paso-camino final' + (road.final && road.final.campeon ? '' : ' pendiente') },
-    road.final ? h('a', { href: '#/t/' + encodeURIComponent(road.final.id) }, road.final.nombre) : h('span', null, `Final de ${nombre}`),
-    h('div', { class: road.final && road.final.campeon ? 'oro' : 'pequeno tenue' }, road.final && road.final.campeon ? `Campeón del mes: ${road.final.campeon}` : road.final ? Logica.ESTADOS[road.final.estado] : 'Se anuncia cuando terminen los torneos semanales.')));
+  const campeones = new Set(road.campeones.map((c) => L.claveNick(c.nick)));
+  const comodines = road.clasificados.filter((n) => !campeones.has(L.claveNick(n)));
   return h('div', null,
     h('header', { class: 'cabecera contenedor' },
       h('h1', null, 'Champions Road'),
       h('p', { class: 'bajada', style: 'max-width:56ch' }, 'Cada campeón semanal clasifica a la final del mes. Quien gane la final es el Campeón del mes.'),
       meses.length > 1 ? h('div', { class: 'opciones', role: 'group', 'aria-label': 'Mes' }, meses.map((m) => h('a', { class: 'boton boton-chico' + (m === mes ? ' boton-primario' : ''), href: '#/road/' + m, 'aria-current': m === mes ? 'page' : null }, L.nombreMes(m)))) : null),
-    h('div', { class: 'contenedor' }, h('div', { class: 'rejilla-2' },
-      h('section', { class: 'panel', 'aria-labelledby': 'camino-titulo' }, h('h2', { id: 'camino-titulo', style: 'margin-bottom:var(--s-5)' }, `Camino de ${nombre}`), camino),
-      h('section', { class: 'panel' }, h('h2', { style: 'margin-bottom:var(--s-4)' }, 'Clasificados a la final'),
-        road.clasificados.length ? h('ol', null, road.clasificados.map((n) => h('li', null, n))) : h('p', { class: 'secundario' }, 'Todavía nadie. El primer campeón semanal del mes abre la lista.'),
-        h('p', { class: 'pequeno tenue' }, 'Si alguien gana más de una semana ocupa un solo cupo; el admin puede sumar comodines.')))));
+    h('div', { class: 'contenedor seccion' },
+      h('section', { class: 'camino-grande', 'aria-label': `Camino de ${L.nombreMes(mes)}` }, h('h2', null, `Camino de ${L.nombreMes(mes)}`), caminoRoad(road)),
+      comodines.length ? h('p', null, 'También van a la final como invitados: ', h('span', { class: 'oro' }, comodines.join(', ')), '.') : null,
+      h('p', { class: 'pequeno secundario' }, 'Si alguien gana más de una semana ocupa un solo cupo. El admin puede sumar invitados.')));
 }
 
 // ---------- El server (galería) ----------
@@ -460,8 +518,8 @@ export async function paginaServer(ctx) {
   };
   return h('div', null,
     h('header', { class: 'cabecera contenedor' }, h('h1', null, 'El server'), h('p', { class: 'secundario' }, `${FONDOS.length} capturas de Cobblebitches. Toca una para verla en grande.`)),
-    h('div', { class: 'contenedor' }, h('div', { class: 'galeria' }, FONDOS.map((f, i) =>
-      h('button', { type: 'button', class: 'galeria-item', onclick: () => abrir(i), 'aria-label': `Ver ${f.nombre}` }, foto(f.slug, '', '(min-width: 900px) 30vw, 100vw'), h('span', null, f.nombre))))));
+    h('div', { class: 'contenedor' }, mosaico(FONDOS.map((f) => f.slug), (f, i, img) =>
+      h('button', { type: 'button', class: 'galeria-item', onclick: () => abrir(i), 'aria-label': `Ver ${f.nombre}` }, img, h('span', null, f.nombre)))));
 }
 
 export async function paginaNoEncontrada(ctx) {

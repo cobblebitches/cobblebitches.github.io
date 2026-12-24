@@ -1,10 +1,10 @@
 // Arranque: rutas, fondo de capturas, menú y manejo de errores.
-import { crearApi } from './api.js';
-import { h, icono, cargando, vacio, boton } from './ui.js';
-import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js';
-import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaServer, paginaNoEncontrada } from './paginas.js';
-import { paginaInscripcion } from './inscripcion.js';
-import { paginaAdmin } from './admin.js';
+import { crearApi } from './api.js?v=bfddf210';
+import { h, icono, cargando, vacio, boton } from './ui.js?v=bfddf210';
+import { fondo as datosFondo, urlFondo, srcsetFondo } from './fondos.js?v=bfddf210';
+import { paginaInicio, paginaTorneo, paginaHistorial, paginaRoad, paginaServer, paginaNoEncontrada } from './paginas.js?v=bfddf210';
+import { paginaInscripcion } from './inscripcion.js?v=bfddf210';
+import { paginaAdmin } from './admin.js?v=bfddf210';
 
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');
@@ -24,7 +24,21 @@ const ctx = {
   navegar(hash) { if (location.hash === hash) render(true); else location.hash = hash; },
   recargar() { render(true); },
   fondo: ponerFondo,
+  editando: false, // mientras alguien edita, lo nuevo del servidor no le repinta la página
+  // Datos para una página: al instante si ya se vieron, y se repinta sola si cambiaron.
+  leer(accion, params) {
+    const mio = turno;
+    // Si justo está escribiendo, el cambio espera a que termine en vez de perderse.
+    const repintar = () => { if (mio !== turno) return; if (ocupado()) setTimeout(repintar, 3000); else render(true); };
+    return ctx.api.leer(accion, params, repintar);
+  },
 };
+
+function ocupado() {
+  if (ctx.editando || document.querySelector('dialog[open]')) return true;
+  const a = document.activeElement;
+  return Boolean(a && main.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));
+}
 
 // ---------- Fondo con las capturas del server ----------
 function ponerFondo(slugs, opciones = {}) {
@@ -34,33 +48,34 @@ function ponerFondo(slugs, opciones = {}) {
   if (clave === claveFondo) return;
   claveFondo = clave;
   clearInterval(pase);
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  capaFondo.classList.toggle('pase', Boolean(opciones.pase) && !reducido);
   let i = 0;
   const mostrar = (slug) => {
     const f = datosFondo(slug);
     const img = new Image();
     img.alt = '';
     img.decoding = 'async';
-    img.sizes = '100vw';
+    // Fuera del inicio la captura va muy oscurecida: en celular alcanza la mediana.
+    img.sizes = opciones.inicio ? '100vw' : '(max-width: 700px) 50vw, 100vw';
     img.srcset = srcsetFondo(f.slug);
     img.src = urlFondo(f.slug, 1920);
     img.style.objectPosition = f.foco;
     img.addEventListener('load', () => {
       if (clave !== claveFondo) { img.remove(); return; }
-      capaFondo.querySelectorAll('img.visible').forEach((v) => { v.classList.remove('visible'); setTimeout(() => v.remove(), 1400); });
+      capaFondo.querySelectorAll('img.visible').forEach((v) => { v.classList.remove('visible'); setTimeout(() => v.remove(), 900); });
       requestAnimationFrame(() => img.classList.add('visible'));
       document.querySelectorAll('[data-pie-foto]').forEach((el) => { el.textContent = f.nombre; });
     }, { once: true });
     capaFondo.append(img);
   };
   mostrar(lista[0]);
-  if (lista.length > 1) {
+  const ahorro = navigator.connection && navigator.connection.saveData;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (lista.length > 1 && !ahorro && !reducido) {
     pase = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       i = (i + 1) % lista.length;
       mostrar(lista[i]);
-    }, reducido ? 12000 : 7000);
+    }, 12000);
   }
 }
 
@@ -88,6 +103,7 @@ async function render(forzado) {
   const mio = ++turno;
   limpiezas.forEach((fn) => { try { fn(); } catch (e) { /* nada */ } });
   limpiezas = [];
+  ctx.editando = false;
   const p = partes();
   const ruta = p.slice(0, 2).join('/');
   const cambioDePagina = ruta !== rutaActual;
@@ -109,9 +125,15 @@ async function render(forzado) {
   }
   clearTimeout(indicador);
   if (mio !== turno) return;
+  const alto = window.scrollY;
+  const abiertos = cambioDePagina ? [] : [...main.querySelectorAll('details')].map((d) => d.open);
+  el.classList.toggle('entra', cambioDePagina && yaNavego);
   main.replaceChildren(el);
+  const nuevos = main.querySelectorAll('details');
+  if (abiertos.length === nuevos.length) nuevos.forEach((d, i) => { d.open = abiertos[i]; });
+  if (!cambioDePagina && window.scrollY !== alto) window.scrollTo(0, alto);
   const h1 = main.querySelector('h1');
-  document.title = h1 && h1.textContent !== 'Torneos Cobblebitches' ? `${h1.textContent} | Torneos Cobblebitches` : 'Torneos Cobblebitches';
+  document.title = h1 && p.length ? `${h1.textContent} | Torneos Cobblebitches` : 'Torneos Cobblebitches';
   if (cambioDePagina && !forzado) {
     window.scrollTo(0, 0);
     if (h1 && yaNavego) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
@@ -141,6 +163,15 @@ if (window.CB_DEMO) {
     h('span', null, 'Vista previa con datos de prueba: nada se guarda en tu Google Sheet. Contraseña de admin: ', h('b', null, window.CB_DEMO.password)),
     h('button', { type: 'button', onclick: () => { window.CB_DEMO.reiniciar(); location.hash = '#/'; location.reload(); } }, 'Reiniciar demo'))));
 }
+
+// Al apuntar o tocar un torneo se piden sus datos antes de que se abra.
+function adelantarEnlace(e) {
+  const a = e.target.closest && e.target.closest('a[href^="#/t/"]');
+  if (!a) return;
+  try { ctx.api.adelantar('torneo', { id: decodeURIComponent(a.getAttribute('href').split('/')[2]) }); } catch (err) { /* enlace raro */ }
+}
+document.addEventListener('pointerenter', adelantarEnlace, { capture: true, passive: true });
+document.addEventListener('touchstart', adelantarEnlace, { capture: true, passive: true });
 
 window.addEventListener('hashchange', () => render(false));
 render(false);

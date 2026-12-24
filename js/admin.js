@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, vacio, bandera, md } from './ui.js';
-import { crearCalendario } from './calendario.js';
-import { crearLlaves } from './llaves.js';
-import { verEquipo } from './equipo.js';
-import { FONDOS, urlFondo } from './fondos.js';
-import * as T from './tiempo.js';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, vacio, bandera, md } from './ui.js?v=bfddf210';
+import { crearCalendario } from './calendario.js?v=bfddf210';
+import { crearLlaves } from './llaves.js?v=bfddf210';
+import { verEquipo } from './equipo.js?v=bfddf210';
+import { FONDOS, urlFondo } from './fondos.js?v=bfddf210';
+import * as T from './tiempo.js?v=bfddf210';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';
@@ -440,7 +440,7 @@ function vistaLlavesAdmin(ctx, t, ins, adminApi) {
     acciones.push({ texto: 'Guardar resultado', clase: 'boton-primario', alPulsar: async () => {
       if (!ganador) { avisoError('Elige quién ganó.'); return false; }
       const r = await adminApi('reportar', { id: t.id, partida: m.id, ganador, marcador: marcador.value, wo: wo.checked });
-      if (r.torneo.estado === 'finalizado') aviso('¡Tenemos campeón!', `${r.torneo.podio.campeon} gana ${r.torneo.nombre}`, { icono: 'trofeo', duracion: 8000 });
+      if (r.torneo.estado === 'finalizado') aviso('Tenemos campeón', `${r.torneo.podio.campeon} gana ${r.torneo.nombre}`, { icono: 'trofeo', duracion: 8000 });
       else aviso('Resultado guardado', `Ganó ${ganador}`, { icono: 'check' });
       ctx.recargar();
     } });
