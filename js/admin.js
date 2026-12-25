@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=ffb0e76a';
-import { crearCalendario } from './calendario.js?v=ffb0e76a';
-import { crearLlaves } from './llaves.js?v=ffb0e76a';
-import { verEquipo } from './equipo.js?v=ffb0e76a';
-import { FONDOS, urlFondo } from './fondos.js?v=ffb0e76a';
-import * as T from './tiempo.js?v=ffb0e76a';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=8e547b28';
+import { crearCalendario } from './calendario.js?v=8e547b28';
+import { crearLlaves } from './llaves.js?v=8e547b28';
+import { verEquipo } from './equipo.js?v=8e547b28';
+import { FONDOS, urlFondo } from './fondos.js?v=8e547b28';
+import * as T from './tiempo.js?v=8e547b28';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';

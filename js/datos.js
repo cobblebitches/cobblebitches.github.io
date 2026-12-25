@@ -145,6 +145,7 @@ export const COMANDOS = [
     ['/pc', 'Abre tu PC desde cualquier lugar.', 'pokemon caja'],
     ['/curar', 'Cura a todo tu equipo. También /pokeheal.', 'pokemon vida'],
     ['/nivel', 'Hasta qué nivel pueden llegar tus Pokémon.'],
+    ['/ranking', 'Los mejores del server en gimnasios, Pokédex, capturas, shinies, batallas y plata.', 'top mejores'],
     ['/gimnasios', 'Los ocho gimnasios: dónde están y qué nivel traen.', 'lideres medallas'],
     ['/gemas', 'Gemas, Z-Crystals y cómo conseguir cada cosa.'],
     ['/monturas', 'Paquete opcional: arregla el asiento de Reshiram, Rayquaza y otros. Con él tardas más en entrar.', 'pokemon montar volar'],
@@ -153,7 +154,12 @@ export const COMANDOS = [
     ['/saldo', 'Cuántos CobbleDollars tienes.', 'plata dinero'],
     ['/yape <jugador> <cantidad>', 'Le pasas CobbleDollars a alguien. No se puede deshacer: revisa el nombre.', 'plata dinero pagar'],
     ['/ricos', 'Quién tiene más CobbleDollars. También /rank.', 'plata dinero'],
-    ['/tienda', 'Te lleva al Pokémart.', 'plata comprar vender banco'],
+    ['/vender', 'Un cofre donde pones tus cosas, ves cuánto te dan y las vendes. Más rápido: /vender mano vende lo de tu mano y /vender todo, también lo igual que lleves encima.', 'plata dinero banco vendo'],
+    ['/precio', 'Cuánto vale lo que tienes en la mano.', 'plata vender cuesta'],
+    ['/precios', 'La lista de precios de venta. También /precios <nombre en inglés> para buscar.', 'plata vender cuesta'],
+    ['/ah', 'Auction House: compra y vende con otros jugadores, a precio fijo o en subasta. /ah vender <precio> publica lo de tu mano.', 'plata dinero vender comprar mercado subasta jugadores'],
+    ['/misiones', 'Tres misiones al día. Pagan hasta 15.000 CobbleDollars.', 'plata dinero diarias ganar'],
+    ['/tienda', 'Te lleva al Pokémart. El botón del banco abre el cofre de venta.', 'plata comprar vender banco'],
     ['/mt', 'La tienda de MT, con los 818 movimientos.', 'plata comprar ataques'],
     ['/gimmicks', 'Mega, Z-Moves, Dynamax y Tera.', 'plata comprar'],
   ]],
@@ -183,16 +189,26 @@ export const GYM_NOTAS = [
   ['Revancha', 'Lleva una gema de su tipo y aprieta el botón. La gema se hace con 1 Emerald y la berry que resiste ese tipo: una Occa Berry da una Fire Gem.'],
 ];
 
-export const BANCO = [
-  ['Iron Ingot', 50], ['Gold Ingot', 80], ['Diamond', 400], ['Emerald', 450], ['Block of Emerald', 4050],
-  ['Relic Coin', 150], ['Relic Coin Pouch', 1700], ['Relic Coin Sack', 15000],
+// Lo que más se vende. La lista entera está en lista-precios.js.
+export const VENTAS = [
+  ['Iron Ingot', 50], ['Gold Ingot', 80], ['Diamond', 400], ['Emerald', 450], ['Netherite Ingot', 6320],
+  ['Relic Coin', 150], ['Relic Coin Pouch', 1700], ['Relic Coin Sack', 15000], ['Raidite', 120], ['Rare Candy', 900],
 ];
+export const SUBASTAS = [
+  ['Precio fijo (BIN)', 'Quien pague se lo lleva al momento.'],
+  ['Subasta', 'Gana la puja más alta al terminar. Si te superan, tu plata vuelve sola. Una puja al final da 2 minutos más.'],
+  ['Precio mínimo', 'Lo que te darían en /vender, menos un 10 % (de 1 a 100.000 CD). Lo que no se vende ahí, desde 1 CD.'],
+  ['Cuánto cuesta', 'Publicar cuesta 1 % del precio y no se devuelve.'],
+  ['Cuánto dura', 'De 1 hora a 7 días, y hasta 10 cosas a la vez.'],
+  ['Si no estás', 'La plata te llega al entrar. Lo que ganas o no se vende te espera en /ah recoger.'],
+];
+export const MISIONES = [['Fácil', 1500], ['Media', 3000], ['Difícil', 6000], ['Bono por hacer las tres', 4500]];
 export const PRECIOS_MT = [['Útiles', 15000], ['De recuperación', 30000], ['Los que cambian partidas', 50000]];
 export const PRECIOS_GIMMICKS = [
-  ['Mega', [['Mega Bracelet', 350000, '4 Netherite Ingot'], ['Mega Stone', 200000, '2 Netherite Ingot']]],
-  ['Z-Moves', [['Z-Ring', 250000, '24 Raidite'], ['Blank-Z', 90000, '10 Raidite']]],
-  ['Dynamax', [['Dynamax Band', 300000, '32 Raidite'], ['Max Soup', 120000, '12 Raidite'], ['Dynamax Candy', 30000, '3 Raidite']]],
-  ['Tera', [['Tera Orb', 600000, '3 Stellar Tera Shard'], ['Stellar Tera Shard', 120000, '20 Raidite'], ['10 Tera Shards de un tipo', 60000, '4 gemas de ese tipo']]],
+  ['Mega', [['Mega Bracelet', 300000, '4 Netherite Ingot'], ['Mega Stone', 175000, '2 Netherite Ingot']]],
+  ['Z-Moves', [['Z-Ring', 220000, '24 Raidite'], ['Blank-Z', 80000, '10 Raidite']]],
+  ['Dynamax', [['Dynamax Band', 265000, '32 Raidite'], ['Max Soup', 105000, '12 Raidite'], ['Dynamax Candy', 26000, '3 Raidite']]],
+  ['Tera', [['Tera Orb', 520000, '3 Stellar Tera Shard'], ['Stellar Tera Shard', 105000, '20 Raidite'], ['10 Tera Shards de un tipo', 52000, '4 gemas de ese tipo']]],
 ];
 export const A_MANO = [
   ['Z-Ring', 'Una Light Sparkling Stone, Iron Ingot y White Apricorn. La piedra sale de un Archaeological Site del desierto: usa un Brush en la arena sospechosa.'],
@@ -247,6 +263,13 @@ export const REGLAS_SERVER = [
 
 // ---------- Novedades (la más nueva arriba) ----------
 export const NOVEDADES = [
+  { fecha: '2026-12-25', titulo: 'Todo se vende, Auction House y misiones', resumen: 'Más de 17.000 cosas con precio en /vender, un /ah entre jugadores y misiones diarias que pagan.', puntos: [
+    '**/vender**: pones tus cosas en un cofre, ves el total y lo cobras. Vale para Minecraft, Cobblemon y todos los mods.',
+    '**/precio** te dice cuánto vale lo que tienes en la mano, y **/precios** abre la lista completa. También está en la guía de esta página.',
+    '**/ah**: la Auction House. Vendes a otros jugadores a precio fijo o en subasta, y cobras aunque no estés conectado.',
+    '**/misiones**: tres al día, hasta 15.000 CobbleDollars. Y **/ranking**, con los mejores del server.',
+    'El botón del banco en las tiendas ahora compra de todo.',
+    'Los precios de **/gimmicks** bajaron más o menos 12 %.'] },
   { fecha: '2026-12-24', titulo: 'Tienda de gimmicks, comandos cortos y menos lag', resumen: 'Mega, Z-Moves, Dynamax y Tera en /gimmicks, y un regalo de Navidad en /kits.', puntos: [
     '**/gimmicks**: Mega, Z-Moves, Dynamax y Tera en un cofre, igual que la tienda de MT.',
     'Comandos más cortos: /casa, /visitar, /invitar, /volver, /curar, /amigo y /estadio.',

@@ -1,5 +1,5 @@
 // Dibujo de las llaves (eliminación directa) a partir del estado guardado.
-import { h, icono } from './ui.js?v=ffb0e76a';
+import { h, icono } from './ui.js?v=8e547b28';
 
 const L = window.Logica;
 
