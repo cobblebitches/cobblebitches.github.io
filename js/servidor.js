@@ -1,8 +1,8 @@
 // El recorrido por el server, cómo entrar y las novedades. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=ffb0e76a';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ffb0e76a';
-import { FONDOS, urlFondo } from './fondos.js?v=ffb0e76a';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=ffb0e76a';
+import { h, icono, boton, enLinea } from './ui.js?v=8e547b28';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=8e547b28';
+import { FONDOS, urlFondo } from './fondos.js?v=8e547b28';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=8e547b28';
 
 // ---------- Recorrido ----------
 function parada(p, i) {

@@ -1,13 +1,15 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=ffb0e76a';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=ffb0e76a';
-import { borrarTodoLoGuardado } from './borrador.js?v=ffb0e76a';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=ffb0e76a';
-import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, BANCO, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=ffb0e76a';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=8e547b28';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=8e547b28';
+import { borrarTodoLoGuardado } from './borrador.js?v=8e547b28';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=8e547b28';
+import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=8e547b28';
 
 const L = window.Logica;
+// 3400 → 3.400 y 0.5 → 0,5
+const conComa = (n) => { const [a, b] = String(n).split('.'); return miles(a) + (b ? ',' + b : ''); };
 const bloque = (titulo, ...hijos) => h('section', { class: 'bloque' }, h('h2', null, titulo), hijos);
-const plata = (n) => h('span', { class: 'plata' }, miles(n), h('small', null, ' CD'));
+const plata = (n) => h('span', { class: 'plata' }, conComa(n), h('small', null, ' CD'));
 const tabla = (filas) => h('ul', { class: 'precios' }, filas.map(([a, b, c]) => h('li', null, h('span', null, a), c ? h('span', { class: 'precio-extra' }, '+ ' + c) : null, plata(b))));
 
 // ---------- Comandos, con buscador ----------
@@ -56,11 +58,67 @@ function verGimnasios() {
     datos(GYM_NOTAS, 'datos datos-anchos'));
 }
 
+// ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
+let lista = null;
+const traerLista = () => (lista ||= import('./lista-precios.js?v=8e547b28').then((m) => {
+  const cosas = [];
+  for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
+  cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
+  return { cosas, total: m.TOTAL, mods: m.default.map(([x]) => x) };
+}).catch((e) => { lista = null; throw e; }));
+const TANDA = 40;
+
+function buscarPrecio() {
+  const caja = h('input', { type: 'search', id: 'buscar-precio', placeholder: 'diamond, rare candy, wool', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' });
+  const mod = h('select', { id: 'precio-mod' }, h('option', { value: '' }, 'Todos los mods'));
+  const cuenta = h('p', { class: 'pequeno secundario', role: 'status' }, 'Cargando la lista…');
+  const filas = h('ul', { class: 'precios precios-lista' });
+  const mas = boton('Ver más', { alPulsar: () => { pintar(vistos + TANDA); } });
+  let datosLista = null, hallados = [], vistos = 0;
+  const fila = (x) => h('li', null, h('span', null, x.n), x.mod ? h('span', { class: 'precio-extra' }, x.mod) : null, plata(x.p));
+  const pintar = (n) => {
+    if (n > vistos) filas.append(...hallados.slice(vistos, n).map(fila));
+    vistos = Math.min(n, hallados.length);
+    mas.hidden = vistos >= hallados.length;
+  };
+  const filtrar = () => {
+    if (!datosLista) return;
+    const texto = L.normalizar(caja.value).trim();
+    const ps = texto.split(/\s+/).filter(Boolean);
+    hallados = !ps.length && !mod.value ? VENTAS.map(([n, p]) => ({ n, p }))
+      : datosLista.cosas.filter((x) => (!mod.value || x.mod === mod.value) && ps.every((p) => x.t.includes(p)));
+    // Primero lo que se llama igual, después lo que empieza así, y al final el resto.
+    if (ps.length) { const nota = (x) => (x.tn === texto ? 0 : x.tn.startsWith(texto) ? 1 : 2); hallados = hallados.map((x) => [nota(x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); }
+    filas.replaceChildren(); vistos = 0; pintar(TANDA);
+    cuenta.textContent = !ps.length && !mod.value ? `${miles(datosLista.total)} cosas con precio. Busca una por su nombre en inglés. Estas son las que más se venden:`
+      : hallados.length ? `${miles(hallados.length)} ${hallados.length === 1 ? 'cosa' : 'cosas'}` : 'Nada con ese nombre. Escríbelo en inglés, o elige un mod.';
+  };
+  const cargar = () => traerLista().then((d) => {
+    datosLista = d;
+    mod.append(...d.mods.map((m) => h('option', { value: m }, m)));
+    filtrar();
+  }, () => {
+    cuenta.replaceChildren('No se pudo cargar la lista. ', boton('Reintentar', { alPulsar: () => { cuenta.textContent = 'Cargando la lista…'; cargar(); } }));
+  });
+  filas.append(...VENTAS.map(([n, p]) => fila({ n, p })));
+  mas.hidden = true;
+  caja.addEventListener('input', filtrar);
+  mod.addEventListener('change', filtrar);
+  cargar();
+  return h('div', { class: 'info-torneo' },
+    h('div', { class: 'rejilla-2 buscar-precio' },
+      h('div', { class: 'buscador' }, h('label', { for: 'buscar-precio' }, 'Cuánto te dan por'), caja),
+      h('div', { class: 'buscador' }, h('label', { for: 'precio-mod' }, 'De qué mod'), mod)),
+    h('div', null, cuenta, filas, h('div', { class: 'ver-mas' }, mas)));
+}
+
 const verPrecios = () => h('div', { class: 'info-torneo' },
-  h('div', { class: 'rejilla-2' }, bloque('El banco te paga', tabla(BANCO)), bloque('Tienda de MT', h('p', { class: 'secundario' }, 'Los 818 movimientos, por tipo. Ábrela con ', h('code', null, '/mt'), '.'), tabla(PRECIOS_MT))),
+  bloque('Vende casi todo', h('p', { class: 'secundario' }, 'Con ', h('code', null, '/vender'), ' pones tus cosas en un cofre, ves el total y lo cobras. Lo gastado vale menos, lo encantado se paga como normal y las cajas con cosas adentro no se venden.'), buscarPrecio()),
+  bloque('Auction House', h('p', { class: 'secundario' }, 'Con ', h('code', null, '/ah'), ' le vendes a otros jugadores. Para publicar rápido lo de tu mano: ', h('code', null, '/ah vender 25k'), '.'), datos(SUBASTAS, 'datos datos-anchos')),
   bloque('Gimmicks', h('p', { class: 'secundario' }, 'En ', h('code', null, '/gimmicks'), ' pagas CobbleDollars y además un ítem.'),
     h('div', { class: 'rejilla-2 gimmicks' }, PRECIOS_GIMMICKS.map(([t, xs]) => h('div', null, h('h3', { class: 'oro' }, t), tabla(xs))))),
-  bloque('Hacerlos a mano sale más barato', datos(A_MANO, 'datos datos-anchos')));
+  bloque('Hacerlos a mano sale más barato', datos(A_MANO, 'datos datos-anchos')),
+  h('div', { class: 'rejilla-2' }, bloque('Misiones diarias', h('p', { class: 'secundario' }, 'Tres nuevas cada medianoche, en ', h('code', null, '/misiones'), '. Se pagan solas.'), tabla(MISIONES)), bloque('Tienda de MT', h('p', { class: 'secundario' }, 'Los 818 movimientos, por tipo. Ábrela con ', h('code', null, '/mt'), '.'), tabla(PRECIOS_MT))));
 
 const verCasino = () => h('div', { class: 'info-torneo' },
   h('div', null, h('p', { class: 'secundario', style: 'margin-bottom:var(--s-5)' }, 'Todo se juega en ', h('code', null, '/casino'), ', de 50 a 10.000 CobbleDollars por clic y hasta 1.000.000. La casa siempre tiene ventaja.'),
