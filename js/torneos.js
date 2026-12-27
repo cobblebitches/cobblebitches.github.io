@@ -1,12 +1,12 @@
 // Páginas de torneos: la lista con la Champions Road y el historial, y la página de cada torneo.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=8e547b28';
-import * as T from './tiempo.js?v=8e547b28';
-import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=8e547b28';
-import { crearCalendario } from './calendario.js?v=8e547b28';
-import { crearLlaves } from './llaves.js?v=8e547b28';
-import { verEquipo } from './equipo.js?v=8e547b28';
-import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=8e547b28';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=8e547b28';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=ba0f9ff8';
+import * as T from './tiempo.js?v=ba0f9ff8';
+import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=ba0f9ff8';
+import { crearCalendario } from './calendario.js?v=ba0f9ff8';
+import { crearLlaves } from './llaves.js?v=ba0f9ff8';
+import { verEquipo } from './equipo.js?v=ba0f9ff8';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=ba0f9ff8';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=ba0f9ff8';
 
 const L = window.Logica;
 
@@ -96,7 +96,7 @@ export async function paginaTorneo(ctx, id, pedida) {
     h('div', { class: 'meta' },
       h('span', null, icono('calendario'), mayuscula(cuandoTexto(t))),
       h('span', null, icono('persona'), `${t.inscritos} de ${t.reglas.cupo} inscritos`),
-      t.cierre && t.estado === 'abierto' ? h('span', null, icono('reloj'), `Inscripciones hasta el ${T.fechaHora(T.minutos(t.cierre), 'pe')} (Perú)`) : null),
+      t.cierre && t.estado === 'abierto' ? h('span', null, icono('reloj'), T.zonaActual() === 'local' ? `Inscripciones hasta el ${T.fechaHora(T.minutos(t.cierre), 'local')} en tu hora` : `Inscripciones hasta el ${T.fechaHora(T.minutos(t.cierre), 'pe')} (Perú)`) : null),
     t.estado !== 'finalizado' ? barraJefe(t, ctx) : null,
     accionesTorneo(ctx, t));
 
@@ -197,7 +197,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
       h('div', null, h('h2', null, 'Mejores horarios'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, `Donde más gente puede jugar las ${horas % 1 ? horas.toFixed(1) : horas} horas que dura el torneo.`)),
       h('div', { class: 'mejores' }, mejores.map((m, i) => h('div', { class: 'mejor-item' },
         h('span', { class: 'num' }, String(i + 1)),
-        h('span', { class: 'cuando' }, h('span', null, `${mayuscula(L.formatoDiaLargo(m.inicio, L.PERU).replace(/ de .*$/, ''))}, ${L.formatoHora(m.inicio, L.PERU)}`), h('small', null, T.enVecinos(m.inicio))),
+        h('span', { class: 'cuando' }, h('span', null, mayuscula(T.enDosRenglones(m.inicio)[0])), h('small', null, T.enDosRenglones(m.inicio)[1])),
         h('span', { class: 'verde' }, `${m.n} de ${d.inscritos.length}`))))));
   }
 

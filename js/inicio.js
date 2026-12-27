@@ -1,8 +1,9 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=8e547b28';
-import * as T from './tiempo.js?v=8e547b28';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=8e547b28';
-import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=8e547b28';
+import { h, icono, boton, chipEstado } from './ui.js?v=ba0f9ff8';
+import * as T from './tiempo.js?v=ba0f9ff8';
+import { tr, trx } from './idioma.js?v=ba0f9ff8';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ba0f9ff8';
+import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=ba0f9ff8';
 
 const L = window.Logica;
 
@@ -14,7 +15,7 @@ function cofre(ctx) {
     const fuera = c.href === 'discord';
     return h('li', null, h('a', { class: 'slot-cofre', href: fuera ? ctx.config.DISCORD : c.href, target: fuera ? '_blank' : null, rel: fuera ? 'noopener noreferrer' : null, 'data-tip': c.texto },
       h('span', { class: 'slot-cofre-item' }, item(c.item), n ? h('b', { 'aria-hidden': 'true' }, n) : null),
-      h('span', { class: 'slot-cofre-nombre' }, c.nombre), h('span', { class: 'oculto-visual' }, `. ${n && c.de ? `${n} ${c.de}. ` : ''}${c.texto}`)));
+      h('span', { class: 'slot-cofre-nombre' }, c.nombre), h('span', { class: 'oculto-visual' }, `. ${n && c.de ? `${n} ${tr(c.de)}. ` : ''}${tr(c.texto)}`)));
   });
   const el = h('section', { class: 'cofre-zona', 'aria-labelledby': 'cofre-t' },
     foto('tienda', '', '(max-width: 700px) 320px, 100vw', { clase: 'cofre-foto' }),
@@ -57,12 +58,12 @@ function jefeDePortada(t) {
     texto = cierre ? `Cierran en ${T.duracion(cierre - ahora)}` : cuantosVan(t.inscritos);
     if (cierre) frac = (cierre - ahora) / Math.max(1, cierre - Math.min(new Date(t.creado).getTime(), cierre - 864e5));
   } else if (t.horaOficial && t.horaOficial * 60000 > ahora) { estado = 'ya tiene hora'; texto = `Empieza en ${T.duracion(t.horaOficial * 60000 - ahora)}`; frac = Math.min(1, (t.horaOficial * 60000 - ahora) / (7 * 864e5)); } else if (t.estado === 'llaves') { estado = 'en juego'; texto = 'Mira las llaves'; }
-  return h('a', { class: 'jefe', href: enlaceTorneo(t.id) }, h('span', { class: 'jefe-titulo' }, `${t.nombre}: ${estado}`), h('span', { class: 'jefe-barra', 'aria-hidden': 'true' }, h('span', { class: 'jefe-relleno', style: `transform:scaleX(${Math.max(0, Math.min(1, frac)).toFixed(3)})` })), h('span', { class: 'jefe-pie' }, texto));
+  return h('a', { class: 'jefe', href: enlaceTorneo(t.id) }, h('span', { class: 'jefe-titulo' }, trx('{0}: {1}', t.nombre, estado)), h('span', { class: 'jefe-barra', 'aria-hidden': 'true' }, h('span', { class: 'jefe-relleno', style: `transform:scaleX(${Math.max(0, Math.min(1, frac)).toFixed(3)})` })), h('span', { class: 'jefe-pie' }, texto));
 }
 
 const fichaTorneo = (t, ctx) => [item('trofeo'),
   h('div', { class: 'vivo-datos' }, h('h2', null, h('a', { href: enlaceTorneo(t.id) }, t.nombre), chipEstado(t), chipInscrito(t)),
-    h('p', { class: 'secundario' }, `${mayuscula(cuandoTexto(t))}. ${cuantosVan(t.inscritos)}.`)),
+    h('p', { class: 'secundario' }, `${mayuscula(cuandoTexto(t))}. ${tr(cuantosVan(t.inscritos))}.`)),
   accionesTorneo(ctx, t, { ver: true })];
 
 // ---------- El campeón ----------
@@ -82,7 +83,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=8e547b28'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=ba0f9ff8'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());

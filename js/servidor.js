@@ -1,8 +1,13 @@
 // El recorrido por el server, cómo entrar y las novedades. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=8e547b28';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=8e547b28';
-import { FONDOS, urlFondo } from './fondos.js?v=8e547b28';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=8e547b28';
+import { h, icono, boton, enLinea } from './ui.js?v=ba0f9ff8';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ba0f9ff8';
+import { FONDOS } from './fondos.js?v=ba0f9ff8';
+import * as T from './tiempo.js?v=ba0f9ff8';
+import { tr } from './idioma.js?v=ba0f9ff8';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=ba0f9ff8';
+
+// El reinicio está escrito en hora de Perú; a quien vive en otra se le dice también la suya.
+const conHora = (texto) => (texto.includes(SERVER.reinicio) ? tr(texto.replace(SERVER.reinicio, '{0}')).replace('{0}', T.deTodosLosDias(360)) : texto);
 
 // ---------- Recorrido ----------
 function parada(p, i) {
@@ -22,7 +27,7 @@ export async function paginaServer(ctx, ancla) {
     seccion('dueno', 'Quién lleva el server', null, null,
       h('div', { class: 'rejilla-2' }, tarjetaDueno(DUENO, ctx),
         h('div', null, h('h3', { class: 'oro' }, 'Los rangos del chat'), h('ul', { class: 'rangos' }, RANGOS.map((r) => h('li', null, h('b', { style: `color:${r.color}` }, `[${r.nombre}]`), h('span', null, r.nota))))))),
-    seccion('ficha', 'Ficha técnica', null, ['Cómo entrar', '#/entrar'], datos(FICHA, 'datos')),
+    seccion('ficha', 'Ficha técnica', null, ['Cómo entrar', '#/entrar'], datos(FICHA.map(([a, b]) => [a, conHora(b)]), 'datos')),
     seccion('capturas', 'Capturas', `${FONDOS.length} fotos del mundo. Toca una para verla en grande.`, null, galeria()));
   el.cambiar = (p) => { el.dataset.ancla = p[1] || ''; return true; };
   return el;
@@ -39,7 +44,7 @@ function abrirVisor(i) {
   let actual = i;
   const marco = h('figure');
   const pie = h('span', { 'aria-live': 'polite' });
-  const mostrar = () => { const f = FONDOS[actual]; marco.replaceChildren(foto(f.slug, f.nombre, '100vw', { ya: true })); pie.textContent = `${f.nombre} (${actual + 1} de ${FONDOS.length})`; };
+  const mostrar = () => { const f = FONDOS[actual]; marco.replaceChildren(foto(f.slug, f.nombre, '100vw', { ya: true })); pie.textContent = tr(`${f.nombre} (${actual + 1} de ${FONDOS.length})`); };
   const ir = (n) => { actual = (actual + n + FONDOS.length) % FONDOS.length; mostrar(); };
   const b = (nombre, ic, fn) => h('button', { type: 'button', class: 'boton', onclick: fn, 'aria-label': nombre }, icono(ic));
   const d = h('dialog', { class: 'visor', 'aria-label': 'Captura del server' }, marco,
@@ -64,7 +69,7 @@ export async function paginaEntrar(ctx) {
       h('div', { class: 'paso-extra' }, p.lista ? datos(p.lista) : null, p.comandos ? h('div', { class: 'comandos' }, p.comandos.map(([c, n]) => comando(c, n))) : null, extra[i])))),
     seccion('primero', 'Ya estás dentro. ¿Y ahora?', 'En este orden no te pierdes.', ['Todos los comandos', '#/guia'],
       h('ol', { class: 'primeros' }, PRIMEROS_PASOS.map(([t, n, c]) => h('li', null, h('div', null, h('h3', null, t), h('p', { class: 'pequeno secundario' }, n)), c ? comando(c) : null)))),
-    seccion('preguntas', 'Preguntas de siempre', null, null, plegables(PREGUNTAS)));
+    seccion('preguntas', 'Preguntas de siempre', null, null, plegables(PREGUNTAS.map(([p, r]) => [p, conHora(r)]))));
 }
 
 // ---------- Novedades ----------

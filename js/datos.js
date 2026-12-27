@@ -62,6 +62,7 @@ export const PREGUNTAS = [
   ['¿Puedo entrar desde el celular o Bedrock?', 'No. Es Java 1.21.1 con mods, así que necesitas una PC con el modpack.'],
   ['¿Cuál modpack elijo?', 'Si tu PC ya sufre con Minecraft, **Low End**. Si aguanta, **High End**. Los dos entran al mismo server.'],
   ['Olvidé mi clave', 'Habla con un admin en el Discord.'],
+  ['¿Puedo entrar si soy de otro país?', 'Sí. El server está en Perú, así que desde lejos vas a tener más ping. El chat, los menús y los comandos propios del server están en español; Minecraft y los mods salen en el idioma que elijas.'],
   ['¿Cuándo se reinicia?', 'Todos los días a las 6:00 a. m. de Perú. Avisa 5 minutos antes: busca un lugar seguro y no estés en un combate.'],
   ['La cámara se mueve sola, como en una película', 'Apretaste F6. Apriétala otra vez y listo.'],
   ['Encontré un bug', 'Repórtalo en el canal **problemas-o-bugs** del Discord.'],

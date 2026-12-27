@@ -1,16 +1,17 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=8e547b28';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=8e547b28';
-import { borrarTodoLoGuardado } from './borrador.js?v=8e547b28';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=8e547b28';
-import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=8e547b28';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=ba0f9ff8';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=ba0f9ff8';
+import { tr, idioma } from './idioma.js?v=ba0f9ff8';
+import { borrarTodoLoGuardado } from './borrador.js?v=ba0f9ff8';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=ba0f9ff8';
+import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=ba0f9ff8';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
 const conComa = (n) => { const [a, b] = String(n).split('.'); return miles(a) + (b ? ',' + b : ''); };
 const bloque = (titulo, ...hijos) => h('section', { class: 'bloque' }, h('h2', null, titulo), hijos);
 const plata = (n) => h('span', { class: 'plata' }, conComa(n), h('small', null, ' CD'));
-const tabla = (filas) => h('ul', { class: 'precios' }, filas.map(([a, b, c]) => h('li', null, h('span', null, a), c ? h('span', { class: 'precio-extra' }, '+ ' + c) : null, plata(b))));
+const tabla = (filas) => h('ul', { class: 'precios' }, filas.map(([a, b, c]) => h('li', null, h('span', null, a), c ? h('span', { class: 'precio-extra' }, '+ ' + tr(c)) : null, plata(b))));
 
 // ---------- Comandos, con buscador ----------
 function verComandos() {
@@ -18,7 +19,7 @@ function verComandos() {
   const cuenta = h('p', { class: 'pequeno secundario', role: 'status' });
   const caja = h('input', { type: 'search', id: 'buscar-comando', placeholder: 'casa, plata, pokemon', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' });
   const grupos = COMANDOS.map(([titulo, xs]) => {
-    const filas = xs.map(([c, n, claves = '']) => { const el = comando(c, n); el.dataset.texto = L.normalizar(`${c} ${n} ${claves}`); return el; });
+    const filas = xs.map(([c, n, claves = '']) => { const el = comando(c, n); el.dataset.texto = L.normalizar(`${c} ${n} ${claves}${idioma === 'es' ? '' : ` ${tr(n)} ${tr(titulo)}`}`); return el; });
     return { filas, el: h('section', { class: 'grupo-comandos' }, h('h2', null, titulo), h('div', { class: 'comandos' }, filas)) };
   });
   const nada = h('p', { class: 'secundario', hidden: true }, 'Ningún comando dice eso. Prueba con otra palabra.');
@@ -32,7 +33,7 @@ function verComandos() {
       n += vivos;
     }
     nada.hidden = n > 0;
-    cuenta.textContent = palabras.length ? `${n} de ${total} comandos` : `${total} comandos. Toca uno para copiarlo.`;
+    cuenta.textContent = tr(palabras.length ? `${n} de ${total} comandos` : `${total} comandos. Toca uno para copiarlo.`);
   };
   caja.addEventListener('input', filtrar);
   filtrar();
@@ -60,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=8e547b28').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=ba0f9ff8').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
@@ -90,15 +91,15 @@ function buscarPrecio() {
     // Primero lo que se llama igual, después lo que empieza así, y al final el resto.
     if (ps.length) { const nota = (x) => (x.tn === texto ? 0 : x.tn.startsWith(texto) ? 1 : 2); hallados = hallados.map((x) => [nota(x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); }
     filas.replaceChildren(); vistos = 0; pintar(TANDA);
-    cuenta.textContent = !ps.length && !mod.value ? `${miles(datosLista.total)} cosas con precio. Busca una por su nombre en inglés. Estas son las que más se venden:`
-      : hallados.length ? `${miles(hallados.length)} ${hallados.length === 1 ? 'cosa' : 'cosas'}` : 'Nada con ese nombre. Escríbelo en inglés, o elige un mod.';
+    cuenta.textContent = tr(!ps.length && !mod.value ? `${miles(datosLista.total)} cosas con precio. Busca una por su nombre en inglés. Estas son las que más se venden:`
+      : hallados.length ? `${miles(hallados.length)} ${hallados.length === 1 ? 'cosa' : 'cosas'}` : 'Nada con ese nombre. Escríbelo en inglés, o elige un mod.');
   };
   const cargar = () => traerLista().then((d) => {
     datosLista = d;
     mod.append(...d.mods.map((m) => h('option', { value: m }, m)));
     filtrar();
   }, () => {
-    cuenta.replaceChildren('No se pudo cargar la lista. ', boton('Reintentar', { alPulsar: () => { cuenta.textContent = 'Cargando la lista…'; cargar(); } }));
+    cuenta.replaceChildren(tr('No se pudo cargar la lista. '), boton('Reintentar', { alPulsar: () => { cuenta.textContent = tr('Cargando la lista…'); cargar(); } }));
   });
   filas.append(...VENTAS.map(([n, p]) => fila({ n, p })));
   mas.hidden = true;
@@ -184,6 +185,6 @@ export async function paginaPrivacidad(ctx) {
       bloque('Qué ve solo el admin', puntos('Tu usuario de Discord y tu comentario. Se usan para avisarte de tu partida y organizar el torneo.', 'El PIN que eliges no lo ve nadie, ni el admin: se guarda transformado y no se puede leer. Si lo olvidas, el admin te crea otro.')),
       bloque('Dónde y cuánto tiempo', puntos('Todo se guarda en una hoja de cálculo de Google que maneja el admin.', 'Tu Discord, tu comentario y tu PIN se borran unos **30 días** después del torneo.', 'Tu nick, tu equipo y tus resultados se quedan en el historial.', 'Lo que ya se publicó en Discord no se borra desde aquí.')),
       bloque('Tus opciones', h('p', null, 'Para ver, corregir o borrar tus datos, escríbele al admin en ', h('a', { href: ctx.config.DISCORD, target: '_blank', rel: 'noopener noreferrer' }, 'el Discord del server'), '.'),
-        h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para cambiar horarios y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
+        h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para cambiar horarios, tu idioma y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
         h('div', null, boton('Borrar lo guardado en este navegador', { icono: 'papelera', alPulsar: () => { borrarTodoLoGuardado(); aviso('Listo', 'Se borró lo guardado en este navegador.', { icono: 'papelera' }); } })))));
 }

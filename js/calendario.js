@@ -1,7 +1,8 @@
 // Calendario de disponibilidad estilo When2meet.
 // modo 'pintar': el jugador marca sus horas arrastrando. modo 'grupo': mapa de calor de todos.
-import { h, icono, reemplazar } from './ui.js?v=8e547b28';
-import * as T from './tiempo.js?v=8e547b28';
+import { h, icono, reemplazar } from './ui.js?v=ba0f9ff8';
+import * as T from './tiempo.js?v=ba0f9ff8';
+import { tr, trx, decimal } from './idioma.js?v=ba0f9ff8';
 
 const L = window.Logica;
 const POR_PAGINA = 7;
@@ -81,7 +82,7 @@ export function crearCalendario(op) {
     grid.classList.toggle('pocos-dias', dias.length <= 3);
     const hijos = [];
     const zonaNombre = (T.ZONAS.find((z) => z.id === zona) || T.ZONAS[0]).nombre;
-    hijos.push(h('div', { class: 'cal-esquina', role: 'columnheader' }, zona === 'pe' ? 'Hora Perú' : 'Hora ' + zonaNombre));
+    hijos.push(h('div', { class: 'cal-esquina', role: 'columnheader' }, zona === 'pe' ? 'Hora Perú' : zona === 'local' ? 'Tu hora' : 'Hora ' + zonaNombre));
     for (const d of dias) {
       const ini = L.slotInicio(cal, d, 0);
       const [nomDia, ...resto] = L.formatoDia(ini, L.PERU).split(' ');
@@ -142,14 +143,14 @@ export function crearCalendario(op) {
     if (dia === undefined) return;
     const dif = (T.offset(zona, L.slotInicio(cal, dia, 0)) - base) / 60;
     const donde = zona === 'local' ? 'tu zona' : (T.ZONAS.find((z) => z.id === zona) || T.ZONAS[0]).nombre;
-    const horas = String(Math.abs(dif)).replace('.', ',') + (Math.abs(dif) === 1 ? ' hora' : ' horas');
-    cambioHora.textContent = `Cambia la hora en ${donde}: desde el ${L.formatoDia(L.slotInicio(cal, dia, 0), L.PERU)} es ${horas} ${dif < 0 ? 'menos' : 'más'} de lo que dice la columna. Toca una casilla para ver su hora exacta.`;
+    const horas = `${decimal(Math.abs(dif))} ${tr(Math.abs(dif) === 1 ? 'hora' : 'horas')}`;
+    cambioHora.textContent = trx('Cambia la hora en {0}: desde el {1} es {2} {3} de lo que dice la columna. Toca una casilla para ver su hora exacta.', donde, L.formatoDia(L.slotInicio(cal, dia, 0), L.PERU), horas, dif < 0 ? 'menos' : 'más');
   }
 
   function contar() {
     if (modo !== 'pintar') return;
     const horas = todos.filter((s) => seleccion.has(s)).length * (cal.bloque / 60);
-    cuenta.textContent = horas ? `Marcaste ${String(horas).replace('.', ',')} ${horas === 1 ? 'hora' : 'horas'}` : 'Todavía no marcas horas';
+    cuenta.textContent = horas ? trx('Marcaste {0#} {1}', decimal(horas), horas === 1 ? 'hora' : 'horas') : tr('Todavía no marcas horas');
   }
 
   function ponerTodo(marcar) {

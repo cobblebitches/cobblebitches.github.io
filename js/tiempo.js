@@ -1,6 +1,7 @@
 // Zonas horarias y formatos de tiempo. El calendario del torneo se arma en hora de Perú;
 // el selector solo cambia cómo se leen las horas.
-import { h } from './ui.js?v=8e547b28';
+import { h } from './ui.js?v=ba0f9ff8';
+import { trx } from './idioma.js?v=ba0f9ff8';
 
 const L = window.Logica;
 export const ZONAS = [
@@ -28,8 +29,13 @@ function zonaDelDispositivo() {
   if (z === 'America/Santiago') return 'cl';
   if (z === 'America/Punta_Arenas' || z === 'America/Coyhaique') return 'local';
   if (/^America\/(Argentina\/|Buenos_Aires|Cordoba|Mendoza|Rosario)/.test(z)) return 'ar';
-  return 'pe';
+  // Quien está en otro país ve su propia hora. Si su reloj va igual que el de Perú (Colombia, Ecuador, Panamá), se deja la de Perú.
+  const ano = new Date().getFullYear();
+  const igual = [0, 6].every((mes) => -new Date(ano, mes, 1).getTimezoneOffset() === L.PERU);
+  return !z || z === 'UTC' || igual ? 'pe' : 'local';
 }
+// ¿Lee en una hora que no es la de Perú, Argentina ni Chile?
+const deLejos = (min) => zonaActual() === 'local' && offset('local', min) !== L.PERU;
 
 export function zonaActual() {
   let z = null;
@@ -54,15 +60,37 @@ export const dia = (min, z) => L.formatoDia(min, offset(z, min));
 export const diaLargo = (min, z) => L.formatoDiaLargo(min, offset(z, min));
 export const fechaHora = (min, z) => diaLargo(min, z) + ', ' + hora(min, z);
 
+// "10:00 p. m.", o "1:00 a. m. del dom 20 dic" si allá ya es otro día.
+const conDia = (min, d) => (L.diaRelativo(min, d) ? trx('{0} del {1}', L.formatoHora(min, d), L.formatoDia(min, d)) : L.formatoHora(min, d));
 // "10:00 p. m. en Argentina y Chile" o "10:00 p. m. en Argentina y 9:00 p. m. en Chile"
 export function enVecinos(min) {
+  if (deLejos(min)) return trx('{0} en tu hora', conDia(min, offset('local', min)));
   return [].concat(L.horaVecinos(min, offset('ar', min), offset('cl', min), (d, donde) =>
-    `${L.formatoHora(min, d)}${L.diaRelativo(min, d) ? ' del ' + L.formatoDia(min, d) : ''} en ${donde}`)).join(' y ');
+    trx('{0} en {1}', conDia(min, d), donde))).reduce((a, b) => trx('{0} y {1}', a, b));
 }
 
 // "sábado 19 de diciembre, 8:00 p. m. en Perú (10:00 p. m. en Argentina y Chile)"
 export function enAmbasZonas(min) {
-  return `${L.formatoDiaLargo(min, L.PERU)}, ${L.formatoHora(min, L.PERU)} en Perú (${enVecinos(min)})`;
+  if (deLejos(min)) {
+    const d = offset('local', min);
+    return trx('{0}, {1} en tu hora ({2} en Perú)', L.formatoDiaLargo(min, d), L.formatoHora(min, d), L.diaRelativo(min, d) ? trx('{0} del {1}', L.formatoHora(min, L.PERU), L.formatoDia(min, L.PERU)) : L.formatoHora(min, L.PERU));
+  }
+  return trx('{0}, {1} en Perú ({2})', L.formatoDiaLargo(min, L.PERU), L.formatoHora(min, L.PERU), enVecinos(min));
+}
+
+// Una hora para elegir, en dos renglones: la principal y, abajo, la de los demás.
+export function enDosRenglones(min) {
+  const lejos = deLejos(min);
+  const d = lejos ? offset('local', min) : L.PERU;
+  return [`${L.formatoDiaLargo(min, d).replace(/ de .*$/, '')}, ${L.formatoHora(min, d)}`, lejos ? trx('{0} en {1}', L.formatoHora(min, L.PERU), 'Perú') : enVecinos(min)];
+}
+
+// Una hora fija de Perú (minutos del día) para quien lee: "6:00 a. m. de Perú (12:00 p. m. para ti)".
+export function deTodosLosDias(minutosPeru) {
+  const min = Math.floor((Date.now() / 60000 + L.PERU) / 1440) * 1440 + minutosPeru - L.PERU;
+  const d = offset(zonaActual(), min);
+  const alla = L.formatoHora(min, L.PERU);
+  return d === L.PERU ? trx('{0} de Perú', alla) : trx('{0} de Perú ({1} para ti)', alla, L.formatoHora(min, d));
 }
 
 export function duracion(ms) {

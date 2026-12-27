@@ -1,5 +1,7 @@
 // Utilidades de interfaz: elementos, íconos pixelados, avisos de logro, diálogos y texto con formato.
+import { tr } from './idioma.js?v=ba0f9ff8';
 
+const TEXTUALES = new Set(['aria-label', 'placeholder', 'title', 'alt', 'data-tip']); // atributos que alguien lee
 export function h(tag, attrs, ...hijos) {
   const el = document.createElement(tag);
   if (attrs) {
@@ -11,7 +13,7 @@ export function h(tag, attrs, ...hijos) {
       else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
       else if (k === 'value' && 'value' in el) el.value = v;
       else if (v === true) el.setAttribute(k, '');
-      else el.setAttribute(k, String(v));
+      else el.setAttribute(k, TEXTUALES.has(k) ? tr(String(v)) : String(v));
     }
   }
   agregar(el, hijos);
@@ -27,7 +29,7 @@ export function reemplazar(el, ...hijos) {
 export function agregar(el, hijos) {
   for (const c of [hijos].flat(Infinity)) {
     if (c === null || c === undefined || c === false) continue;
-    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    el.append(c instanceof Node ? c : document.createTextNode(tr(String(c))));
   }
   return el;
 }
@@ -112,7 +114,7 @@ export function bandera(codigo) {
   svg.setAttribute('viewBox', '0 0 12 8');
   svg.setAttribute('class', 'bandera');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', b.nombre);
+  svg.setAttribute('aria-label', tr(b.nombre));
   // Un trazo por color en vez de 96 cuadritos por bandera.
   const colores = new Map();
   for (let y = 0; y < 8; y++) {
@@ -210,7 +212,8 @@ export function md(texto) {
   return frag;
 }
 
-export function enLinea(texto) {
+export function enLinea(original) {
+  const texto = tr(original);
   const frag = document.createDocumentFragment();
   const re = /\*\*([^*]+)\*\*|(https:\/\/[^\s<>"')]+)/g;
   let ultimo = 0;

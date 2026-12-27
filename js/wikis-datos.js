@@ -1,4 +1,5 @@
 // Las wikis del server y de cada mod. "s" es lo que en Cobblebitches está distinto o conviene saber: sale de las configs del server en vivo (24 dic 2026).
+import { tr, idioma } from './idioma.js?v=ba0f9ff8';
 // Para agregar un mod: nombre (n), qué es (d), enlace (u), sección (c), palabras con las que alguien lo buscaría (k), datos del server (s) y dónde sigue en esta página (ir).
 const M = 'https://modrinth.com/mod/';
 const G = 'https://github.com/';
@@ -148,7 +149,8 @@ export const WIKIS = [
 ];
 
 // Qué texto cuenta para buscar, y cuánto pesa.
-export const campos = (x) => [[x.n, 100], [x.k, 70], [x.tipo, 45], [x.d, 40], [(x.s || []).join(' '), 22]];
+const enSuIdioma = (x) => [[tr(x.n), 100], [tr(x.d), 45], [tr(x.tipo), 45], [(x.s || []).map(tr).join(' '), 22]];
+export const campos = (x) => [[x.n, 100], [x.k, 70], [x.tipo, 45], [x.d, 40], [(x.s || []).join(' '), 22]].concat(idioma === 'es' ? [] : enSuIdioma(x));
 
 // Lo que ya está en otras partes de la página, listo para el mismo buscador.
 const plata = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' CobbleDollars';
@@ -167,9 +169,9 @@ export function delServer(S) {
     ...de('Tienda de MT', '#/guia/precios', S.PRECIOS_MT.map(([n, p]) => ({ n: `MT ${n.toLowerCase()}`, d: plata(p), k: 'tm movimiento ataque comprar precio mt' }))),
     ...de('Casino', '#/guia/casino', S.CASINO.map(([n, cond, paga, nota]) => ({ n, d: `Paga ${paga} (${cond}). ${nota}`, k: 'casino apostar juego premio' }))),
     ...de('Claims', '#/guia/claims', S.CLAIMS.map(([n, d]) => ({ n, d, k: 'claim claims proteger base terreno' }))),
-    ...de('Kit', '#/guia/kits', S.KITS.map(([n, cada, trae]) => ({ n: `Kit ${n}`, d: `${cada}: ${trae}`, k: 'kits gratis' }))),
+    ...de('Kit', '#/guia/kits', S.KITS.map(([n, cada, trae]) => ({ n: `Kit ${n}`, d: `${tr(cada)}: ${tr(trae)}`, k: 'kits gratis' }))),
     ...(S.SERVER.ip ? de('Para entrar', '#/entrar', [{ n: 'IP del server', d: `${S.SERVER.ip}, con el modpack y Java ${S.SERVER.minecraft}`, k: 'ip direccion conectar entrar multijugador' }]) : []),
-    ...de('Pregunta', '#/entrar', S.PREGUNTAS.map(([n, d]) => ({ n, d: d.replace(/\*\*/g, ''), k: 'ayuda' }))),
+    ...de('Pregunta', '#/entrar', S.PREGUNTAS.map(([n, d]) => ({ n, d: tr(d).replace(/\*\*/g, ''), k: 'ayuda' }))),
     ...de('Regla', '#/reglas', S.REGLAS_SERVER.map(([n, d]) => ({ n, d, k: 'regla ban prohibido x-ray xray' }))),
   ];
 }

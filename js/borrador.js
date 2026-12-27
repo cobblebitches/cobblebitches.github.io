@@ -50,5 +50,5 @@ export function limpiarBorradores() {
 
 // Todo lo que la página guarda en este navegador sobre la persona: borradores, accesos y copias.
 export function borrarTodoLoGuardado() {
-  for (const k of claves(/^cb-(insc-|llave-|datos:|zona)/)) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
+  for (const k of claves(/^cb-(insc-|llave-|datos:|zona|idioma)/)) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
 }

@@ -3,7 +3,7 @@
 const limpiar = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’´`]/g, '');
 const trozos = (s) => limpiar(s).match(/[a-z0-9]+/g) || [];
 // Palabras que no dicen qué se busca: "¿cómo hago un carro?" es "carro".
-const VACIAS = new Set('a al and como con cual cuales cuando cuanto cuesta de del donde e el en es esta estan hace hacer hago hay la las lo los me mi mis o para por puedo que quiero se si son su the tiene tu un una uno usa usar uso y'.split(' '));
+const VACIAS = new Set('a al and como con cual cuales cuando cuanto cuesta de del donde e el en es esta estan hace hacer hago hay la las lo los me mi mis o para por puedo que quiero se si son su the tiene tu un una uno usa usar uso y can do does for how i in is my of on to what where you avec comment dans des du est et faire je le les mon ou où pour quel quelle sur une'.split(' '));
 
 // Distancia de edición con dos letras cambiadas de lugar como un solo error. Corta apenas se pasa del límite.
 function distancia(a, b, max) {
