@@ -1,9 +1,9 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=ba0f9ff8';
-import * as T from './tiempo.js?v=ba0f9ff8';
-import { tr, trx } from './idioma.js?v=ba0f9ff8';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ba0f9ff8';
-import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=ba0f9ff8';
+import { h, icono, boton, chipEstado } from './ui.js?v=8dbb382b';
+import * as T from './tiempo.js?v=8dbb382b';
+import { tr, trx } from './idioma.js?v=8dbb382b';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=8dbb382b';
+import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=8dbb382b';
 
 const L = window.Logica;
 
@@ -83,7 +83,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=ba0f9ff8'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=8dbb382b'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());
@@ -116,7 +116,7 @@ export async function paginaInicio(ctx) {
       h('ol', { class: 'pasos-cortos' }, PASOS_ENTRAR.map((p, i) => h('li', null, h('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1)), h('div', null, h('h3', null, p.corto), h('p', { class: 'pequeno secundario' }, p.nota))))), conexion(ctx, SERVER.ip)),
     campeon,
     h('div', { class: 'contenedor seccion inicio-final' },
-      h('section', { 'aria-labelledby': 'nov-t' }, h('div', { class: 'seccion-titulo' }, h('h2', { id: 'nov-t' }, 'Lo último'), h('a', { href: '#/novedades' }, 'Todas las novedades')),
+      h('section', { 'aria-labelledby': 'nov-t' }, h('div', { class: 'seccion-titulo' }, h('h2', { id: 'nov-t' }, 'Lo último'), h('a', { href: '#/novedades' }, 'Historia y novedades')),
         h('ol', { class: 'ultimas' }, NOVEDADES.slice(0, 3).map((n) => h('li', null, h('time', { datetime: n.fecha }, fechaTexto(n.fecha)), h('h3', null, n.titulo), h('p', { class: 'pequeno secundario' }, n.resumen))))),
       h('section', { 'aria-labelledby': 'dueno-t' }, tarjetaDueno(DUENO, ctx, h('h2', { id: 'dueno-t' }, 'Quién lo lleva')))));
 }

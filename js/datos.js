@@ -33,7 +33,7 @@ export const COFRE = [
   { item: 'consola', nombre: 'Comandos', n: 'todos', texto: 'Todos los comandos, con buscador y para copiar.', href: '#/guia' },
   { item: 'cartel', nombre: 'Reglas', n: '6', de: 'reglas', texto: 'Las seis del server y las de los torneos.', href: '#/reglas' },
   { item: 'voz', nombre: 'Voz', texto: 'Hablas con quien tengas cerca, sin salir del juego.', href: '#/server/vida' },
-  { item: 'campana', nombre: 'Novedades', texto: 'Lo último que cambió en el server.', href: '#/novedades' },
+  { item: 'campana', nombre: 'Novedades', texto: 'La historia del server y de la página, cambio por cambio.', href: '#/novedades' },
   { item: 'chat', nombre: 'Discord', texto: 'Anuncios, modpack, ayuda y soporte.', href: 'discord' },
 ];
 
@@ -263,25 +263,9 @@ export const REGLAS_SERVER = [
 ];
 
 // ---------- Novedades (la más nueva arriba) ----------
+// Lo último del inicio: los tres títulos más nuevos de historia.js, con un resumen.
 export const NOVEDADES = [
-  { fecha: '2026-12-25', titulo: 'Todo se vende, Auction House y misiones', resumen: 'Más de 17.000 cosas con precio en /vender, un /ah entre jugadores y misiones diarias que pagan.', puntos: [
-    '**/vender**: pones tus cosas en un cofre, ves el total y lo cobras. Vale para Minecraft, Cobblemon y todos los mods.',
-    '**/precio** te dice cuánto vale lo que tienes en la mano, y **/precios** abre la lista completa. También está en la guía de esta página.',
-    '**/ah**: la Auction House. Vendes a otros jugadores a precio fijo o en subasta, y cobras aunque no estés conectado.',
-    '**/misiones**: tres al día, hasta 15.000 CobbleDollars. Y **/ranking**, con los mejores del server.',
-    'El botón del banco en las tiendas ahora compra de todo.',
-    'Los precios de **/gimmicks** bajaron más o menos 12 %.'] },
-  { fecha: '2026-12-24', titulo: 'Tienda de gimmicks, comandos cortos y menos lag', resumen: 'Mega, Z-Moves, Dynamax y Tera en /gimmicks, y un regalo de Navidad en /kits.', puntos: [
-    '**/gimmicks**: Mega, Z-Moves, Dynamax y Tera en un cofre, igual que la tienda de MT.',
-    'Comandos más cortos: /casa, /visitar, /invitar, /volver, /curar, /amigo y /estadio.',
-    'Los líderes ya aparecen aunque tu equipo sea de nivel alto, y mejores premios en la liga.',
-    'Si caes al vacío, vuelves al spawn vivo y con tus cosas.',
-    'Tu montura ya no desaparece al volar hacia terreno nuevo. **/monturas** arregla a Reshiram, Zekrom y Rayquaza.',
-    'El mundo se guarda distinto, con menos congelones al explorar.',
-    'Regalo de Navidad en **/kits**, uno por persona.'] },
-  { fecha: '2026-12-17', titulo: 'Claims', resumen: 'Protege hasta 50 chunks de tu base.', puntos: ['Con **/claim** proteges hasta 50 chunks: nadie rompe ni abre nada tuyo.'] },
-  { fecha: '2026-12-15', titulo: 'Tienda de MT y rangos', resumen: 'Los 818 movimientos en /mt y el casino en un cofre.', puntos: ['**/mt** con los 818 movimientos.', 'El casino ahora se juega en un cofre.', 'Nueva /ayuda y rangos con color.'] },
-  { fecha: '2026-12-14', titulo: 'Se abrió el End', resumen: 'Con el gimnasio de Clair.', puntos: ['Ya se puede ir al End, donde está el gimnasio de Clair.'] },
-  { fecha: '2026-12-13', titulo: 'Salón del Campeón', resumen: 'El campeón tiene su estatua.', puntos: ['El Salón del Campeón, con la estatua de quien gana el torneo.', 'Casino 2.0.'] },
-  { fecha: '2026-12-12', titulo: 'Crianza, Gachapón y casino', resumen: 'Y el primer torneo.', puntos: ['Crianza de Pokémon.', 'Máquinas de Gachapón.', 'El casino.', 'Se jugó el primer torneo del server.'] },
+  { fecha: '2026-12-27', titulo: 'Sin tirones al viajar', resumen: 'Llegar a terreno nuevo ya no congela el server, y se arregló la caída de los combates.' },
+  { fecha: '2026-12-26', titulo: 'Viajes protegidos', resumen: 'Al cambiar de dimensión ya no apareces en el sitio equivocado.' },
+  { fecha: '2026-12-25', titulo: 'Todo se vende, Auction House y misiones', resumen: 'Más de 17.000 cosas con precio en /vender, un /ah entre jugadores y misiones diarias que pagan.' },
 ];

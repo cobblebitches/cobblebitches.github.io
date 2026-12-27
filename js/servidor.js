@@ -1,10 +1,10 @@
-// El recorrido por el server, cómo entrar y las novedades. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=ba0f9ff8';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=ba0f9ff8';
-import { FONDOS } from './fondos.js?v=ba0f9ff8';
-import * as T from './tiempo.js?v=ba0f9ff8';
-import { tr } from './idioma.js?v=ba0f9ff8';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA, NOVEDADES } from './datos.js?v=ba0f9ff8';
+// El recorrido por el server y cómo entrar. Los textos están en datos.js.
+import { h, icono, boton, enLinea } from './ui.js?v=8dbb382b';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=8dbb382b';
+import { FONDOS } from './fondos.js?v=8dbb382b';
+import * as T from './tiempo.js?v=8dbb382b';
+import { tr } from './idioma.js?v=8dbb382b';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA } from './datos.js?v=8dbb382b';
 
 // El reinicio está escrito en hora de Perú; a quien vive en otra se le dice también la suya.
 const conHora = (texto) => (texto.includes(SERVER.reinicio) ? tr(texto.replace(SERVER.reinicio, '{0}')).replace('{0}', T.deTodosLosDias(360)) : texto);
@@ -70,13 +70,4 @@ export async function paginaEntrar(ctx) {
     seccion('primero', 'Ya estás dentro. ¿Y ahora?', 'En este orden no te pierdes.', ['Todos los comandos', '#/guia'],
       h('ol', { class: 'primeros' }, PRIMEROS_PASOS.map(([t, n, c]) => h('li', null, h('div', null, h('h3', null, t), h('p', { class: 'pequeno secundario' }, n)), c ? comando(c) : null)))),
     seccion('preguntas', 'Preguntas de siempre', null, null, plegables(PREGUNTAS.map(([p, r]) => [p, conHora(r)]))));
-}
-
-// ---------- Novedades ----------
-export async function paginaNovedades() {
-  return h('div', null,
-    cabecera('cerezos', 'Novedades', 'Lo que va cambiando en el server. Todo se anuncia primero en el Discord.'),
-    h('ol', { class: 'contenedor seccion novedades' }, NOVEDADES.map((n) => h('li', null,
-      h('time', { datetime: n.fecha }, fechaTexto(n.fecha)),
-      h('div', null, h('h2', null, n.titulo), h('ul', null, n.puntos.map((x) => h('li', null, enLinea(x)))))))));
 }
