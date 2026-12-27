@@ -1,11 +1,11 @@
 // Arranque: rutas, carga de cada página cuando se necesita, barra de ranuras y manejo de errores.
-import { crearApi } from './api.js?v=8dbb382b';
-import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=8dbb382b';
-import { limpiarBorradores } from './borrador.js?v=8dbb382b';
-import { hace } from './tiempo.js?v=8dbb382b';
-import { guardarLlave } from './llave.js?v=8dbb382b';
-import { cabecera } from './piezas.js?v=8dbb382b';
-import { tr, RAIZ, irAIdioma } from './idioma.js?v=8dbb382b';
+import { crearApi } from './api.js?v=5b74c899';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=5b74c899';
+import { limpiarBorradores } from './borrador.js?v=5b74c899';
+import { hace } from './tiempo.js?v=5b74c899';
+import { guardarLlave } from './llave.js?v=5b74c899';
+import { cabecera } from './piezas.js?v=5b74c899';
+import { tr, RAIZ, irAIdioma } from './idioma.js?v=5b74c899';
 
 // Si el navegador guardó la página anterior (sin esta barra), se pide la nueva una sola vez.
 if (!document.querySelector('.ranuras')) {
@@ -63,7 +63,7 @@ const ctx = {
 let pedidoIndice = null;
 function cargarIndice() {
   if (!pedidoIndice) {
-    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=8dbb382b')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
+    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=5b74c899')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
     pedidoIndice.catch(() => { pedidoIndice = null; });
   }
   return pedidoIndice;
@@ -107,14 +107,14 @@ function ocupado() {
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 // Si se cortó el internet a mitad, el navegador recuerda el módulo como fallido: hay que recargar.
 const parte = (cargar) => () => cargar().catch((e) => { throw Object.assign(new Error('No se pudo cargar esta parte de la página. Revisa tu internet e inténtalo otra vez.', { cause: e }), { codigo: 'modulo' }); });
-const inicio = parte(() => import('./inicio.js?v=8dbb382b'));
-const torneos = parte(() => import('./torneos.js?v=8dbb382b'));
-const servidor = parte(() => import('./servidor.js?v=8dbb382b'));
-const novedades = parte(() => import('./novedades.js?v=8dbb382b'));
-const guia = parte(() => import('./guia.js?v=8dbb382b'));
-const wikis = parte(() => import('./wikis.js?v=8dbb382b'));
-const inscripcion = parte(() => import('./inscripcion.js?v=8dbb382b'));
-const panel = parte(() => import('./admin.js?v=8dbb382b'));
+const inicio = parte(() => import('./inicio.js?v=5b74c899'));
+const torneos = parte(() => import('./torneos.js?v=5b74c899'));
+const servidor = parte(() => import('./servidor.js?v=5b74c899'));
+const novedades = parte(() => import('./novedades.js?v=5b74c899'));
+const guia = parte(() => import('./guia.js?v=5b74c899'));
+const wikis = parte(() => import('./wikis.js?v=5b74c899'));
+const inscripcion = parte(() => import('./inscripcion.js?v=5b74c899'));
+const panel = parte(() => import('./admin.js?v=5b74c899'));
 const PAGINAS = {
   inicio: () => inicio().then((m) => m.paginaInicio(ctx)),
   server: (p) => servidor().then((m) => m.paginaServer(ctx, p[1])),
@@ -136,7 +136,7 @@ const PAGINAS = {
   admin: async (p) => { const [m] = await Promise.all([panel(), cargarIndice()]); return m.paginaAdmin(ctx, p.slice(1)); },
 };
 // A qué ranura pertenece cada página, y cuáles son la misma página con otra parte a la vista.
-const RANURA = { t: 'torneos', historial: 'torneos', road: 'torneos', reglas: 'guia', novedades: 'server' };
+const RANURA = { t: 'torneos', historial: 'torneos', road: 'torneos', reglas: 'guia' };
 const nombrePagina = (p) => (!p.length ? 'inicio' : p[0] === 't' ? `t/${p[1]}${p[2] === 'inscribirme' ? '/inscribirme' : ''}` : p[0] === 'admin' ? p.slice(0, 3).join('/') : /^(torneos|historial|road)$/.test(p[0]) ? 'torneos' : p[0]);
 
 // Enlace personal (#/t/ID/mi-enlace/NICK/CLAVE): guarda el acceso y quita la clave de la barra y del historial.
@@ -150,13 +150,21 @@ function abrirEnlacePersonal(p) {
 }
 
 const ranuras = document.querySelector('.ranuras');
+// Cada ranura mide lo que mide su palabra: el marco copia el sitio y el ancho de la elegida, y se vuelve a medir si cambian la letra o la pantalla.
+function ponerMarco() {
+  const a = ranuras.querySelector('[aria-current]');
+  if (!a || !a.offsetWidth) return;
+  const marco = ranuras.querySelector('.ranura-marco').style;
+  marco.setProperty('--mx', a.offsetLeft + 'px'); marco.setProperty('--mw', a.offsetWidth + 'px'); marco.visibility = '';
+}
+if (window.ResizeObserver) { const mira = new ResizeObserver(ponerMarco); [ranuras, ...ranuras.querySelectorAll('a')].forEach((x) => mira.observe(x)); }
 function marcarNav(p) {
   const seccion = RANURA[p[0]] || p[0] || 'inicio';
   const enlaces = [...ranuras.querySelectorAll('a')];
   enlaces.forEach((a) => { if (a.dataset.seccion === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const i = enlaces.findIndex((a) => a.dataset.seccion === seccion);
   document.documentElement.classList.toggle('sin-marca', i < 0);
-  if (i >= 0) document.documentElement.style.setProperty('--puesto', i);
+  ponerMarco();
   document.documentElement.dataset.ruta = p[0] || 'inicio';
   document.documentElement.classList.toggle('sin-ranuras', p[2] === 'inscribirme' || p[0] === 'admin');
 }
@@ -299,4 +307,4 @@ render(false);
 
 // Lo que no hace falta para ver la página, cuando ya está quieta.
 const enCalma = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-window.addEventListener('load', () => enCalma(() => import('./extras.js?v=8dbb382b').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });
+window.addEventListener('load', () => enCalma(() => import('./extras.js?v=5b74c899').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });

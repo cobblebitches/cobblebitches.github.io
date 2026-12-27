@@ -29,10 +29,8 @@
     return 'en';
   }
   d.documentElement.dataset.ruta = pagina;
-  // El marco de la barra nace en su ranura: si no, se vería saltar desde Inicio.
-  var RANURAS = { inicio: 0, server: 1, novedades: 1, entrar: 2, torneos: 3, historial: 3, road: 3, t: 3, guia: 4, reglas: 4, wikis: 5 };
-  if (pagina in RANURAS) d.documentElement.style.setProperty('--puesto', RANURAS[pagina]);
-  else d.documentElement.classList.add('sin-marca');
+  // Las páginas sin ranura propia no llevan marco en la barra.
+  if (!/^(inicio|server|entrar|torneos|historial|road|t|guia|reglas|wikis|novedades)$/.test(pagina)) d.documentElement.classList.add('sin-marca');
   var v = propio ? '?' + propio : '';
   function enlace(datos) {
     var l = d.createElement('link');
