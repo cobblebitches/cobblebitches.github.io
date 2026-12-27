@@ -1,9 +1,9 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=5b74c899';
-import * as T from './tiempo.js?v=5b74c899';
-import { tr, trx } from './idioma.js?v=5b74c899';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=5b74c899';
-import { SERVER, COFRE, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=5b74c899';
+import { h, icono, boton, chipEstado } from './ui.js?v=fe852b90';
+import * as T from './tiempo.js?v=fe852b90';
+import { tr, trx } from './idioma.js?v=fe852b90';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=fe852b90';
+import { SERVER, COFRE, MITADES, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=fe852b90';
 
 const L = window.Logica;
 
@@ -45,6 +45,14 @@ function globos(zona, ctx) {
   zona.addEventListener('focusout', () => mostrar(null));
 }
 
+// ---------- Aventura y Cobblemon, mitad y mitad ----------
+const mitades = () => h('section', { class: 'contenedor seccion mitades-zona', 'aria-labelledby': 'mitades-t' },
+  h('h2', { id: 'mitades-t' }, 'Dos juegos en un mismo mundo'),
+  h('div', { class: 'mitades' }, MITADES.map((m) => h('article', { class: 'mitad panel' }, h('div', { class: 'mitad-foto' }, foto(m.foto, '', '(min-width: 900px) 600px, 100vw', { foco: m.foco })),
+    h('div', { class: 'mitad-datos' }, h('h3', null, m.titulo), h('p', { class: 'secundario' }, m.texto),
+      h('ul', null, m.lista.map(([ic, x]) => h('li', null, item(ic), h('span', null, x)))),
+      h('a', { class: 'mas-info', href: m.enlace[1] }, m.enlace[0], icono('derecha')))))));
+
 // ---------- Torneo en marcha ----------
 // Arriba, sobre la foto, una barra de jefe chica; debajo, la ficha con sus botones.
 function jefeDePortada(t) {
@@ -83,7 +91,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=5b74c899'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=fe852b90'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());
@@ -111,6 +119,7 @@ export async function paginaInicio(ctx) {
 
   return h('div', { class: 'inicio' }, ctx.portada,
     h('div', { class: 'contenedor' }, vivo),
+    mitades(),
     cofre(ctx),
     seccion('entrar', 'Entras en cuatro pasos', null, ['Verlos con detalle', '#/entrar'],
       h('ol', { class: 'pasos-cortos' }, PASOS_ENTRAR.map((p, i) => h('li', null, h('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1)), h('div', null, h('h3', null, p.corto), h('p', { class: 'pequeno secundario' }, p.nota))))), conexion(ctx, SERVER.ip)),

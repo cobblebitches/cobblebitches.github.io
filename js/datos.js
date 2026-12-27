@@ -15,26 +15,34 @@ export const DUENO = {
   texto: 'Es el dueño y el admin del server. Arma los torneos, hace los comandos y arregla lo que se rompe. También juega: quedó tercero en el Torneo #2.',
 };
 
-// El cofre del inicio. "n" es el número de la esquina, como un montón de ítems; "de" dice qué cuenta.
+// El cofre del inicio: seis de aventura, cuatro de Pokémon y el resto para vivir aquí. "n" es el número de la esquina, como un montón de ítems; "de" dice qué cuenta.
 export const COFRE = [
   { item: 'puerta', nombre: 'Entrar', texto: 'Discord, modpack, IP y cuenta. Entras con Minecraft premium o sin él.', href: '#/entrar' },
-  { item: 'trofeo', nombre: 'Torneos', texto: 'Singles 6v6 cada semana. Los campeones van a la final del mes.', href: '#/torneos' },
+  { item: 'torre', nombre: 'Mazmorras', texto: 'Más de 500 estructuras: castillos, criptas, barcos y naves que vuelan.', href: '#/server/mazmorras' },
+  { item: 'calavera', nombre: 'Jefes', texto: 'Un campeón corrupto, una capitana fantasma y mobs con poderes.', href: '#/server/jefes' },
+  { item: 'espadas', nombre: 'Armas', texto: 'Más de 40 armas únicas, cada una con su poder.', href: '#/server/equipo' },
+  { item: 'portal', nombre: 'Nether y End', texto: 'Biomas, castillos y jefes nuevos en las dos dimensiones.', href: '#/server/dimensiones' },
+  { item: 'mundo', nombre: 'El mundo', texto: 'Más de 90 biomas nuevos, con aldeas por todos lados.', href: '#/server/mundo' },
   { item: 'medalla', nombre: 'Gimnasios', n: '8', de: 'gimnasios', texto: 'Ocho líderes en el orden que quieras y después la Kanto League.', href: '#/guia/gimnasios' },
-  { item: 'huevo', nombre: 'Crianza', texto: 'Dos Pokémon compatibles en un Pasture y sale el huevo.', href: '#/server/pokemon' },
   { item: 'ala', nombre: 'Monturas', texto: 'Vuelan, nadan y corren sin cansarse.', href: '#/server/pokemon' },
-  { item: 'espadas', nombre: 'Raids', texto: 'De ahí sale la Raidite, que pagas en la tienda de gimmicks.', href: '#/server/pokemon' },
-  { item: 'mundo', nombre: 'El mundo', texto: 'Biomas nuevos, mazmorras, pueblos y un Nether y un End rehechos.', href: '#/server/mundo' },
+  { item: 'cristal', nombre: 'Raids', texto: 'De ahí sale la Raidite, que pagas en la tienda de gimmicks.', href: '#/server/pokemon' },
+  { item: 'trofeo', nombre: 'Torneos', texto: 'Singles 6v6 cada semana. Los campeones van a la final del mes.', href: '#/torneos' },
   { item: 'dado', nombre: 'Casino', n: '9', de: 'juegos', texto: 'Tragamonedas, ruleta, blackjack y seis juegos más con CobbleDollars.', href: '#/guia/casino' },
-  { item: 'disco', nombre: 'Tienda MT', n: '818', de: 'movimientos', texto: 'Los 818 movimientos, abierta para todos con /mt.', href: '#/guia/precios' },
+  { item: 'moneda', nombre: 'Economía', texto: 'Vendes lo que encuentras, compras movimientos y pagas con /yape.', href: '#/server/economia' },
   { item: 'gema', nombre: 'Gimmicks', n: '4', de: 'gimmicks', texto: 'Mega, Z-Moves, Dynamax y Tera. Los compras o los haces a mano.', href: '#/guia/precios' },
-  { item: 'moneda', nombre: 'Economía', texto: 'Vendes minerales y reliquias al banco y pagas con /yape.', href: '#/server/economia' },
   { item: 'cofre', nombre: 'Kits', n: '6', de: 'kits', texto: 'El inicial, comida y bolas gratis. Dos se abren con medallas.', href: '#/guia/kits' },
   { item: 'escudo', nombre: 'Claims', n: '50', de: 'chunks', texto: 'Hasta 50 chunks tuyos: nadie rompe ni abre nada.', href: '#/guia/claims' },
   { item: 'consola', nombre: 'Comandos', n: 'todos', texto: 'Todos los comandos, con buscador y para copiar.', href: '#/guia' },
   { item: 'cartel', nombre: 'Reglas', n: '6', de: 'reglas', texto: 'Las seis del server y las de los torneos.', href: '#/reglas' },
-  { item: 'voz', nombre: 'Voz', texto: 'Hablas con quien tengas cerca, sin salir del juego.', href: '#/server/vida' },
-  { item: 'campana', nombre: 'Novedades', texto: 'La historia del server y de la página, cambio por cambio.', href: '#/novedades' },
   { item: 'chat', nombre: 'Discord', texto: 'Anuncios, modpack, ayuda y soporte.', href: 'discord' },
+];
+
+// Lo primero que se lee en el inicio: el server es mitad aventura y mitad Cobblemon.
+export const MITADES = [
+  { foto: 'ruinas-nevadas', foco: '35% 60%', titulo: 'Aventura', texto: 'Sales sin rumbo y encuentras un castillo, una cripta o un barco en el cielo. Entras con lo que tengas y sales con algo mejor.',
+    lista: [['torre', 'Más de 500 estructuras para saquear'], ['calavera', 'Jefes, y mobs que salen con poderes'], ['espadas', 'Más de 40 armas únicas'], ['mundo', 'Más de 90 biomas nuevos']], enlace: ['Lugares, jefes y equipo', '#/guia/aventura'] },
+  { foto: 'selva', foco: '70% 12%', titulo: 'Cobblemon', texto: 'Todo Pokémon en ese mismo mundo. Los atrapas en el camino, los montas para llegar más lejos y los llevas a pelear.',
+    lista: [['medalla', 'Ocho gimnasios y la Kanto League'], ['huevo', 'Crianza, monturas y raids'], ['gema', 'Mega, Z-Moves, Dynamax y Tera'], ['trofeo', 'Un torneo 6v6 cada semana']], enlace: ['Ver el lado Pokémon', '#/server/pokemon'] },
 ];
 
 // ---------- Entrar ----------
@@ -54,6 +62,7 @@ export const PRIMEROS_PASOS = [
   ['Protege tu base', 'Sin claim, cualquiera puede romper o abrir tus cosas.', '/claim'],
   ['Guarda tu casa', 'Puedes tener dos.', '/sethome casa'],
   ['Compra lo que falte', 'El Pokémart. Para movimientos usa /mt.', '/tienda'],
+  ['Busca tu primera mazmorra', "Con un Explorer's Compass eliges el lugar y te guía."],
   ['Reta a los líderes', 'Aquí ves dónde está cada uno y qué nivel trae.', '/gimnasios'],
 ];
 
@@ -69,27 +78,40 @@ export const PREGUNTAS = [
 ];
 
 // ---------- Recorrido del server ----------
+// Primero la aventura, después Cobblemon y al final cómo se vive en el server.
 export const PARADAS = [
+  { id: 'mundo', corto: 'El mundo', foto: 'cerezos', titulo: 'Un mundo hecho para perderse', texto: 'Montañas, bosques y océanos nuevos, con más de 90 biomas que Minecraft no trae. Entre uno y otro siempre hay una aldea, una torre o unas ruinas.',
+    datos: [['Terreno', 'Terralith y Tectonic'], ['Para buscar un lugar', "Explorer's Compass, hasta 2.500 bloques"], ['Para buscar un bioma', "Nature's Compass"], ['Para salir sin rumbo', '/rtp']] },
+  { id: 'mazmorras', corto: 'Mazmorras', foto: 'ruinas-nevadas', titulo: 'Más de 500 estructuras por descubrir', texto: 'Castillos, criptas, barcos piratas, fuertes de illagers y naves que vuelan. Cada cofre le da a cada jugador su propio botín: si alguien llegó antes, el tuyo sigue ahí.',
+    datos: [['En tierra', 'Keep Kayra, Illager Fort y Shiraz Palace'], ['Bajo tierra', 'Foundry, Toxic Lair y Ancient City'], ['En el mar', 'Illager Galley, Undead Pirate Ship y galeones'], ['En el cielo', 'Heavenly Rider, Challenger y Conqueror']],
+    enlace: ['Qué hay en cada lugar', '#/guia/aventura'] },
+  { id: 'jefes', corto: 'Jefes', foto: 'bosque-azul', titulo: 'Jefes que hay que preparar', texto: 'Un campeón corrupto que solo sale de noche, el fantasma de una capitana en el hielo y un Ender Dragon con ataques nuevos. Y cualquier mob te puede salir con poderes.',
+    datos: [['Corrupted Champion', 'En la isla de Lich Prison'], ['Captain Cornelia', 'En el Ice Maze'], ['Wildfire', 'En la Citadel del Nether'], ['Mobs con poderes', 'Hasta ×15 de vida y 10 poderes a la vez'], ['Dificultad', 'Los mobs se ponen más fuertes con los días']],
+    enlace: ['Cómo encontrar a cada jefe', '#/guia/aventura'] },
+  { id: 'equipo', corto: 'Armas', foto: 'sabana', titulo: 'Armas con nombre propio', texto: 'Katanas, guadañas, chakrams y martillos de todos los materiales. Las únicas, más de 40, tienen poderes y salen en los cofres de las estructuras.',
+    datos: [['Armaduras', '10 sets nuevos, de Bone a Steampunk'], ['Encantamientos', 'Más de 40 nuevos'], ['Para trepar', 'Grappling Hook'], ['Trofeos', 'Cabezas de los mobs que matas']],
+    enlace: ['Todo el equipo', '#/guia/aventura'] },
+  { id: 'dimensiones', corto: 'Nether y End', foto: 'tierras-muertas', titulo: 'El Nether y el End también cambiaron', texto: 'El Nether tiene biomas, castillos y aldeas de piglins. En el End hay faros, naves y castillos llenos de shulkers. Dos de los ocho líderes te esperan ahí.',
+    datos: [['Nether', 'Forbidden Castle, Sanctum y Citadel'], ['End', 'End Castle, End Lighthouse y Aviary'], ['Líderes', 'Blaine en el Nether y Clair en el End'], ['Si caes al vacío', 'Vuelves al spawn vivo y con tus cosas']],
+    enlace: ['Qué hay en cada lugar', '#/guia/aventura'] },
   { id: 'pokemon', corto: 'Pokémon', foto: 'selva', foco: '70% 12%', titulo: 'Pokémon por todos lados', texto: 'Los atrapas, crías, montas y haces pelear en el mismo mundo donde construyes tu base.',
     datos: [['Crianza', 'Dos compatibles en un Pasture'], ['Monturas', 'Vuelan, nadan y corren sin cansarse'], ['Gimmicks', 'Mega, Z-Moves, Dynamax y Tera'], ['Legendarios', 'Tienen sus monumentos en el mapa'], ['Raids', 'Dan Raidite para los gimmicks'], ['Gachapón', 'Máquinas de premios']],
     enlace: ['Cómo conseguir cada gimmick', '#/guia/precios'] },
   { id: 'gimnasios', corto: 'Gimnasios', foto: 'coliseo', titulo: 'Ocho gimnasios y la Kanto League', texto: 'Los retas en el orden que quieras, desde Brock en nivel 14 hasta Clair en nivel 81. Después te esperan Lorelei, Bruno, Agatha, Lance y el campeón Terry, todos en nivel 85.',
     datos: [['Medallas', 'Abren los kits Super Balls y Ultra Balls'], ['Revancha', 'Con una gema de su tipo'], ['Para encontrarlos', "Explorer's Compass"]],
     enlace: ['Dónde está cada gimnasio', '#/guia/gimnasios'] },
+  { id: 'torneos', corto: 'Torneos', foto: 'estadio-arriba', titulo: 'Un estadio y torneos cada semana', texto: 'Singles 6v6 en nivel 50. Te inscribes aquí con tu equipo, marcas tus horas y se juega cuando pueda más gente. Los campeones de la semana van a la final del mes.',
+    datos: [['Ir al estadio', '/estadio'], ['Quien gana', 'Tiene su estatua en el Salón del Campeón']],
+    enlace: ['Ver los torneos', '#/torneos'] },
   { id: 'economia', corto: 'Economía', foto: 'tienda', titulo: 'Todo se paga con CobbleDollars', texto: 'Vendes minerales y reliquias al banco, y gastas en movimientos, gimmicks, el Pokémart o el casino.',
     datos: [['Pagarle a alguien', '/yape'], ['Tu saldo', '/saldo'], ['Los más ricos', '/ricos'], ['818 movimientos', '/mt']],
     enlace: ['Ver todos los precios', '#/guia/precios'] },
   { id: 'casino', corto: 'Casino', foto: 'noche', titulo: 'Nueve juegos dentro de un cofre', texto: 'Tragamonedas, ruleta, blackjack y seis más. Apuestas de 50 a 10.000 por clic. La casa siempre tiene ventaja, así que no metas lo de tu próxima Mega Stone.',
     datos: [['El premio mayor', '7 7 7 paga ×500'], ['En los torneos', 'Apuestas por quién gana con /apuestas']],
     enlace: ['Cuánto paga cada juego', '#/guia/casino'] },
-  { id: 'mundo', corto: 'El mundo', foto: 'cerezos', titulo: 'Un mundo hecho para perderse', texto: 'Montañas, bosques y océanos nuevos, con mazmorras, tabernas, pueblos y torres para saquear. El Nether y el End también están rehechos.',
-    datos: [['Terreno', 'Terralith y Tectonic'], ['Nether', 'Incendium'], ['End', 'Nullscape'], ['Si caes al vacío', 'Vuelves al spawn vivo y con tus cosas']] },
   { id: 'vida', corto: 'Vivir aquí', foto: 'pueblo', titulo: 'Tu base y tu gente', texto: 'Protege lo que construyes, arma un grupo con tus amigos y habla con quien tengas al lado.',
-    datos: [['Claims', '50 chunks por jugador'], ['Chat de voz', 'Por cercanía'], ['Viajes', 'Waystones, casas y /visitar'], ['Para cargar', 'Mochilas'], ['Por gusto', 'Autos, gancho, sombreros, instrumentos y emotes']],
+    datos: [['Claims', '50 chunks por jugador'], ['Chat de voz', 'Por cercanía'], ['Viajes', 'Waystones, casas y /visitar'], ['Para cargar', 'Mochilas'], ['Para tu casa', 'Muebles, bloques nuevos y cocina'], ['Por gusto', 'Autos, sombreros, instrumentos y emotes']],
     enlace: ['Cómo funcionan los claims', '#/guia/claims'] },
-  { id: 'torneos', corto: 'Torneos', foto: 'estadio-arriba', titulo: 'Un estadio y torneos cada semana', texto: 'Singles 6v6 en nivel 50. Te inscribes aquí con tu equipo, marcas tus horas y se juega cuando pueda más gente. Los campeones de la semana van a la final del mes.',
-    datos: [['Ir al estadio', '/estadio'], ['Quien gana', 'Tiene su estatua en el Salón del Campeón']],
-    enlace: ['Ver los torneos', '#/torneos'] },
 ];
 
 export const RANGOS = [
@@ -103,6 +125,8 @@ export const RANGOS = [
 
 export const FICHA = [
   ['Juego', 'Minecraft Java 1.21.1'],
+  ['Estilo', 'Aventura y Cobblemon'],
+  ['Mods', 'Más de 190'],
   ['Cobblemon', '1.8.4 sobre Fabric'],
   ['Cuentas', 'Premium y no premium'],
   ['Modpack', 'Low End y High End'],
@@ -169,6 +193,80 @@ export const COMANDOS = [
     ['/casino', 'Los nueve juegos.'],
     ['/apuestas', 'Apuestas del torneo, mientras estén abiertas.', 'plata apostar'],
   ]],
+];
+
+// ---------- Aventura ----------
+// Los nombres van en inglés, como salen en el Explorer's Compass. Todo salió de los mods y configs del server (27 dic 2026).
+export const LUGARES = [
+  ['En tierra', [
+    ['Keep Kayra', 'Un castillo enorme en los pantanos, con skeletons y creepers.'],
+    ['Illager Fort', 'Un fuerte en la nieve con todos los illagers juntos, illusioner incluido.'],
+    ['Shiraz Palace', 'Un palacio en el desierto, con husks, skeletons y cave spiders.'],
+    ['Plague Asylum', 'Un hospital en el bosque con hordas de zombies y witches.'],
+    ['Bandit Towers', 'Torres en los badlands, con husks y skeletons.'],
+    ['Stray Fort', 'Un fuerte helado lleno de strays.'],
+    ['Lone Citadel', 'Una ciudadela en la nieve, con breezes.'],
+    ['Haunted House', 'Una casa embrujada en los bosques oscuros.'],
+  ]],
+  ['Bajo tierra', [
+    ['Foundry', 'Una fundición enterrada, con wither skeletons, blazes y piglins.'],
+    ['Toxic Lair', 'Una guarida bajo el pantano, con cave spiders, boggeds y slimes.'],
+    ['Infested Temple', 'Un templo tomado por creepers y cave spiders.'],
+    ['Creeping Crypt', 'Una cripta de creepers, zombies y skeletons.'],
+    ['Catacombs', 'Catacumbas con piezas de arqueología.'],
+    ['Ancient City', 'La ciudad del Warden. No hagas ruido.'],
+  ]],
+  ['En el mar y en el cielo', [
+    ['Heavenly Rider, Challenger y Conqueror', 'Tres naves voladoras con wither skeletons. Lleva montura.'],
+    ['Illager Corsair, Illager Galley', 'Barcos de illagers en pleno océano.'],
+    ['Undead Pirate Ship', 'Un barco con tripulación de skeletons.'],
+    ['Trident Trial Monument', 'Pruebas con drowneds y elder guardians.'],
+    ['Lich Prison', 'La isla del Corrupted Champion, en océanos fríos y profundos.'],
+    ['Ice Maze', 'Un laberinto de hielo con barcos hundidos, en Deep Frozen Ocean y Deep Cold Ocean.'],
+  ]],
+  ['Nether', [
+    ['Forbidden Castle', 'Un castillo de piglin brutes, hoglins y blazes, en Ash Barrens.'],
+    ['Sanctum', 'Un templo de illagers y vexes, en Quartz Flats.'],
+    ['Citadel', 'La fortaleza del Wildfire.'],
+    ['Ruined Lab', 'Un laboratorio con wither skeletons y blazes.'],
+    ['Piglin Village', 'Una aldea de piglins en los bosques Crimson y Warped.'],
+  ]],
+  ['End', [
+    ['End Castle', 'Un castillo lleno de shulkers y endermites.'],
+    ['End Lighthouse', 'Un faro sobre el vacío, con shulkers.'],
+    ['Aviary', 'Una jaula gigante de phantoms, creepers y skeletons.'],
+  ]],
+];
+export const JEFES = [
+  ['Corrupted Champion', 'Junta las tres partes del Bone Staff y un Vial of Blood lleno, y llévalos de noche al altar de Lich Prison. Suelta bastones con poderes.'],
+  ['Ghost of Captain Cornelia', 'Toca un Shell Horn junto al agua en el Ice Maze. El cuerno sale en los barcos piratas congelados. Suelta la Tidepiercer y la Frozen Key.'],
+  ['Shipbreaker', 'Lo más peligroso del Ice Maze. No se invoca: te encuentra.'],
+  ['Wildfire', 'Cuida la Citadel del Nether. De él sale la Wildfire Crown.'],
+  ['Berserker', 'Duerme en los Pink Salt Shrine, en cuevas de sal rosada.'],
+  ['Iceologer, Illusioner', 'Dos magos illager. Uno vive en cabañas en la nieve y el otro en la taiga.'],
+  ['Warden', 'En las Ancient City.'],
+  ['Ender Dragon', 'La pelea es otra: láser, ondas en el suelo y más fases.'],
+];
+export const ELITES = [
+  ['Elite', '×3 de vida y 2 o 3 poderes. Da ×4 de experiencia.'],
+  ['Ultra', '×8 de vida y de 4 a 6 poderes. Da ×8 de experiencia.'],
+  ['Eldritch', '×15 de vida y de 8 a 10 poderes. Da ×15 de experiencia. Es muy raro.'],
+];
+export const EQUIPO = [
+  ['Armas nuevas', 'Katanas, guadañas, chakrams, glaives, martillos y más, de hierro a Netherite.'],
+  ['Armas únicas', 'Más de 40, como Frostfall, Stormbringer o Emberblade. Salen en cofres y es raro encontrar una.'],
+  ['Armaduras', 'Bone, Wither, Warrior, Heavy, Robe, Slime, Divine, Prismarine, Wooden y Steampunk.'],
+  ['Encantamientos', 'Más de 40 nuevos para armas, armaduras y herramientas.'],
+  ['Para moverte', 'Grappling Hook, Waystones, autos y Pokémon que vuelan.'],
+  ['Para cargar más', 'Una mochila, que ya viene en el kit inicial.'],
+];
+export const EXPLORAR = [
+  ["Explorer's Compass", 'Busca cualquier estructura por su nombre en inglés, hasta 2.500 bloques a la redonda.'],
+  ["Nature's Compass", 'Lo mismo, pero con biomas.'],
+  ['Tu botín es tuyo', 'Cada jugador ve sus propias cosas en los cofres de las estructuras. Pueden ir en grupo sin pelearse.'],
+  ['Tablones de encargos', 'Están en las aldeas. Traes lo que piden y te pagan.'],
+  ['Si mueres', 'Queda una tumba con todo lo tuyo y solo tú la abres. Con /volver regresas ahí.'],
+  ['No lo dejes para después', 'Los mobs ganan vida y daño con los días. Lo que hoy es fácil, en unas semanas no.'],
 ];
 
 export const GIMNASIOS = [

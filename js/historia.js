@@ -147,7 +147,11 @@ const SERVER = [
 
 const PAGINA = [
   { fecha: '2026-12-27', titulo: ['Historia y novedades', 'History and news', 'Histoire et nouveautés'],
-    nuevo: [['Esta sección, con su propia pestaña y todo lo que cambió en el server y en la página desde el primer día.', 'This section, with its own tab and everything that changed on the server and the page since day one.', 'Cette section, avec son propre onglet et tout ce qui a changé sur le serveur et la page depuis le premier jour.']],
+    nuevo: [
+      ['La página ahora cuenta el server completo: mitad aventura, mitad Cobblemon.', 'The page now shows the whole server: half adventure, half Cobblemon.', 'La page montre maintenant tout le serveur : moitié aventure, moitié Cobblemon.'],
+      ['Aventura en la Guía: 31 lugares, los jefes y cómo encontrarlos, y el equipo que puedes conseguir.', 'Adventure in the Guide: 31 places, the bosses and how to find them, and the gear you can get.', 'Aventure dans le Guide : 31 lieux, les boss et comment les trouver, et l’équipement à obtenir.'],
+      ['Esta sección, con su propia pestaña y todo lo que cambió en el server y en la página desde el primer día.', 'This section, with its own tab and everything that changed on the server and the page since day one.', 'Cette section, avec son propre onglet et tout ce qui a changé sur le serveur et la page depuis le premier jour.'],
+    ],
     arreglo: [
       ['En inglés y francés las palabras son más largas y los íconos de la barra se montaban en los bordes. Ahora cada pestaña mide lo que mide su palabra.', 'Words are longer in English and French, and the bar icons ran over the edges. Each tab is now as wide as its word.', 'Les mots sont plus longs en anglais et en français, et les icônes de la barre débordaient. Chaque onglet a maintenant la largeur de son mot.'],
       ['Botones y pestañas que se cortaban en tablets y celulares angostos.', 'Buttons and tabs that were cut off on tablets and narrow phones.', 'Des boutons et onglets coupés sur les tablettes et les petits téléphones.'],
