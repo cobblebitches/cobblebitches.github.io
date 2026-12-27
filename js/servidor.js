@@ -1,10 +1,10 @@
 // El recorrido por el server y cómo entrar. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=5b74c899';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=5b74c899';
-import { FONDOS } from './fondos.js?v=5b74c899';
-import * as T from './tiempo.js?v=5b74c899';
-import { tr } from './idioma.js?v=5b74c899';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA } from './datos.js?v=5b74c899';
+import { h, icono, boton, enLinea } from './ui.js?v=fe852b90';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=fe852b90';
+import { FONDOS } from './fondos.js?v=fe852b90';
+import * as T from './tiempo.js?v=fe852b90';
+import { tr } from './idioma.js?v=fe852b90';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA } from './datos.js?v=fe852b90';
 
 // El reinicio está escrito en hora de Perú; a quien vive en otra se le dice también la suya.
 const conHora = (texto) => (texto.includes(SERVER.reinicio) ? tr(texto.replace(SERVER.reinicio, '{0}')).replace('{0}', T.deTodosLosDias(360)) : texto);
@@ -21,7 +21,7 @@ function parada(p, i) {
 export async function paginaServer(ctx, ancla) {
   const indice = PARADAS.filter((p) => p.id !== 'torneos').map((p) => [p.id, p.corto]).concat([['dueno', 'El dueño'], ['ficha', 'Ficha'], ['capturas', 'Capturas']]);
   const el = h('div', { 'data-ancla': ancla || null },
-    cabecera('tundra', 'El server', 'Un mundo de Cobblemon con gimnasios, casino, torneos y claims, donde juega gente de Perú, Argentina y Chile.',
+    cabecera('tundra', 'El server', 'Mazmorras, jefes y mundo abierto por un lado, y todo Cobblemon por el otro. Juega gente de Perú, Argentina y Chile.',
       h('nav', { class: 'indice', 'aria-label': 'Partes de esta página' }, indice.map(([id, t]) => h('a', { href: '#/server/' + id }, t)))),
     PARADAS.map(parada),
     seccion('dueno', 'Quién lleva el server', null, null,

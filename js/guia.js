@@ -1,10 +1,10 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=5b74c899';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=5b74c899';
-import { tr, idioma } from './idioma.js?v=5b74c899';
-import { borrarTodoLoGuardado } from './borrador.js?v=5b74c899';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=5b74c899';
-import { COMANDOS, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=5b74c899';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=fe852b90';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=fe852b90';
+import { tr, idioma } from './idioma.js?v=fe852b90';
+import { borrarTodoLoGuardado } from './borrador.js?v=fe852b90';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=fe852b90';
+import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=fe852b90';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
@@ -61,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=5b74c899').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=fe852b90').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
@@ -134,15 +134,23 @@ const verKits = () => h('div', { class: 'info-torneo' },
   h('div', { class: 'comandos comandos-fila' }, comando('/kits', 'Abre el menú de kits.')),
   h('ul', { class: 'juegos' }, KITS.map(([n, cada, trae]) => h('li', null, h('div', null, h('h2', null, n), h('p', { class: 'pequeno secundario' }, trae)), h('div', { class: 'paga' }, h('small', null, cada))))));
 
+// ---------- Aventura ----------
+const verAventura = () => h('div', { class: 'info-torneo' },
+  bloque('Antes de salir', datos(EXPLORAR, 'datos datos-anchos')),
+  LUGARES.map(([zona, xs]) => bloque(zona, datos(xs, 'datos datos-anchos'))),
+  bloque('Jefes', datos(JEFES, 'datos datos-anchos')),
+  bloque('Mobs con poderes', h('p', { class: 'secundario' }, 'Cualquier mob hostil puede salir así. Lo reconoces por su nombre y su barra de vida.'), datos(ELITES, 'datos datos-anchos')),
+  bloque('Equipo', datos(EQUIPO, 'datos datos-anchos')));
+
 const PARTES = [
-  ['comandos', 'Comandos', 'consola', verComandos], ['gimnasios', 'Gimnasios', 'medalla', verGimnasios], ['precios', 'Precios', 'moneda', verPrecios],
+  ['comandos', 'Comandos', 'consola', verComandos], ['aventura', 'Aventura', 'torre', verAventura], ['gimnasios', 'Gimnasios', 'medalla', verGimnasios], ['precios', 'Precios', 'moneda', verPrecios],
   ['casino', 'Casino', 'dado', verCasino], ['claims', 'Claims', 'escudo', verClaims], ['kits', 'Kits', 'cofre', verKits],
 ];
 
 export async function paginaGuia(ctx, pedida) {
   const nav = h('nav', { class: 'hotbar hotbar-items', 'aria-label': 'Partes de la guía' }, PARTES.map(([id, texto, it]) => h('a', { href: '#/guia/' + id, 'data-parte': id }, item(it), texto)));
   const contenido = h('div', { class: 'seccion' });
-  const el = h('div', null, cabecera('aldea-colinas', 'Guía', 'Todo lo que se consulta seguido: comandos, precios, niveles y premios.'), h('div', { class: 'contenedor' }, nav, contenido));
+  const el = h('div', null, cabecera('aldea-colinas', 'Guía', 'Todo lo que se consulta seguido: comandos, mazmorras, jefes, precios y premios.'), h('div', { class: 'contenedor' }, nav, contenido));
   const poner = (id) => {
     const parte = PARTES.find((x) => x[0] === id) || PARTES[0];
     nav.querySelectorAll('a').forEach((a) => { if (a.dataset.parte === parte[0]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

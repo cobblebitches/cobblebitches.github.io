@@ -1,14 +1,14 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=5b74c899';
-import { tr, trx, RAIZ, fechaTexto } from './idioma.js?v=5b74c899';
-import * as T from './tiempo.js?v=5b74c899';
-import { FONDOS, fondo } from './fondos.js?v=5b74c899';
-import { leerLlave } from './llave.js?v=5b74c899';
+import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=fe852b90';
+import { tr, trx, RAIZ, fechaTexto } from './idioma.js?v=fe852b90';
+import * as T from './tiempo.js?v=fe852b90';
+import { FONDOS, fondo } from './fondos.js?v=fe852b90';
+import { leerLlave } from './llave.js?v=fe852b90';
 
 const L = window.Logica;
 
 // ---------- Ítems pixelados 16×16 (img/items.png, una tira) ----------
-const ITEMS = ['casa', 'mundo', 'puerta', 'trofeo', 'libro', 'medalla', 'huevo', 'ala', 'espadas', 'dado', 'disco', 'gema', 'moneda', 'cofre', 'escudo', 'consola', 'cartel', 'voz', 'campana', 'chat', 'brujula'];
+const ITEMS = ['casa', 'mundo', 'puerta', 'trofeo', 'libro', 'medalla', 'huevo', 'ala', 'espadas', 'dado', 'disco', 'gema', 'moneda', 'cofre', 'escudo', 'consola', 'cartel', 'voz', 'campana', 'chat', 'brujula', 'calavera', 'torre', 'portal', 'cristal'];
 export const item = (nombre, clase) => h('i', { class: 'item' + (clase ? ' ' + clase : ''), style: `--i:${Math.max(0, ITEMS.indexOf(nombre))}`, 'aria-hidden': 'true' });
 
 // ---------- Fotos ----------
@@ -62,7 +62,7 @@ export const conexion = (ctx, ip) => h('div', { class: 'conexion' },
 
 // Invitar: el menú de compartir del celular, o la invitación copiada para pegarla en un chat.
 async function invitar(ip) {
-  const texto = tr('Cobblebitches: Minecraft con Pokémon, gimnasios y torneos cada semana. Entras con cuenta premium o sin ella.') + (ip ? `\nIP: ${ip}` : '');
+  const texto = tr('Cobblebitches: aventura y Pokémon en el mismo Minecraft. Más de 500 estructuras, jefes, gimnasios y torneos cada semana. Entras con cuenta premium o sin ella.') + (ip ? `\nIP: ${ip}` : '');
   const url = location.origin + location.pathname;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ title: 'Cobblebitches', text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
