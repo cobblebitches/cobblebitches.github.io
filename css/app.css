@@ -542,7 +542,7 @@ td .fila { gap: var(--s-2); }
 @keyframes aro { to { transform: rotate(1turn); } }
 
 /* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=8e547b28") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 21) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=ba0f9ff8") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 21) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }
@@ -550,7 +550,13 @@ td .fila { gap: var(--s-2); }
 .marca { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; color: var(--c-primary); text-shadow: var(--sombra-texto-oro); font-size: min(var(--t-md), max(18px, 5vw)); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .marca:hover { text-decoration: none; } }
 .barra-discord { flex: none; font-size: min(var(--t-xs), 15px); min-height: 40px; }
-@media (max-width: 379px) { .barra-discord { width: 44px; min-height: 44px; padding: 0; } .barra-discord > span { display: none; } }
+/* Idioma: se ve la sigla y encima va el selector del sistema, invisible, que es el que se toca. */
+.idioma { position: relative; flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; margin-left: auto; margin-right: calc(var(--s-2) * -1); color: var(--c-text); font-size: min(var(--t-xs), 15px); text-shadow: var(--sombra-texto); }
+.idioma-actual { font-weight: 400; border-bottom: 2px solid var(--c-text-3); line-height: 1.3; }
+.idioma select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.idioma:has(select:focus-visible) { outline: 2px solid var(--c-primary); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .idioma:hover { color: var(--c-primary); } }
+@media (max-width: 479px) { .barra > .contenedor { gap: var(--s-2); } .idioma { margin-right: 0; } .barra-discord { width: 44px; min-height: 44px; padding: 0; } .barra-discord > span { display: none; } }
 .ranuras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--c-hondo); }
 .ranuras a { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--s-2); color: var(--c-text); font-size: var(--t-xs); line-height: 1.2; text-align: center; box-shadow: inset 2px 0 0 var(--c-line); }
 @media (hover: hover) and (pointer: fine) { .ranuras a:hover { text-decoration: none; } }
@@ -582,6 +588,9 @@ td .fila { gap: var(--s-2); }
   .ranura-cuenta { right: 10px; bottom: 6px; }
 }
 @media (min-width: 900px) and (max-width: 1239px) { .ranuras .item, .marca > span:last-child { display: none; } }
+
+/* En los celulares más chicos la marca y las ranuras ceden lugar. */
+@media (max-width: 359px) { .ranuras a { letter-spacing: -.05em; } .marca { font-size: min(var(--t-xs), 15px); gap: var(--s-2); } .idioma { min-width: 32px; } }
 
 /* ---------- Portada y bandas: la captura es el lugar, el texto se apoya en su parte oscura ---------- */
 .portada, .banda { position: relative; isolation: isolate; margin-top: calc(var(--barra) * -1); display: flex; align-items: flex-end; }
@@ -831,6 +840,7 @@ code { font: inherit; color: var(--c-primary); }
 .pie a { color: var(--c-text-2); }
 .pie-enlaces { display: flex; gap: 0 var(--s-5); flex-wrap: wrap; }
 .pie-enlaces a { display: inline-flex; align-items: center; min-height: 40px; }
+.pie-enlaces a[aria-current] { color: var(--c-text); }
 
 /* ---------- Movimiento reducido: nada se desplaza ni gira; los cambios de color y la señal de carga siguen ---------- */
 @media (prefers-reduced-motion: reduce) {
