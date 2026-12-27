@@ -1,5 +1,5 @@
 // Las wikis del server y de cada mod. "s" es lo que en Cobblebitches está distinto o conviene saber: sale de las configs del server en vivo (24 dic 2026).
-import { tr, idioma } from './idioma.js?v=8dbb382b';
+import { tr, idioma } from './idioma.js?v=5b74c899';
 // Para agregar un mod: nombre (n), qué es (d), enlace (u), sección (c), palabras con las que alguien lo buscaría (k), datos del server (s) y dónde sigue en esta página (ir).
 const M = 'https://modrinth.com/mod/';
 const G = 'https://github.com/';
