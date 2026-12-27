@@ -1,7 +1,7 @@
 // Copia de la página en el celular: abre al instante la próxima vez y la guía se lee aunque se corte el internet.
 // La versión y la lista las pone tools/build_publicar.js. Con cada publicación nueva se borra la copia anterior.
-const VERSION = '8e547b28';
-const NUCLEO = ["./","config.js?v=8e547b28","css/app.css?v=8e547b28","css/tokens.css?v=8e547b28","js/api.js?v=8e547b28","js/app.js?v=8e547b28","js/arranque.js?v=8e547b28","js/borrador.js?v=8e547b28","js/buscador.js?v=8e547b28","js/calendario.js?v=8e547b28","js/datos.js?v=8e547b28","js/equipo.js?v=8e547b28","js/extras.js?v=8e547b28","js/fondos.js?v=8e547b28","js/guia.js?v=8e547b28","js/inicio.js?v=8e547b28","js/llave.js?v=8e547b28","js/llaves.js?v=8e547b28","js/logica.js?v=8e547b28","js/piezas.js?v=8e547b28","js/reglas.js?v=8e547b28","js/servidor.js?v=8e547b28","js/tiempo.js?v=8e547b28","js/torneos.js?v=8e547b28","js/ui.js?v=8e547b28","js/wikis-datos.js?v=8e547b28","js/wikis.js?v=8e547b28","fonts/Monocraft.woff2","img/items.png?v=8e547b28","img/icono-32.png"];
+const VERSION = 'ba0f9ff8';
+const NUCLEO = ["./","config.js?v=ba0f9ff8","css/app.css?v=ba0f9ff8","css/tokens.css?v=ba0f9ff8","js/api.js?v=ba0f9ff8","js/app.js?v=ba0f9ff8","js/arranque.js?v=ba0f9ff8","js/borrador.js?v=ba0f9ff8","js/buscador.js?v=ba0f9ff8","js/calendario.js?v=ba0f9ff8","js/datos.js?v=ba0f9ff8","js/equipo.js?v=ba0f9ff8","js/extras.js?v=ba0f9ff8","js/fondos.js?v=ba0f9ff8","js/guia.js?v=ba0f9ff8","js/idioma.js?v=ba0f9ff8","js/inicio.js?v=ba0f9ff8","js/llave.js?v=ba0f9ff8","js/llaves.js?v=ba0f9ff8","js/logica.js?v=ba0f9ff8","js/piezas.js?v=ba0f9ff8","js/reglas.js?v=ba0f9ff8","js/servidor.js?v=ba0f9ff8","js/tiempo.js?v=ba0f9ff8","js/torneos.js?v=ba0f9ff8","js/ui.js?v=ba0f9ff8","js/wikis-datos.js?v=ba0f9ff8","js/wikis.js?v=ba0f9ff8","fonts/Monocraft.woff2","img/items.png?v=ba0f9ff8","img/icono-32.png"];
 const COPIA = 'cb-pagina-' + VERSION;
 
 self.addEventListener('install', (e) => {
@@ -27,7 +27,7 @@ const primeroCopia = async (pedido) => (await caches.match(pedido)) || fetch(ped
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin) return; // los datos del torneo van directo al servidor
-  if (e.request.mode === 'navigate') e.respondWith(primeroInternet(e.request, './'));
+  if (e.request.mode === 'navigate') e.respondWith(primeroInternet(e.request, u.pathname));
   else if (u.pathname.endsWith('/config.js') && !u.search) e.respondWith(primeroInternet(e.request, e.request));
   else if (/\/(js|css|img|fonts)\//.test(u.pathname) || u.search) e.respondWith(primeroCopia(e.request));
 });

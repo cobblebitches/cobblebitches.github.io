@@ -1,5 +1,6 @@
 // Editor del equipo de 6 Pokémon con autocompletado de especies de Cobblemon y reglas en vivo.
-import { h, boton, dialogo } from './ui.js?v=8e547b28';
+import { h, boton, dialogo } from './ui.js?v=ba0f9ff8';
+import { tr } from './idioma.js?v=ba0f9ff8';
 
 const L = window.Logica;
 let contador = 0;
@@ -66,10 +67,10 @@ export function crearSelectorEquipo({ indice, reglas, tomados = {}, miNick = () 
       contenido: h('div', { class: 'pila' }, h('div', { class: 'campo' }, h('label', { for: 'pegar-equipo' }, 'Pega aquí lo que copiaste con "Export" en Showdown'), caja, h('span', { class: 'ayuda' }, 'Se toman los Pokémon y sus objetos. Reemplaza lo que ya escribiste.')), error),
       acciones: [{ texto: 'Cancelar', clase: 'boton-discreto' }, { texto: 'Usar este equipo', clase: 'boton-primario', alPulsar: () => {
         const r = leerShowdown(caja.value, indice);
-        if (!r.equipo.length) { error.textContent = 'No reconocí ningún Pokémon en ese texto.'; return false; }
+        if (!r.equipo.length) { error.textContent = tr('No reconocí ningún Pokémon en ese texto.'); return false; }
         if (r.desconocidos.length && error.dataset.visto !== caja.value) {
           error.dataset.visto = caja.value;
-          error.textContent = `No reconocí: ${r.desconocidos.join(', ')}. Toca otra vez para usar los demás.`;
+          error.textContent = tr(`No reconocí: ${r.desconocidos.join(', ')}. Toca otra vez para usar los demás.`);
           return false;
         }
         for (let i = 0; i < 6; i++) miembros[i].poner(r.equipo[i] || { especie: '', objeto: '' });

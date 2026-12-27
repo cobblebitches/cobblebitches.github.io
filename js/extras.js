@@ -1,4 +1,6 @@
 // Lo que se carga cuando la página ya está quieta: el ícono de la pestaña con el borde RGB girando, el aviso en la ranura de Torneos y la copia sin conexión.
+import { tr, RAIZ } from './idioma.js?v=ba0f9ff8';
+
 const COLORES = ['#8cea4c', '#ffd854', '#ff9137', '#ff2b3e', '#f0349a', '#a03be0', '#3f5bff', '#00a8e8', '#00d7eb', '#18d98a', '#8cea4c'];
 const BORDE = 'M29.40 1.15A5.2 5.2 0 0 1 34.60 1.15L57.42 14.32A5.2 5.2 0 0 1 60.02 18.83L60.02 45.17A5.2 5.2 0 0 1 57.42 49.68L34.60 62.85A5.2 5.2 0 0 1 29.40 62.85L6.58 49.68A5.2 5.2 0 0 1 3.98 45.17L3.98 18.83A5.2 5.2 0 0 1 6.58 14.32Z';
 const CUADROS = 20;
@@ -59,7 +61,7 @@ function avisarTorneos(ctx) {
     const n = d.torneos.filter((t) => t.inscripcionesAbiertas).length;
     marca.textContent = n ? String(n) : '';
     ranura.toggleAttribute('data-abiertos', n > 0);
-    if (n) { ranura.append(marca); ranura.setAttribute('aria-label', `Torneos, ${n} con inscripciones abiertas`); } else { marca.remove(); ranura.removeAttribute('aria-label'); }
+    if (n) { ranura.append(marca); ranura.setAttribute('aria-label', tr(`Torneos, ${n} con inscripciones abiertas`)); } else { marca.remove(); ranura.removeAttribute('aria-label'); }
   };
   const revisar = () => ctx.api.leer('estado', {}, (d) => { if (d) pintar(d); }).then((d) => { pintar(d); return d; });
   window.addEventListener('hashchange', () => { revisar().catch(() => { /* sin aviso */ }); });
@@ -69,7 +71,7 @@ function avisarTorneos(ctx) {
 
 // Solo en la página publicada: en la vista previa y en las pruebas estorbaría.
 function guardarCopia() {
-  if ('serviceWorker' in navigator && location.hostname.endsWith('.github.io')) navigator.serviceWorker.register('sw.js').catch(() => { /* la página funciona igual sin copia */ });
+  if ('serviceWorker' in navigator && location.hostname.endsWith('.github.io')) navigator.serviceWorker.register(RAIZ + 'sw.js').catch(() => { /* la página funciona igual sin copia */ });
 }
 
 export function iniciar(ctx) {

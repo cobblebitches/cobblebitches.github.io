@@ -1,10 +1,11 @@
 // Arranque: rutas, carga de cada página cuando se necesita, barra de ranuras y manejo de errores.
-import { crearApi } from './api.js?v=8e547b28';
-import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=8e547b28';
-import { limpiarBorradores } from './borrador.js?v=8e547b28';
-import { hace } from './tiempo.js?v=8e547b28';
-import { guardarLlave } from './llave.js?v=8e547b28';
-import { cabecera } from './piezas.js?v=8e547b28';
+import { crearApi } from './api.js?v=ba0f9ff8';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=ba0f9ff8';
+import { limpiarBorradores } from './borrador.js?v=ba0f9ff8';
+import { hace } from './tiempo.js?v=ba0f9ff8';
+import { guardarLlave } from './llave.js?v=ba0f9ff8';
+import { cabecera } from './piezas.js?v=ba0f9ff8';
+import { tr, RAIZ, irAIdioma } from './idioma.js?v=ba0f9ff8';
 
 // Si el navegador guardó la página anterior (sin esta barra), se pide la nueva una sola vez.
 if (!document.querySelector('.ranuras')) {
@@ -19,6 +20,7 @@ Object.assign(window.Logica.NOMBRE_TIPO, { fuego: 'Fire', agua: 'Water', planta:
 const config = Object.assign({ DISCORD: 'https://discord.gg/SNbsVQajBe' }, window.CB_CONFIG || {});
 const main = document.getElementById('contenido');
 const portada = main.querySelector('.portada'); // viene escrita en index.html: se ve antes que cualquier script
+const TITULO = document.title; // el de la portada, escrito en index.html
 let limpiezas = [];
 let paginaActual = null;
 let turno = 0;
@@ -61,7 +63,7 @@ const ctx = {
 let pedidoIndice = null;
 function cargarIndice() {
   if (!pedidoIndice) {
-    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=8e547b28')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
+    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=ba0f9ff8')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
     pedidoIndice.catch(() => { pedidoIndice = null; });
   }
   return pedidoIndice;
@@ -69,7 +71,7 @@ function cargarIndice() {
 function cargarScript(src) {
   return new Promise((si, no) => {
     const falla = () => { const e = new Error('No se pudo cargar una parte de la página. Revisa tu internet e inténtalo otra vez.'); e.codigo = 'red'; no(e); };
-    document.head.append(h('script', { src, onload: si, onerror: falla }));
+    document.head.append(h('script', { src: RAIZ + src, onload: si, onerror: falla }));
   });
 }
 
@@ -82,7 +84,7 @@ document.body.append(barraVieja);
 function pintarAntiguedad() {
   const ms = Math.max(0, ...lecturas.map((x) => ctx.api.antiguedad(x.accion, x.params)));
   barraVieja.hidden = ms < VIEJO;
-  if (ms >= VIEJO) barraVieja.textContent = `Datos de ${hace(Date.now() - ms)}. ${navigator.onLine === false ? 'No tienes conexión.' : 'Buscando lo último.'}`;
+  if (ms >= VIEJO) barraVieja.textContent = tr(`Datos de ${hace(Date.now() - ms)}. ${navigator.onLine === false ? 'No tienes conexión.' : 'Buscando lo último.'}`);
 }
 
 // Al volver a la app y cada 45 segundos. Si algo cambió, la página se repinta sola.
@@ -105,13 +107,13 @@ function ocupado() {
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 // Si se cortó el internet a mitad, el navegador recuerda el módulo como fallido: hay que recargar.
 const parte = (cargar) => () => cargar().catch((e) => { throw Object.assign(new Error('No se pudo cargar esta parte de la página. Revisa tu internet e inténtalo otra vez.', { cause: e }), { codigo: 'modulo' }); });
-const inicio = parte(() => import('./inicio.js?v=8e547b28'));
-const torneos = parte(() => import('./torneos.js?v=8e547b28'));
-const servidor = parte(() => import('./servidor.js?v=8e547b28'));
-const guia = parte(() => import('./guia.js?v=8e547b28'));
-const wikis = parte(() => import('./wikis.js?v=8e547b28'));
-const inscripcion = parte(() => import('./inscripcion.js?v=8e547b28'));
-const panel = parte(() => import('./admin.js?v=8e547b28'));
+const inicio = parte(() => import('./inicio.js?v=ba0f9ff8'));
+const torneos = parte(() => import('./torneos.js?v=ba0f9ff8'));
+const servidor = parte(() => import('./servidor.js?v=ba0f9ff8'));
+const guia = parte(() => import('./guia.js?v=ba0f9ff8'));
+const wikis = parte(() => import('./wikis.js?v=ba0f9ff8'));
+const inscripcion = parte(() => import('./inscripcion.js?v=ba0f9ff8'));
+const panel = parte(() => import('./admin.js?v=ba0f9ff8'));
 const PAGINAS = {
   inicio: () => inicio().then((m) => m.paginaInicio(ctx)),
   server: (p) => servidor().then((m) => m.paginaServer(ctx, p[1])),
@@ -177,7 +179,7 @@ const noEncontrada = () => h('div', { class: 'contenedor seccion' }, vacio('aler
 function titular(p) {
   const h1 = main.querySelector('h1');
   const parte = main.firstElementChild && main.firstElementChild.dataset.titulo;
-  document.title = h1 && p.length ? `${parte ? parte + ' | ' : ''}${h1.textContent} | Cobblebitches` : 'Cobblebitches | Minecraft con Pokémon y torneos';
+  document.title = h1 && p.length ? `${parte ? tr(parte) + ' | ' : ''}${h1.textContent} | Cobblebitches` : TITULO;
   return h1;
 }
 
@@ -247,6 +249,10 @@ document.querySelectorAll('a[data-discord]').forEach((a) => { a.href = config.DI
 const alBajar = () => document.documentElement.classList.toggle('barra-fija', window.scrollY > 24);
 window.addEventListener('scroll', alBajar, { passive: true });
 
+// El idioma se cambia arriba o en el pie, y se queda en la misma página.
+document.querySelector('.idioma select').addEventListener('change', (e) => irAIdioma(e.target.value));
+document.querySelectorAll('.pie a[hreflang]').forEach((a) => a.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); irAIdioma(a.hreflang); }));
+
 // ---------- Vista previa ----------
 if (window.CB_DEMO) {
   document.body.prepend(h('div', { class: 'demo-banner', role: 'note' }, h('div', { class: 'contenedor' },
@@ -292,4 +298,4 @@ render(false);
 
 // Lo que no hace falta para ver la página, cuando ya está quieta.
 const enCalma = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-window.addEventListener('load', () => enCalma(() => import('./extras.js?v=8e547b28').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });
+window.addEventListener('load', () => enCalma(() => import('./extras.js?v=ba0f9ff8').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });

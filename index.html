@@ -1,14 +1,20 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-idiomas>
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cobblebitches</title>
-  <meta name="description" content="Server de Minecraft con Cobblemon: gimnasios, casino, claims y torneos cada semana. Entra con cuenta premium o sin ella.">
+  <title>Cobblebitches: server de Minecraft con Pokémon (Cobblemon)</title>
+  <meta name="description" content="Cobblebitches es un server de Minecraft con Cobblemon: gimnasios, casino, claims y torneos Pokémon cada semana. Entra con cuenta premium o sin ella.">
+  <link rel="canonical" href="https://cobblebitches.github.io/">
+  <link rel="alternate" hreflang="es" href="https://cobblebitches.github.io/">
+  <link rel="alternate" hreflang="en" href="https://cobblebitches.github.io/en/">
+  <link rel="alternate" hreflang="fr" href="https://cobblebitches.github.io/fr/">
+  <link rel="alternate" hreflang="x-default" href="https://cobblebitches.github.io/">
   <meta name="theme-color" content="#120e17">
   <meta property="og:site_name" content="Cobblebitches">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
   <meta property="og:title" content="Cobblebitches">
   <meta property="og:description" content="Minecraft con Pokémon y torneos cada semana. Cómo entrar, comandos, precios, gimnasios e inscripciones.">
   <meta property="og:image" content="https://cobblebitches.github.io/img/og.jpg">
@@ -16,23 +22,24 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://cobblebitches.github.io/">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://cobblebitches.github.io/#sitio", "name": "Cobblebitches", "alternateName": ["Cobblebitches server", "Cobblebitches Cobblemon"], "url": "https://cobblebitches.github.io/", "inLanguage": "es", "publisher": {"@id": "https://cobblebitches.github.io/#server"}}, {"@type": "Organization", "@id": "https://cobblebitches.github.io/#server", "name": "Cobblebitches", "url": "https://cobblebitches.github.io/", "logo": "https://cobblebitches.github.io/img/icono-512.png", "sameAs": ["https://discord.gg/SNbsVQajBe"]}]}</script>
   <!-- Todo lo que hace falta para la primera vista se pide junto; las dos primeras no esperan a los estilos. -->
-  <link rel="preload" href="css/tokens.css?v=8e547b28" as="style">
-  <link rel="preload" href="css/app.css?v=8e547b28" as="style">
-  <link rel="preload" href="js/arranque.js?v=8e547b28" as="script">
+  <link rel="preload" href="css/tokens.css?v=ba0f9ff8" as="style">
+  <link rel="preload" href="css/app.css?v=ba0f9ff8" as="style">
+  <link rel="preload" href="js/arranque.js?v=ba0f9ff8" as="script">
   <link rel="preload" href="fonts/Monocraft.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="config.js?v=8e547b28"></script>
-  <script src="js/arranque.js?v=8e547b28"></script>
-  <link rel="stylesheet" href="css/tokens.css?v=8e547b28">
-  <link rel="stylesheet" href="css/app.css?v=8e547b28">
+  <script src="config.js?v=ba0f9ff8"></script>
+  <script src="js/arranque.js?v=ba0f9ff8"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=ba0f9ff8">
+  <link rel="stylesheet" href="css/app.css?v=ba0f9ff8">
   <link rel="icon" type="image/svg+xml" href="img/logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="img/icono-32.png">
   <link rel="apple-touch-icon" href="img/icono-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script defer src="js/logica.js?v=8e547b28"></script>
-  <script type="module" src="js/app.js?v=8e547b28"></script>
+  <script defer src="js/logica.js?v=ba0f9ff8"></script>
+  <script type="module" src="js/app.js?v=ba0f9ff8"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -48,6 +55,7 @@
         <a href="#/guia" data-seccion="guia"><i class="item" style="--i:4" aria-hidden="true"></i><span>Guía</span></a>
         <a href="#/wikis" data-seccion="wikis"><i class="item" style="--i:20" aria-hidden="true"></i><span>Wikis</span></a>
       </nav>
+      <label class="idioma"><b class="idioma-actual" aria-hidden="true">ES</b><select aria-label="Idioma"><option value="es" selected>Español</option><option value="en">English</option><option value="fr">Français</option></select></label>
       <a class="boton boton-chico barra-discord" href="https://discord.gg/SNbsVQajBe" data-discord target="_blank" rel="noopener noreferrer" data-icono="chat" aria-label="Discord"><span>Discord</span></a>
     </div>
   </header>
@@ -63,7 +71,7 @@
         <div class="portada-jefe"></div>
         <span class="logo logo-grande" aria-hidden="true"><i><b></b></i><svg viewBox="0 0 64 64"><use href="#bola"/></svg></span>
         <h1 id="portada-t">Minecraft con Pokémon y torneos cada semana</h1>
-        <p class="bajada">Un server de Cobblemon con gente de Perú, Argentina y Chile. Entras con cuenta premium o sin ella.</p>
+        <p class="bajada">Cobblebitches es un server de Cobblemon con gente de Perú, Argentina y Chile. Entras con cuenta premium o sin ella.</p>
         <div class="fila"><a class="boton boton-primario" href="#/entrar">Cómo entrar</a><a class="boton" href="#/server">Ver el server</a></div>
       </div>
     </section>
@@ -73,6 +81,7 @@
       <nav class="pie-enlaces" aria-label="Todas las páginas">
         <a href="#/server">El server</a><a href="#/entrar">Cómo entrar</a><a href="#/torneos">Torneos</a><a href="#/road">Champions Road</a><a href="#/guia">Comandos</a><a href="#/guia/gimnasios">Gimnasios</a><a href="#/guia/precios">Precios</a><a href="#/guia/casino">Casino</a><a href="#/wikis">Wikis</a><a href="#/reglas">Reglas</a><a href="#/novedades">Novedades</a><a href="#/privacidad">Privacidad</a><a href="#/admin">Admin</a>
       </nav>
+      <nav class="pie-enlaces" aria-label="Idioma"><a href="./" hreflang="es" lang="es" aria-current="true">Español</a><a href="en/" hreflang="en" lang="en">English</a><a href="fr/" hreflang="fr" lang="fr">Français</a></nav>
       <p>Hecho por Luchito280 para la gente de Cobblebitches. Minecraft es una marca de Mojang. Pokémon es una marca de Nintendo, Game Freak y The Pokémon Company. Esta página no está afiliada a ninguna de ellas.</p>
       <p>Letra: <a href="https://github.com/IdreesInc/Monocraft" target="_blank" rel="noopener noreferrer">Monocraft</a> (licencia OFL). Las fotos son capturas del server.</p>
     </div>
