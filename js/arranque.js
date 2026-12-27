@@ -44,7 +44,7 @@
   var comunes = ['app', 'ui', 'api', 'borrador', 'tiempo', 'fondos', 'llave', 'piezas', 'idioma'];
   var torneos = ['torneos', 'calendario', 'llaves', 'equipo', 'reglas'];
   var MODULOS = {
-    inicio: ['inicio', 'datos'], server: ['servidor', 'datos'], entrar: ['servidor', 'datos'], novedades: ['servidor', 'datos'],
+    inicio: ['inicio', 'datos'], server: ['servidor', 'datos'], entrar: ['servidor', 'datos'], novedades: ['novedades', 'historia'],
     guia: ['guia', 'datos', 'reglas'], reglas: ['guia', 'datos', 'reglas'], privacidad: ['guia', 'datos', 'reglas'],
     wikis: ['wikis', 'wikis-datos', 'buscador', 'datos'],
     torneos: torneos, historial: torneos, road: torneos, t: p[2] === 'inscribirme' ? ['inscripcion', 'equipo', 'calendario', 'reglas'] : torneos, admin: ['admin', 'calendario', 'llaves', 'equipo'],
