@@ -1,9 +1,9 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=45cbc4b5';
-import { tr, trx, RAIZ, fechaTexto } from './idioma.js?v=45cbc4b5';
-import * as T from './tiempo.js?v=45cbc4b5';
-import { FONDOS, fondo } from './fondos.js?v=45cbc4b5';
-import { leerLlave } from './llave.js?v=45cbc4b5';
+import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=caec52a5';
+import { tr, trx, fechaTexto } from './idioma.js?v=caec52a5';
+import * as T from './tiempo.js?v=caec52a5';
+import { FONDOS, fondo } from './fondos.js?v=caec52a5';
+import { leerLlave } from './llave.js?v=caec52a5';
 
 const L = window.Logica;
 
@@ -12,12 +12,12 @@ const ITEMS = ['casa', 'mundo', 'puerta', 'trofeo', 'libro', 'medalla', 'huevo',
 export const item = (nombre, clase) => h('i', { class: 'item' + (clase ? ' ' + clase : ''), style: `--i:${Math.max(0, ITEMS.indexOf(nombre))}`, 'aria-hidden': 'true' });
 
 // ---------- Fotos ----------
-const juego = (slug, ext) => [480, 960, 1920].map((a) => `${RAIZ}img/fondos/${slug}-${a}.${ext} ${a}w`).join(', ');
+const juego = (slug, ext) => [480, 960, 1920].map((a) => `img/fondos/${slug}-${a}.${ext} ${a}w`).join(', ');
 export function foto(slug, alt = '', sizes = '100vw', { ya = false, clase, foco } = {}) {
   const f = fondo(slug);
   return h('picture', { class: clase || null },
     h('source', { type: 'image/avif', srcset: juego(f.slug, 'avif'), sizes }),
-    h('img', { loading: ya ? null : 'lazy', fetchpriority: ya ? 'high' : null, decoding: ya ? 'sync' : 'async', alt, width: '1920', height: '1057', style: `object-position:${foco || f.foco};background-color:${f.color}`, sizes, srcset: juego(f.slug, 'webp'), src: `${RAIZ}img/fondos/${f.slug}-960.webp` }));
+    h('img', { loading: ya ? null : 'lazy', fetchpriority: ya ? 'high' : null, decoding: ya ? 'sync' : 'async', alt, width: '1920', height: '1057', style: `object-position:${foco || f.foco};background-color:${f.color}`, sizes, srcset: juego(f.slug, 'webp'), src: `img/fondos/${f.slug}-960.webp` }));
 }
 
 // Cabecera de página: una captura del server y el título apoyado en ella.
@@ -209,6 +209,6 @@ export { fechaTexto };
 // El dueño, con su skin y su nombre flotando encima, como se ve dentro del juego.
 export const tarjetaDueno = (d, ctx, titulo) => h('div', { class: 'dueno' },
   h('div', { class: 'dueno-escena' }, foto('sabana', '', '320px'),
-    h('div', { class: 'dueno-figura' }, h('span', { class: 'etiqueta-nick' }, h('b', null, `[${d.rango}]`), ' ' + d.nick), h('img', { src: RAIZ + 'img/luchito280.png', width: '16', height: '32', alt: `Skin de ${d.nick}`, loading: 'lazy' }))),
+    h('div', { class: 'dueno-figura' }, h('span', { class: 'etiqueta-nick' }, h('b', null, `[${d.rango}]`), ' ' + d.nick), h('img', { src: 'img/luchito280.png', width: '16', height: '32', alt: `Skin de ${d.nick}`, loading: 'lazy' }))),
   h('div', { class: 'dueno-datos' }, titulo, h('p', { class: 'dueno-nick' }, d.nick), h('p', { class: 'secundario' }, d.texto),
     h('div', { class: 'fila' }, h('a', { class: 'boton boton-chico', href: ctx.config.DISCORD, target: '_blank', rel: 'noopener noreferrer' }, icono('chat'), 'Escríbele en el Discord'))));

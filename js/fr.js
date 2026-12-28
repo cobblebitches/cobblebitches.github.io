@@ -1,6 +1,10 @@
 // Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "fr",
+ "corto": {
+  "Tournois": "Tournoi",
+  "Nouveautés": "Infos"
+ },
  "t": {
   "Es el dueño y el admin del server. Arma los torneos, hace los comandos y arregla lo que se rompe. También juega: quedó tercero en el Torneo #2.": "C'est le propriétaire et l'admin du serveur. Il organise les tournois, crée les commandes et répare ce qui casse. Il joue aussi : troisième au Tournoi #2.",
   "Entrar": "Entrer",
@@ -1045,6 +1049,7 @@ window.CB_TEXTOS = {
   "Esta página necesita JavaScript para funcionar.": "Cette page a besoin de JavaScript pour fonctionner.",
   "Idioma": "Langue",
   "Cambiar idioma": "Changer de langue",
+  "Con jerga": "Argot espagnol",
   "¿Puedo entrar si soy de otro país?": "Puis-je jouer depuis un autre pays ?",
   "Sí. El server está en Perú, así que desde lejos vas a tener más ping. El chat, los menús y los comandos propios del server están en español; Minecraft y los mods salen en el idioma que elijas.": "Oui. Le serveur est au Pérou, donc tu auras plus de ping de loin. Le chat, les menus et les commandes propres au serveur sont en espagnol ; Minecraft et les mods s'affichent dans la langue que tu choisis.",
   "Invitar a alguien": "Inviter quelqu'un",

@@ -1,6 +1,9 @@
 // Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "en",
+ "corto": {
+  "Tournaments": "Tourney"
+ },
  "t": {
   "Es el dueño y el admin del server. Arma los torneos, hace los comandos y arregla lo que se rompe. También juega: quedó tercero en el Torneo #2.": "He owns and runs the server. He sets up the tournaments, makes the commands and fixes whatever breaks. He plays too: he came third in Tournament #2.",
   "Entrar": "Join",
@@ -1045,6 +1048,7 @@ window.CB_TEXTOS = {
   "Esta página necesita JavaScript para funcionar.": "This page needs JavaScript to work.",
   "Idioma": "Language",
   "Cambiar idioma": "Change language",
+  "Con jerga": "Spanish slang",
   "¿Puedo entrar si soy de otro país?": "Can I join from another country?",
   "Sí. El server está en Perú, así que desde lejos vas a tener más ping. El chat, los menús y los comandos propios del server están en español; Minecraft y los mods salen en el idioma que elijas.": "Yes. The server is in Peru, so you'll have more ping from far away. The chat, the menus and the server's own commands are in Spanish; Minecraft and the mods use the language you pick.",
   "Invitar a alguien": "Invite someone",

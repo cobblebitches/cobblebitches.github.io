@@ -557,7 +557,7 @@ td .fila { gap: var(--s-2); }
 @keyframes aro { to { transform: rotate(1turn); } }
 
 /* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=45cbc4b5") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=caec52a5") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }
@@ -577,6 +577,9 @@ td .fila { gap: var(--s-2); }
 :root { --largo: 46; --corto: 43; }
 :root[lang="en"] { --largo: 43; --corto: 35; }
 :root[lang="fr"] { --largo: 51; --corto: 42; }
+:root[lang="es-PE"] { --largo: 47; --corto: 44; }
+:root[lang="es-CL"] { --largo: 48; --corto: 45; }
+:root[lang="es-AR"] { --largo: 46; --corto: 43; }
 .ranuras { display: flex; background: var(--c-hondo); font-size: var(--t-xs); }
 .ranuras a { position: relative; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: var(--s-2); color: var(--c-text); line-height: 1.2; text-align: center; box-shadow: inset 2px 0 0 var(--c-line); }
 @media (hover: hover) and (pointer: fine) { .ranuras a:hover { text-decoration: none; } }
@@ -893,8 +896,9 @@ code { font: inherit; color: var(--c-primary); }
 .pie .contenedor { padding-block: var(--s-6); display: grid; gap: var(--s-4); font-size: var(--t-xs); line-height: var(--lh-xs); color: var(--c-text-3); }
 .pie a { color: var(--c-text-2); }
 .pie-enlaces { display: flex; gap: 0 var(--s-5); flex-wrap: wrap; }
-.pie-enlaces a { display: inline-flex; align-items: center; min-height: 40px; }
-.pie-enlaces a[aria-current] { color: var(--c-text); }
+.pie-enlaces a, .pie-enlaces button { display: inline-flex; align-items: center; min-height: 40px; }
+.pie-enlaces button { padding: 0; border: 0; background: none; color: var(--c-text-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pie-enlaces button[aria-pressed=true] { color: var(--c-text); text-decoration: none; }
 
 /* ---------- Movimiento reducido: nada se desplaza ni gira; los cambios de color y la señal de carga siguen ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -907,7 +911,7 @@ code { font: inherit; color: var(--c-primary); }
 /* ---------- Dedos: todo lo que se toca mide al menos 44 px ---------- */
 @media (pointer: coarse) {
   .boton-chico, .zona select { min-height: 44px; }
-  .pie-enlaces a { min-height: 44px; }
+  .pie-enlaces a, .pie-enlaces button { min-height: 44px; }
   .migas a, .seccion-titulo > a { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(var(--s-3) * -1); }
 }
 

@@ -7,10 +7,6 @@
   <title>Cobblebitches: server de Minecraft de aventura y Cobblemon</title>
   <meta name="description" content="Server de Minecraft de aventura y Cobblemon: más de 500 estructuras, jefes, armas únicas, gimnasios Pokémon y torneos cada semana. Premium o no, entras igual.">
   <link rel="canonical" href="https://cobblebitches.github.io/">
-  <link rel="alternate" hreflang="es" href="https://cobblebitches.github.io/">
-  <link rel="alternate" hreflang="en" href="https://cobblebitches.github.io/en/">
-  <link rel="alternate" hreflang="fr" href="https://cobblebitches.github.io/fr/">
-  <link rel="alternate" hreflang="x-default" href="https://cobblebitches.github.io/">
   <meta name="theme-color" content="#120e17">
   <meta property="og:site_name" content="Cobblebitches">
   <meta property="og:type" content="website">
@@ -24,22 +20,22 @@
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://cobblebitches.github.io/#sitio", "name": "Cobblebitches", "alternateName": ["Cobblebitches server", "cobblebitches.github.io"], "url": "https://cobblebitches.github.io/", "inLanguage": "es", "publisher": {"@id": "https://cobblebitches.github.io/#server"}}, {"@type": "Organization", "@id": "https://cobblebitches.github.io/#server", "name": "Cobblebitches", "url": "https://cobblebitches.github.io/", "logo": "https://cobblebitches.github.io/img/icono-512.png", "sameAs": ["https://discord.gg/SNbsVQajBe"]}]}</script>
   <!-- Todo lo que hace falta para la primera vista se pide junto; las dos primeras no esperan a los estilos. -->
-  <link rel="preload" href="css/tokens.css?v=45cbc4b5" as="style">
-  <link rel="preload" href="css/app.css?v=45cbc4b5" as="style">
-  <link rel="preload" href="js/arranque.js?v=45cbc4b5" as="script">
+  <link rel="preload" href="css/tokens.css?v=caec52a5" as="style">
+  <link rel="preload" href="css/app.css?v=caec52a5" as="style">
+  <link rel="preload" href="js/arranque.js?v=caec52a5" as="script">
   <link rel="preload" href="fonts/Monocraft.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="config.js?v=45cbc4b5"></script>
-  <script src="js/arranque.js?v=45cbc4b5"></script>
-  <link rel="stylesheet" href="css/tokens.css?v=45cbc4b5">
-  <link rel="stylesheet" href="css/app.css?v=45cbc4b5">
+  <script src="config.js?v=caec52a5"></script>
+  <script src="js/arranque.js?v=caec52a5"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=caec52a5">
+  <link rel="stylesheet" href="css/app.css?v=caec52a5">
   <link rel="icon" type="image/svg+xml" href="img/logo.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="img/icono-32.png">
   <link rel="apple-touch-icon" href="img/icono-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-  <script defer src="js/logica.js?v=45cbc4b5"></script>
-  <script type="module" src="js/app.js?v=45cbc4b5"></script>
+  <script defer src="js/logica.js?v=caec52a5"></script>
+  <script type="module" src="js/app.js?v=caec52a5"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -56,7 +52,7 @@
         <a href="#/wikis" data-seccion="wikis"><i class="item" style="--i:20" aria-hidden="true"></i><span>Wikis</span></a>
         <a href="#/novedades" data-seccion="novedades"><i class="item" style="--i:18" aria-hidden="true"></i><span>Novedades</span></a>
       </nav>
-      <label class="idioma"><b class="idioma-actual" aria-hidden="true">ES</b><select aria-label="Idioma"><option value="es" selected>Español</option><option value="en">English</option><option value="fr">Français</option></select></label>
+      <label class="idioma"><b class="idioma-actual" aria-hidden="true">ES</b><select aria-label="Idioma"><option value="es" selected>Español</option><option value="en">English</option><option value="fr">Français</option><optgroup label="Con jerga"><option value="pe">Peruano</option><option value="cl">Chileno</option><option value="ar">Argentino</option></optgroup></select></label>
       <a class="boton boton-chico barra-discord" href="https://discord.gg/SNbsVQajBe" data-discord target="_blank" rel="noopener noreferrer" data-icono="chat" aria-label="Discord"><span>Discord</span></a>
     </div>
   </header>
@@ -82,7 +78,7 @@
       <nav class="pie-enlaces" aria-label="Todas las páginas">
         <a href="#/server">El server</a><a href="#/entrar">Cómo entrar</a><a href="#/torneos">Torneos</a><a href="#/road">Champions Road</a><a href="#/guia">Comandos</a><a href="#/guia/aventura">Aventura</a><a href="#/guia/gimnasios">Gimnasios</a><a href="#/guia/precios">Precios</a><a href="#/guia/casino">Casino</a><a href="#/wikis">Wikis</a><a href="#/reglas">Reglas</a><a href="#/privacidad">Privacidad</a><a href="#/admin">Admin</a>
       </nav>
-      <nav class="pie-enlaces" aria-label="Idioma"><a href="./" hreflang="es" lang="es" aria-current="true">Español</a><a href="en/" hreflang="en" lang="en">English</a><a href="fr/" hreflang="fr" lang="fr">Français</a></nav>
+      <nav class="pie-enlaces" aria-label="Idioma"><button type="button" data-idioma="es" lang="es" aria-pressed="true">Español</button><button type="button" data-idioma="en" lang="en" aria-pressed="false">English</button><button type="button" data-idioma="fr" lang="fr" aria-pressed="false">Français</button><button type="button" data-idioma="pe" lang="es" aria-pressed="false">Peruano</button><button type="button" data-idioma="cl" lang="es" aria-pressed="false">Chileno</button><button type="button" data-idioma="ar" lang="es" aria-pressed="false">Argentino</button></nav>
       <p>Hecho por Luchito280 para la gente de Cobblebitches. Minecraft es una marca de Mojang. Pokémon es una marca de Nintendo, Game Freak y The Pokémon Company. Esta página no está afiliada a ninguna de ellas.</p>
       <p>Letra: <a href="https://github.com/IdreesInc/Monocraft" target="_blank" rel="noopener noreferrer">Monocraft</a> (licencia OFL). Las fotos son capturas del server.</p>
     </div>

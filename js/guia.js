@@ -1,10 +1,10 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=45cbc4b5';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=45cbc4b5';
-import { tr, idioma } from './idioma.js?v=45cbc4b5';
-import { borrarTodoLoGuardado } from './borrador.js?v=45cbc4b5';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=45cbc4b5';
-import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=45cbc4b5';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=caec52a5';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=caec52a5';
+import { tr, enEspanol } from './idioma.js?v=caec52a5';
+import { borrarTodoLoGuardado } from './borrador.js?v=caec52a5';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=caec52a5';
+import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=caec52a5';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
@@ -19,7 +19,7 @@ function verComandos() {
   const cuenta = h('p', { class: 'pequeno secundario', role: 'status' });
   const caja = h('input', { type: 'search', id: 'buscar-comando', placeholder: 'casa, plata, pokemon', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' });
   const grupos = COMANDOS.map(([titulo, xs]) => {
-    const filas = xs.map(([c, n, claves = '']) => { const el = comando(c, n); el.dataset.texto = L.normalizar(`${c} ${n} ${claves}${idioma === 'es' ? '' : ` ${tr(n)} ${tr(titulo)}`}`); return el; });
+    const filas = xs.map(([c, n, claves = '']) => { const el = comando(c, n); el.dataset.texto = L.normalizar(`${c} ${n} ${claves}${enEspanol ? '' : ` ${tr(n)} ${tr(titulo)}`}`); return el; });
     return { filas, el: h('section', { class: 'grupo-comandos' }, h('h2', null, titulo), h('div', { class: 'comandos' }, filas)) };
   });
   const nada = h('p', { class: 'secundario', hidden: true }, 'Ningún comando dice eso. Prueba con otra palabra.');
@@ -61,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=45cbc4b5').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=caec52a5').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
