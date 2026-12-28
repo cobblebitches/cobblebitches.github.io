@@ -559,7 +559,7 @@ td .fila { gap: var(--s-2); }
 @keyframes aro { to { transform: rotate(1turn); } }
 
 /* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=86e039a8") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=0295735f") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }
@@ -582,6 +582,9 @@ td .fila { gap: var(--s-2); }
 :root[lang="es-PE"] { --largo: 47; --corto: 44; }
 :root[lang="es-CL"] { --largo: 48; --corto: 45; }
 :root[lang="es-AR"] { --largo: 46; --corto: 43; }
+:root[lang="es-ES"] { --largo: 42; --corto: 39; }
+:root[lang="en-US"] { --largo: 46; --corto: 42; }
+:root[lang="en-GB"] { --largo: 42; --corto: 38; }
 .ranuras { display: flex; background: var(--c-hondo); font-size: var(--t-xs); }
 .ranuras a { position: relative; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: var(--s-2); color: var(--c-text); line-height: 1.2; text-align: center; box-shadow: inset 2px 0 0 var(--c-line); }
 @media (hover: hover) and (pointer: fine) { .ranuras a:hover { text-decoration: none; } }
@@ -814,6 +817,7 @@ code { font: inherit; color: var(--c-primary); }
 /* En celular las pestañas de un torneo caben en una fila: ícono arriba y nombre abajo. */
 @media (max-width: 559px) { .hotbar.hotbar-torneo { flex-wrap: nowrap; } .hotbar.hotbar-torneo a { position: relative; flex: 1 0 auto; min-width: 0; flex-direction: column; gap: var(--s-1); min-height: 60px; padding: var(--s-2) 3px; font-size: min(var(--t-mini), (100vw - 84px) / (var(--letras, 40) * .667)); } .hotbar-torneo .icono { font-size: min(1.125rem, 24px); } .hotbar-torneo .contador { position: absolute; left: calc(50% + 14px); top: 6px; } }
 @media (min-width: 720px) and (max-width: 1039px) { .hotbar.hotbar-items { flex-wrap: wrap; } .hotbar.hotbar-items a { flex: 1 1 auto; flex-direction: column; padding: var(--s-2) var(--s-1); gap: var(--s-1); } }
+@media (min-width: 1040px) { .hotbar.hotbar-items { flex-wrap: wrap; } .hotbar.hotbar-items a { flex: 1 0 auto; } }
 @media (max-width: 719px) { .hotbar.hotbar-items a { flex: 1 1 calc(33.33% - 2px); flex-direction: column; padding: var(--s-2) var(--s-1); gap: var(--s-1); } }
 .gyms, .juegos, .precios { list-style: none; margin: 0; padding: 0; max-width: none; }
 .gyms li { margin: 0 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-4); align-items: center; padding: var(--s-4); background: var(--c-panel); border-left: 6px solid var(--tipo); }
