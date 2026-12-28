@@ -1,12 +1,12 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN ni el código) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=fe852b90';
-import { guardarLlave, enlacePersonal } from './llave.js?v=fe852b90';
-import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=fe852b90';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=fe852b90';
-import { verReglas, item } from './piezas.js?v=fe852b90';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=fe852b90';
-import { crearCalendario } from './calendario.js?v=fe852b90';
+import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=45cbc4b5';
+import { guardarLlave, enlacePersonal } from './llave.js?v=45cbc4b5';
+import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=45cbc4b5';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=45cbc4b5';
+import { verReglas, item } from './piezas.js?v=45cbc4b5';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=45cbc4b5';
+import { crearCalendario } from './calendario.js?v=45cbc4b5';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -146,7 +146,7 @@ export async function paginaInscripcion(ctx, id) {
           campo('in-discord', 'Usuario de Discord', discord, 'Para avisarte de tu partida.')),
         h('div', { class: 'campo' }, h('span', { class: 'etiqueta', id: 'et-pais' }, 'País'), paises),
         h('div', { class: 'doble' },
-          campo('in-pin', 'Elige un PIN de 6 números', pinA, 'Lo usas para cambiar tus horarios después. Nada de 123456 ni 000000, y no repitas uno que uses en otro lado.'),
+          campo('in-pin', 'Elige un PIN de 6 números', pinA, 'Lo usas para ver tu equipo y cambiar tus horarios después. Nada de 123456 ni 000000, y no repitas uno que uses en otro lado.'),
           campo('in-pin2', 'Repite el PIN', pinB)),
         t.requiereCodigo ? campo('in-codigo', 'Código de inscripción', h('input', { type: 'text', id: 'in-codigo', maxlength: '20', value: b.codigo, oninput: (e) => { b.codigo = e.target.value; guardar(); } }), 'Lo da el admin en Discord o en el server.') : null),
       navegacion())];
@@ -292,12 +292,13 @@ export async function paginaInscripcion(ctx, id) {
     cuerpo.className = 'panel panel-oro';
     cuerpo.replaceChildren(h('div', { class: 'pila' },
       h('div', { class: 'inscrito-ya' }, logo('112px'), h('h2', { tabindex: '-1' }, `${nick}, ya estás inscrito`)),
-      h('p', null, 'Tu PIN es ', h('strong', null, pin), '. Guárdalo: lo necesitas para cambiar tus horarios hasta que se fije la hora oficial.'),
-      enlace ? h('div', { class: 'aviso aviso-oro' }, icono('candado'), h('div', { class: 'pila', style: 'gap:var(--s-3)' }, h('p', null, 'En este navegador puedes cambiarlos sin escribir el PIN. Para hacerlo desde otro, guarda tu enlace personal y no lo compartas.'), h('div', null, boton('Copiar mi enlace', { clase: 'boton-chico', icono: 'copiar', alPulsar: () => copiar(enlace) })))) : null,
+      h('p', null, 'Tu PIN es ', h('strong', null, pin), '. Guárdalo: con él ves tu equipo y cambias tus horarios.'),
+      enlace ? h('div', { class: 'aviso aviso-oro' }, icono('candado'), h('div', { class: 'pila', style: 'gap:var(--s-3)' }, h('p', null, 'En este navegador puedes hacerlo sin escribir el PIN. Para hacerlo desde otro, guarda tu enlace personal y no lo compartas.'), h('div', null, boton('Copiar mi enlace', { clase: 'boton-chico', icono: 'copiar', alPulsar: () => copiar(enlace) })))) : null,
       repetida ? h('p', { class: 'secundario' }, 'Tu primer envío sí se había guardado. Vale el equipo y los horarios de ese envío.') : null,
       h('p', { class: 'secundario' }, 'Las llaves y la hora oficial se anuncian en Discord y aparecen en esta página.'),
       h('div', { class: 'fila' },
-        boton('Ver horarios de todos', { clase: 'boton-primario', href: base + '/disponibilidad', icono: 'calendario' }),
+        boton('Ver mi equipo', { clase: 'boton-primario', href: base + '/mi-equipo', icono: 'candado' }),
+        boton('Ver horarios de todos', { href: base + '/disponibilidad', icono: 'calendario' }),
         boton('Ver inscritos', { href: base + '/inscritos', icono: 'persona' }),
         boton('Unirme al Discord', { clase: 'boton-discreto', href: ctx.config.DISCORD, externo: true }))));
     cuerpo.querySelector('h2').focus();

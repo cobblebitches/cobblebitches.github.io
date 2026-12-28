@@ -1,10 +1,10 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=fe852b90';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=fe852b90';
-import { tr, idioma } from './idioma.js?v=fe852b90';
-import { borrarTodoLoGuardado } from './borrador.js?v=fe852b90';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=fe852b90';
-import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=fe852b90';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=45cbc4b5';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=45cbc4b5';
+import { tr, idioma } from './idioma.js?v=45cbc4b5';
+import { borrarTodoLoGuardado } from './borrador.js?v=45cbc4b5';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=45cbc4b5';
+import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=45cbc4b5';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
@@ -61,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=fe852b90').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=45cbc4b5').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
@@ -189,10 +189,10 @@ export async function paginaPrivacidad(ctx) {
   return h('div', null,
     cabecera('noche', 'Privacidad', 'Qué datos usa la página de torneos, quién los ve y cuánto duran.'),
     h('div', { class: 'contenedor seccion info-torneo' },
-      bloque('Qué es público', puntos('Tu nick, tu país y los horarios que marcas, desde que te inscribes.', 'Tu equipo y tus gimmicks, cuando se publican las llaves.', 'Tus resultados. El aviso de tu inscripción (nick y país) también sale en el Discord del server.')),
+      bloque('Qué es público', puntos('Tu nick, tu país y los horarios que marcas, desde que te inscribes.', 'Tu equipo y tus gimmicks, cuando se publican las llaves. Antes solo los ven tú, con tu PIN, y el admin.', 'Tus resultados. El aviso de tu inscripción (nick y país) también sale en el Discord del server.')),
       bloque('Qué ve solo el admin', puntos('Tu usuario de Discord y tu comentario. Se usan para avisarte de tu partida y organizar el torneo.', 'El PIN que eliges no lo ve nadie, ni el admin: se guarda transformado y no se puede leer. Si lo olvidas, el admin te crea otro.')),
       bloque('Dónde y cuánto tiempo', puntos('Todo se guarda en una hoja de cálculo de Google que maneja el admin.', 'Tu Discord, tu comentario y tu PIN se borran unos **30 días** después del torneo.', 'Tu nick, tu equipo y tus resultados se quedan en el historial.', 'Lo que ya se publicó en Discord no se borra desde aquí.')),
       bloque('Tus opciones', h('p', null, 'Para ver, corregir o borrar tus datos, escríbele al admin en ', h('a', { href: ctx.config.DISCORD, target: '_blank', rel: 'noopener noreferrer' }, 'el Discord del server'), '.'),
-        h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para cambiar horarios, tu idioma y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
+        h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para ver tu equipo y cambiar tus horarios, tu idioma y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
         h('div', null, boton('Borrar lo guardado en este navegador', { icono: 'papelera', alPulsar: () => { borrarTodoLoGuardado(); aviso('Listo', 'Se borró lo guardado en este navegador.', { icono: 'papelera' }); } })))));
 }

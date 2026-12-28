@@ -1,12 +1,12 @@
 // Páginas de torneos: la lista con la Champions Road y el historial, y la página de cada torneo.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=fe852b90';
-import * as T from './tiempo.js?v=fe852b90';
-import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=fe852b90';
-import { crearCalendario } from './calendario.js?v=fe852b90';
-import { crearLlaves } from './llaves.js?v=fe852b90';
-import { verEquipo } from './equipo.js?v=fe852b90';
-import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=fe852b90';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=fe852b90';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=45cbc4b5';
+import * as T from './tiempo.js?v=45cbc4b5';
+import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=45cbc4b5';
+import { crearCalendario } from './calendario.js?v=45cbc4b5';
+import { crearLlaves } from './llaves.js?v=45cbc4b5';
+import { verEquipo } from './equipo.js?v=45cbc4b5';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=45cbc4b5';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=45cbc4b5';
 
 const L = window.Logica;
 
@@ -81,6 +81,7 @@ const PESTANAS = [
   { id: 'info', texto: 'Información', icono: 'info' },
   { id: 'inscritos', texto: 'Inscritos', icono: 'persona' },
   { id: 'disponibilidad', texto: 'Horarios', icono: 'calendario' },
+  { id: 'mi-equipo', texto: 'Mi equipo', icono: 'candado' },
   { id: 'llaves', texto: 'Llaves', icono: 'espada' },
 ];
 
@@ -100,13 +101,16 @@ export async function paginaTorneo(ctx, id, pedida) {
     t.estado !== 'finalizado' ? barraJefe(t, ctx) : null,
     accionesTorneo(ctx, t));
 
-  const visibles = PESTANAS.filter((p) => p.id !== 'llaves' || t.llaves);
+  // Cuando el torneo termina, los equipos ya son públicos: la pestaña propia queda para quien entró en este navegador.
+  const visibles = PESTANAS.filter((p) => (p.id === 'llaves' ? t.llaves : p.id !== 'mi-equipo' || p.id === pestana || t.estado !== 'finalizado' || leerLlave(t.id)));
   const hotbar = h('nav', { class: 'hotbar hotbar-torneo', 'aria-label': 'Secciones del torneo' }, visibles.map((p) =>
     h('a', { href: base + '/' + p.id, 'aria-current': p.id === pestana ? 'page' : null }, icono(p.icono), p.texto,
       p.id === 'inscritos' ? h('span', { class: 'contador' }, String(d.inscritos.length)) : null)));
+  hotbar.style.setProperty('--letras', hotbar.textContent.replace(/\d/g, '').length);
   const contenido = h('div', { class: 'seccion' });
   if (pestana === 'inscritos') contenido.append(vistaInscritos(ctx, d));
   else if (pestana === 'disponibilidad') contenido.append(vistaDisponibilidad(ctx, d, (v) => { ctx.editando = v; }));
+  else if (pestana === 'mi-equipo') contenido.append(vistaMiEquipo(ctx, t, (v) => { ctx.editando = v; }));
   else if (pestana === 'llaves') contenido.append(vistaLlaves(ctx, d));
   else contenido.append(vistaInfo(ctx, d));
   return h('div', null, cab, h('div', { class: 'contenedor' }, hotbar, contenido));
@@ -183,6 +187,96 @@ function vistaInscritos(ctx, d) {
     lista);
 }
 
+// ---------- Entrar con nick y PIN: sirve para ver el equipo y para cambiar los horarios ----------
+// Lo que ya se pidió vive solo en memoria: ni el equipo ni el PIN se guardan en el navegador.
+const vistos = {};
+const salir = (id) => { olvidarLlave(id); delete vistos[id]; };
+
+function formularioAcceso(ctx, t, prefijo, alEntrar, ...extra) {
+  const nick = h('input', { type: 'text', id: prefijo + '-nick', autocomplete: 'username', maxlength: '16', required: true });
+  const pin = h('input', { type: 'text', class: 'pin', id: prefijo + '-pin', inputmode: 'numeric', pattern: '[0-9]{4,6}', maxlength: '6', autocomplete: 'off', required: true });
+  const enviar = h('button', { type: 'submit', class: 'boton boton-primario' }, 'Continuar');
+  const form = h('form', { class: 'formulario' },
+    h('div', { class: 'doble' },
+      h('div', { class: 'campo' }, h('label', { for: prefijo + '-nick' }, 'Tu nick'), nick),
+      h('div', { class: 'campo' }, h('label', { for: prefijo + '-pin' }, 'Tu PIN'), pin, h('span', { class: 'ayuda' }, 'El que elegiste al inscribirte. Si lo olvidaste, pídele al admin que lo reinicie.'))),
+    h('div', { class: 'fila' }, enviar, extra));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    enviar.disabled = true; enviar.classList.add('cargando');
+    try {
+      const r = await ctx.api.post('disponibilidad', { torneoId: t.id, nick: nick.value.trim(), pin: pin.value, soloVerificar: true });
+      guardarLlave(t.id, r.nick, r.llave || '');
+      vistos[t.id] = r;
+      alEntrar(r, pin.value);
+    } catch (err) {
+      avisoError(err.message);
+      enviar.disabled = false; enviar.classList.remove('cargando');
+    }
+  });
+  return { form, nick };
+}
+
+function vistaMiEquipo(ctx, t, alEditar) {
+  const zona = h('div', { class: 'pila', id: 'mi-equipo' });
+  const pedir = () => {
+    const { form } = formularioAcceso(ctx, t, 'me', (r) => { alEditar(false); mostrar(r); });
+    form.addEventListener('input', () => alEditar(true)); // lo nuevo del servidor no borra lo que se está escribiendo
+    zona.replaceChildren(h('section', { class: 'panel' }, h('h2', null, 'Mira tu equipo'),
+      h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-4)' }, 'Entra con el nick y el PIN de tu inscripción. Es el mismo PIN con el que cambias tus horarios.'), form));
+  };
+  const cargar = async (yo) => {
+    zona.replaceChildren(h('p', { class: 'secundario', role: 'status' }, 'Buscando tu equipo.'));
+    try {
+      const r = await ctx.api.post('disponibilidad', { torneoId: t.id, ...yo, soloVerificar: true });
+      vistos[t.id] = r;
+      mostrar(r);
+    } catch (err) {
+      if (err.codigo === 'llave') { salir(t.id); pedir(); avisoError(err.message); return; }
+      zona.replaceChildren(vacio('alerta', 'No se pudo cargar tu equipo', err.message, boton('Reintentar', { clase: 'boton-primario', icono: 'recargar', alPulsar: () => cargar(yo) })));
+    }
+  };
+  const mostrar = (r) => {
+    const i = r.inscripcion;
+    if (!i) { zona.replaceChildren(vacio('alerta', 'No se pudo cargar tu equipo', 'Inténtalo de nuevo en unos minutos.')); return; }
+    const editable = (t.estado === 'abierto' || t.estado === 'cerrado') && !t.horaOficial;
+    const especies = i.equipo.map((p) => L.especie(ctx.indice, p.especie));
+    const cuantos = (cat) => especies.filter((e) => e && e.cat === cat).length;
+    const tarjeta = (p, n) => {
+      const e = especies[n];
+      const clase = L.categoria(e);
+      const gs = i.gimmicks.filter((g) => g.slot === n);
+      return h('li', { class: 'mio slot' + (gs.length ? ' slot-especial' : '') },
+        h('h3', null, e ? e.nombre : p.especie),
+        h('p', { class: 'slot-objeto' }, e ? e.tipos.map((x, k) => [k ? ' / ' : '', h('span', null, L.NOMBRE_TIPO[x] || x)]) : null),
+        h('dl', { class: 'mio-datos' },
+          h('div', null, h('dt', null, 'Objeto'), h('dd', null, p.objeto || 'Sin objeto')),
+          clase ? h('div', null, h('dt', null, 'Cuenta como'), h('dd', null, clase)) : null,
+          gs.map((g) => h('div', { class: 'mio-gimmick' }, h('dt', null, 'Gimmick'), h('dd', null, g.tipo === 'tera' ? `Tera ${L.NOMBRE_TIPO[g.tera] || ''}` : L.GIMMICKS[g.tipo])))));
+    };
+    const dato = (a, b) => h('div', null, h('dt', null, a), h('dd', null, b));
+    const horas = L.normalizarRangos(r.disponibilidad || []).map(([a, b]) => h('li', null, `${mayuscula(T.diaLargo(a, T.zonaActual()))}, ${T.hora(a, T.zonaActual())} - ${T.hora(b, T.zonaActual())}`));
+    zona.replaceChildren(
+      h('div', null, h('h2', null, `Equipo de ${r.nick}`),
+        h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, t.equiposVisibles ? 'Las llaves ya se publicaron, así que ahora todos pueden ver los equipos en Inscritos.' : 'Solo lo ves tú con tu PIN, y el admin. Los demás lo verán cuando se publiquen las llaves.')),
+      h('ul', { class: 'mio-equipo' }, i.equipo.map(tarjeta)),
+      h('dl', { class: 'datos' },
+        dato('Iniciales', `${cuantos(1)} de ${t.reglas.maxIniciales}`), dato('Legendarios', `${cuantos(2)} de ${t.reglas.maxLegendarios}`), dato('Gimmicks', `${i.gimmicks.length} de ${t.reglas.maxGimmicks}`),
+        dato('Tu Discord', i.discord || 'Ya se borró'), i.pais ? dato('Tu país', L.nombrePais(i.pais)) : null, dato('Te inscribiste', T.hace(i.creado)),
+        i.comentario ? dato('Tu comentario', h('span', { translate: 'no' }, i.comentario)) : null),
+      horas.length ? h('section', { class: 'bloque' }, h('h2', null, 'Tus horarios'), h('ul', { class: 'mio-horas' }, horas)) : null,
+      editable ? h('p', { class: 'secundario' }, 'El equipo no se cambia después de inscribirte (Team Lock). Si ves un error, escríbele al admin en Discord antes de que cierren las inscripciones.') : null,
+      h('div', { class: 'fila' },
+        editable ? boton('Cambiar mis horarios', { clase: 'boton-primario', icono: 'calendario', alPulsar: () => { try { sessionStorage.setItem('cb-editar', t.id); } catch (e) { /* sin almacenamiento */ } ctx.navegar(enlaceTorneo(t.id) + '/disponibilidad'); } }) : null,
+        h('button', { type: 'button', class: 'boton boton-discreto salir', onclick: () => { salir(t.id); pedir(); } }, `No soy ${r.nick}`)));
+  };
+  const yo = leerLlave(t.id);
+  if (!yo) pedir();
+  else if (vistos[t.id] && vistos[t.id].nick === yo.nick && vistos[t.id].llave === yo.llave) mostrar(vistos[t.id]);
+  else cargar(yo);
+  return zona;
+}
+
 function vistaDisponibilidad(ctx, d, alEditar) {
   const t = d.torneo;
   const raiz = h('div', { class: 'pila' });
@@ -215,32 +309,13 @@ function vistaDisponibilidad(ctx, d, alEditar) {
         const r = await ctx.api.post('disponibilidad', { torneoId: t.id, ...guardado, soloVerificar: true });
         editar(r.nick, { llave: guardado.llave }, r.disponibilidad);
       } catch (err) {
-        if (err.codigo === 'llave') { olvidarLlave(t.id); pedirPin(); }
+        if (err.codigo === 'llave') { salir(t.id); pedirPin(); }
         else alEditar(false);
         avisoError(err.message);
       }
     };
     const pedirPin = () => {
-      const nick = h('input', { type: 'text', id: 'ed-nick', autocomplete: 'username', maxlength: '16', required: true });
-      const pin = h('input', { type: 'text', class: 'pin', id: 'ed-pin', inputmode: 'numeric', pattern: '[0-9]{4,6}', maxlength: '6', autocomplete: 'off', required: true });
-      const enviar = h('button', { type: 'submit', class: 'boton boton-primario' }, 'Continuar');
-      const form = h('form', { class: 'formulario' },
-        h('div', { class: 'doble' },
-          h('div', { class: 'campo' }, h('label', { for: 'ed-nick' }, 'Tu nick'), nick),
-          h('div', { class: 'campo' }, h('label', { for: 'ed-pin' }, 'Tu PIN'), pin, h('span', { class: 'ayuda' }, 'El que elegiste al inscribirte. Si lo olvidaste, pídele al admin que lo reinicie.'))),
-        h('div', { class: 'fila' }, enviar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: cancelar }, 'Cancelar')));
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        enviar.disabled = true; enviar.classList.add('cargando');
-        try {
-          const r = await ctx.api.post('disponibilidad', { torneoId: t.id, nick: nick.value.trim(), pin: pin.value, soloVerificar: true });
-          guardarLlave(t.id, r.nick, r.llave || '');
-          editar(r.nick, { pin: pin.value }, r.disponibilidad);
-        } catch (err) {
-          avisoError(err.message);
-          enviar.disabled = false; enviar.classList.remove('cargando');
-        }
-      });
+      const { form, nick } = formularioAcceso(ctx, t, 'ed', (r, pin) => editar(r.nick, { pin }, r.disponibilidad), boton('Cancelar', { clase: 'boton-discreto', alPulsar: cancelar }));
       zonaEdicion.replaceChildren(h('h2', { style: 'margin-bottom:var(--s-4)' }, 'Cambiar mis horarios'), form);
       alEditar(true);
       nick.focus();
@@ -255,6 +330,7 @@ function vistaDisponibilidad(ctx, d, alEditar) {
         guardar.disabled = true; guardar.classList.add('cargando');
         try {
           await ctx.api.post('disponibilidad', { torneoId: t.id, nick, ...acceso, disponibilidad: rang });
+          delete vistos[t.id];
           aviso('Horarios guardados', 'Ya aparecen en el calendario de todos.', { icono: 'calendario' });
           alEditar(false);
           ctx.recargar();
@@ -265,12 +341,12 @@ function vistaDisponibilidad(ctx, d, alEditar) {
       });
       zonaEdicion.replaceChildren(h('h2', null, `Horarios de ${nick}`), h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-4)' }, 'Pinta en verde las horas en que puedes jugar y guarda.'), cal.el,
         h('div', { class: 'fila', style: 'margin-top:var(--s-4)' }, guardar, h('button', { type: 'button', class: 'boton boton-discreto', onclick: cancelar }, 'Cancelar'),
-          acceso.llave ? h('button', { type: 'button', class: 'boton boton-discreto', onclick: () => { olvidarLlave(t.id); pedirPin(); } }, `No soy ${nick}`) : null));
+          acceso.llave ? h('button', { type: 'button', class: 'boton boton-discreto', onclick: () => { salir(t.id); pedirPin(); } }, `No soy ${nick}`) : null));
     };
     const dibujarInicio = () => zonaEdicion.replaceChildren(
       h('div', { class: 'fila', style: 'justify-content:space-between' },
-        h('div', null, h('h2', null, '¿Ya estás inscrito?'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, 'Puedes cambiar tus horarios con tu nick y tu PIN hasta que se fije la hora oficial.')),
-        boton('Cambiar mis horarios', { icono: 'lapiz', alPulsar: empezar })));
+        h('div', null, h('h2', null, '¿Ya estás inscrito?'), h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, 'Con tu nick y tu PIN ves tu equipo, y cambias tus horarios hasta que se fije la hora oficial.')),
+        h('div', { class: 'fila' }, boton('Cambiar mis horarios', { icono: 'lapiz', alPulsar: empezar }), boton('Ver mi equipo', { icono: 'candado', href: enlaceTorneo(t.id) + '/mi-equipo' }))));
     dibujarInicio();
     raiz.append(zonaEdicion);
     let pedido = false;
