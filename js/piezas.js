@@ -1,9 +1,9 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=7fa41f60';
-import { tr, trx, fechaTexto } from './idioma.js?v=7fa41f60';
-import * as T from './tiempo.js?v=7fa41f60';
-import { FONDOS, fondo } from './fondos.js?v=7fa41f60';
-import { leerLlave } from './llave.js?v=7fa41f60';
+import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=fe049313';
+import { tr, trx, fechaTexto } from './idioma.js?v=fe049313';
+import * as T from './tiempo.js?v=fe049313';
+import { FONDOS, fondo } from './fondos.js?v=fe049313';
+import { leerLlave } from './llave.js?v=fe049313';
 
 const L = window.Logica;
 
