@@ -1,12 +1,12 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN ni el código) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=86e039a8';
-import { guardarLlave, enlacePersonal } from './llave.js?v=86e039a8';
-import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=86e039a8';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=86e039a8';
-import { verReglas, item, legendariosTomados, avisoTomados } from './piezas.js?v=86e039a8';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=86e039a8';
-import { crearCalendario } from './calendario.js?v=86e039a8';
+import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=0295735f';
+import { guardarLlave, enlacePersonal } from './llave.js?v=0295735f';
+import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=0295735f';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=0295735f';
+import { verReglas, item, legendariosTomados, avisoTomados } from './piezas.js?v=0295735f';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=0295735f';
+import { crearCalendario } from './calendario.js?v=0295735f';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];

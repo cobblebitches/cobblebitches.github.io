@@ -1,4 +1,4 @@
-// Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
+// Lo arma tools/idiomas.js desde tools/idiomas.txt y las jergas: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "pe",
  "corto": {},
@@ -349,6 +349,7 @@ window.CB_TEXTOS = {
   "Comentario o duda (opcional)": "¿Algo que decir? (opcional)",
   "Marca las tres casillas de confirmación.": "Marca las tres casillas, no te hagas.",
   "Está tardando más de lo normal. No cierres la página.": "Está más lento que tráfico en la Javier Prado. No cierres la página.",
+  "No sabemos si tu inscripción llegó a guardarse. Toca \"Inscribirme\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.": "No sabemos si tu inscripción llegó a guardarse. Toca \"Anótame, causa\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.",
   "Logro desbloqueado": "¡Asu mare, lo lograste!",
   "Inscrito en {0}": "Adentro de {0}",
   "{0}, ya estás inscrito": "{0}, ya estás adentro, causa",
@@ -506,7 +507,6 @@ window.CB_TEXTOS = {
   "La basura del suelo se limpia sola.": "La basura del suelo se limpia sola, mano.",
   "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas.": "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas pues, huevón.",
   "Fueron días de caídas: ocho en dos días, todas por el mismo error de los combates. La causa se encontró y se corrigió el 27 de diciembre.": "Fueron días de caídas: ocho en dos días, todas por el mismo chongo de los combates. La causa se encontró y se corrigió el 27 de diciembre.",
-  "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1.": "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1, batería.",
   "Límite de nivel según tus medallas.": "Límite de nivel según tus medallas, pe.",
   "Las cabezas de mobs caen 2,5 % de las veces como máximo.": "Las cabezas de mobs caen 2,5 % de las veces como máximo, causa.",
   "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits.": "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits, mano.",

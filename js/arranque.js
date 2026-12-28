@@ -9,8 +9,8 @@
 
   // ---------- Idioma ----------
   // Hay una sola dirección para todos. Manda lo que cada quien eligió; si no, el idioma del sistema. Los buscadores leen el español.
-  // Peruano, chileno y argentino son en broma: solo salen si se eligen a mano.
-  var LANG = { es: 'es', en: 'en', fr: 'fr', pe: 'es-PE', cl: 'es-CL', ar: 'es-AR' };
+  // Los que llevan jerga (peruano, tejano, británico…) son en broma: solo salen si se eligen a mano.
+  var LANG = { es: 'es', en: 'en', fr: 'fr', pe: 'es-PE', cl: 'es-CL', ar: 'es-AR', esp: 'es-ES', tx: 'en-US', uk: 'en-GB' };
   var suyo = 'es';
   if (!/bot|crawl|spider|slurp|lighthouse|inspect|preview/i.test(navigator.userAgent)) {
     try { suyo = localStorage.getItem('cb-idioma') || ''; } catch (e) { suyo = ''; }
@@ -20,7 +20,7 @@
   window.CB_IDIOMA = { suyo: suyo, actual: idioma };
   if (idioma !== 'es') {
     html.lang = LANG[idioma];
-    d.write('<script src="js/' + idioma + '.js' + v + '"><\/script>'); // antes que todo lo demás: así nada se ve primero en español
+    (/^(tx|uk)$/.test(idioma) ? ['en', idioma] : [idioma]).forEach(function (x) { d.write('<script src="js/' + x + '.js' + v + '"><\/script>'); }); // antes que todo lo demás: así nada se ve primero en español
     // La barra, la portada y el pie vienen escritos en español: se cambian a medida que llegan, antes de pintarse.
     var cambia = function (nodo) {
       var D = window.CB_TEXTOS;

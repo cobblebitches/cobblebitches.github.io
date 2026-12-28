@@ -1,4 +1,4 @@
-// Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
+// Lo arma tools/idiomas.js desde tools/idiomas.txt y las jergas: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "ar",
  "corto": {},
@@ -388,7 +388,7 @@ window.CB_TEXTOS = {
   "Comentario o duda (opcional)": "¿Algo que decir? (opcional)",
   "Marca las tres casillas de confirmación.": "Marcá las tres casillas, no te hagas el gil.",
   "Está tardando más de lo normal. No cierres la página.": "Está más lento que el Sarmiento. No cierres la página.",
-  "No sabemos si tu inscripción llegó a guardarse. Toca \"Inscribirme\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.": "No sabemos si tu inscripción llegó a guardarse. Tocá \"Inscribirme\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.",
+  "No sabemos si tu inscripción llegó a guardarse. Toca \"Inscribirme\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.": "No sabemos si tu inscripción llegó a guardarse. Tocá \"Anotame, amigo\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.",
   "Logro desbloqueado": "¡Tremendo, lo lograste!",
   "Inscrito en {0}": "Adentro de {0}",
   "{0}, ya estás inscrito": "{0}, ya estás adentro, amigo",
@@ -581,7 +581,6 @@ window.CB_TEXTOS = {
   "La basura del suelo se limpia sola.": "La basura del suelo se limpia sola, posta.",
   "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas.": "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas, loco.",
   "Fueron días de caídas: ocho en dos días, todas por el mismo error de los combates. La causa se encontró y se corrigió el 27 de diciembre.": "Fueron días de caídas: ocho en dos días, todas por el mismo moco de los combates. La causa se encontró y se corrigió el 27 de diciembre.",
-  "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1.": "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1, papá.",
   "Límite de nivel según tus medallas.": "Límite de nivel según tus medallas, che.",
   "Las cabezas de mobs caen 2,5 % de las veces como máximo.": "Las cabezas de mobs caen 2,5 % de las veces como máximo, boludo.",
   "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits.": "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits, posta.",
