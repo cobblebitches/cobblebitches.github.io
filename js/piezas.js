@@ -1,9 +1,9 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=fe852b90';
-import { tr, trx, RAIZ, fechaTexto } from './idioma.js?v=fe852b90';
-import * as T from './tiempo.js?v=fe852b90';
-import { FONDOS, fondo } from './fondos.js?v=fe852b90';
-import { leerLlave } from './llave.js?v=fe852b90';
+import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=45cbc4b5';
+import { tr, trx, RAIZ, fechaTexto } from './idioma.js?v=45cbc4b5';
+import * as T from './tiempo.js?v=45cbc4b5';
+import { FONDOS, fondo } from './fondos.js?v=45cbc4b5';
+import { leerLlave } from './llave.js?v=45cbc4b5';
 
 const L = window.Logica;
 
@@ -155,9 +155,12 @@ export function accionesTorneo(ctx, t, { ver = false } = {}) {
   const editable = (t.estado === 'abierto' || t.estado === 'cerrado') && !t.horaOficial;
   const cambiar = (clase) => boton('Cambiar mis horarios', { clase, icono: 'calendario', alPulsar: () => { try { sessionStorage.setItem('cb-editar', t.id); } catch (e) { /* sin almacenamiento */ } ctx.navegar(base + '/disponibilidad'); } });
   const lista = [];
+  const equipo = () => boton('Ver mi equipo', { href: base + '/mi-equipo', icono: 'candado' });
   if (yo && editable) lista.push(cambiar('boton-primario'));
+  if (yo) lista.push(equipo());
   if (t.inscripcionesAbiertas) lista.push(boton(yo ? 'Inscribir a otra persona' : 'Inscribirme', { clase: yo ? 'boton-discreto' : 'boton-primario', href: base + '/inscribirme', icono: yo ? null : 'espada' }));
   if (!yo && editable && t.inscritos) lista.push(cambiar(''));
+  if (!yo && t.inscritos && t.estado !== 'finalizado') lista.push(equipo());
   if (t.estado === 'llaves') lista.push(boton('Ver las llaves', { clase: 'boton-primario', href: base + '/llaves', icono: 'espada' }));
   if (ver) lista.push(boton('Ver el torneo', { clase: lista.length ? '' : 'boton-primario', href: base }));
   return h('div', { class: 'fila' }, lista);
