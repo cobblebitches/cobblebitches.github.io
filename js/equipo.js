@@ -1,6 +1,6 @@
 // Editor del equipo de 6 Pokémon con autocompletado de especies de Cobblemon y reglas en vivo.
-import { h, boton, dialogo } from './ui.js?v=0295735f';
-import { tr } from './idioma.js?v=0295735f';
+import { h, boton, dialogo } from './ui.js?v=7fa41f60';
+import { tr } from './idioma.js?v=7fa41f60';
 
 const L = window.Logica;
 let contador = 0;

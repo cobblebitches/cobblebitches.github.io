@@ -1,10 +1,10 @@
 // El recorrido por el server y cómo entrar. Los textos están en datos.js.
-import { h, icono, boton, enLinea } from './ui.js?v=0295735f';
-import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=0295735f';
-import { FONDOS } from './fondos.js?v=0295735f';
-import * as T from './tiempo.js?v=0295735f';
-import { tr } from './idioma.js?v=0295735f';
-import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA } from './datos.js?v=0295735f';
+import { h, icono, boton, enLinea } from './ui.js?v=7fa41f60';
+import { cabecera, seccion, foto, datos, comando, plegables, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=7fa41f60';
+import { FONDOS } from './fondos.js?v=7fa41f60';
+import * as T from './tiempo.js?v=7fa41f60';
+import { tr } from './idioma.js?v=7fa41f60';
+import { SERVER, DUENO, PASOS_ENTRAR, PRIMEROS_PASOS, PREGUNTAS, PARADAS, RANGOS, FICHA } from './datos.js?v=7fa41f60';
 
 // El reinicio está escrito en hora de Perú; a quien vive en otra se le dice también la suya.
 const conHora = (texto) => (texto.includes(SERVER.reinicio) ? tr(texto.replace(SERVER.reinicio, '{0}')).replace('{0}', T.deTodosLosDias(360)) : texto);

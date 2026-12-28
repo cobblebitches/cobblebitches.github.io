@@ -1055,7 +1055,6 @@ window.CB_TEXTOS = {
   "Esta página necesita JavaScript para funcionar.": "Cette page a besoin de JavaScript pour fonctionner.",
   "Idioma": "Langue",
   "Cambiar idioma": "Changer de langue",
-  "Con jerga": "Argot espagnol",
   "¿Puedo entrar si soy de otro país?": "Puis-je jouer depuis un autre pays ?",
   "Sí. El server está en Perú, así que desde lejos vas a tener más ping. El chat, los menús y los comandos propios del server están en español; Minecraft y los mods salen en el idioma que elijas.": "Oui. Le serveur est au Pérou, donc tu auras plus de ping de loin. Le chat, les menus et les commandes propres au serveur sont en espagnol ; Minecraft et les mods s'affichent dans la langue que tu choisis.",
   "Invitar a alguien": "Inviter quelqu'un",

@@ -1,8 +1,8 @@
 // Historia y novedades: un registro del server y otro de la página. Los textos están en historia.js.
-import { h, enLinea } from './ui.js?v=0295735f';
-import { cabecera, fechaTexto } from './piezas.js?v=0295735f';
-import { base } from './idioma.js?v=0295735f';
-import { HISTORIA } from './historia.js?v=0295735f';
+import { h, enLinea } from './ui.js?v=7fa41f60';
+import { cabecera, fechaTexto } from './piezas.js?v=7fa41f60';
+import { base } from './idioma.js?v=7fa41f60';
+import { HISTORIA } from './historia.js?v=7fa41f60';
 
 const L = { es: 0, en: 1, fr: 2 }[base];
 const GRUPOS = [['nuevo', 'Nuevo'], ['cambio', 'Cambió'], ['arreglo', 'Arreglado']];
