@@ -1,9 +1,9 @@
 // Piezas visuales que comparten varias páginas: fotos, cabeceras, ítems, comandos, barra de jefe, podio y reglas.
-import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=caec52a5';
-import { tr, trx, fechaTexto } from './idioma.js?v=caec52a5';
-import * as T from './tiempo.js?v=caec52a5';
-import { FONDOS, fondo } from './fondos.js?v=caec52a5';
-import { leerLlave } from './llave.js?v=caec52a5';
+import { h, icono, enLinea, md, copiar, boton, aviso } from './ui.js?v=86e039a8';
+import { tr, trx, fechaTexto } from './idioma.js?v=86e039a8';
+import * as T from './tiempo.js?v=86e039a8';
+import { FONDOS, fondo } from './fondos.js?v=86e039a8';
+import { leerLlave } from './llave.js?v=86e039a8';
 
 const L = window.Logica;
 
@@ -165,6 +165,15 @@ export function accionesTorneo(ctx, t, { ver = false } = {}) {
   if (ver) lista.push(boton('Ver el torneo', { clase: lista.length ? '' : 'boton-primario', href: base }));
   return h('div', { class: 'fila' }, lista);
 }
+// Qué legendarios ya no se pueden elegir, sin decir de quién son: los demás arman su equipo con esto. `null` si el torneo no los hace exclusivos.
+export function legendariosTomados(d, indice) {
+  const t = d.torneo;
+  if (!t.reglas.legendariosExclusivos || t.estado === 'finalizado' || t.estado === 'llaves') return null;
+  return Object.keys(d.tomados || {}).map((base) => { const e = L.especie(indice, base); return e ? e.nombre : base; }).sort((a, b) => a.localeCompare(b));
+}
+export const avisoTomados = (nombres) => (nombres.length
+  ? [h('ul', { class: 'tomados-lista' }, nombres.map((n) => h('li', { class: 'chip chip-oro' }, n))), h('p', { class: 'pequeno secundario' }, 'Estos ya no se pueden elegir. No decimos de quién son.')]
+  : [h('p', { class: 'secundario' }, 'Ninguno todavía: puedes elegir el que quieras.')]);
 export const chipInscrito = (t) => { const yo = leerLlave(t.id); return yo ? h('span', { class: 'chip chip-abierto' }, icono('check'), `Estás inscrito como ${yo.nick}`) : null; };
 
 // El camino del mes: campeones semanales y, al fondo, la final.

@@ -1,12 +1,12 @@
 // Páginas de torneos: la lista con la Champions Road y el historial, y la página de cada torneo.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=caec52a5';
-import * as T from './tiempo.js?v=caec52a5';
-import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito } from './piezas.js?v=caec52a5';
-import { crearCalendario } from './calendario.js?v=caec52a5';
-import { crearLlaves } from './llaves.js?v=caec52a5';
-import { verEquipo } from './equipo.js?v=caec52a5';
-import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=caec52a5';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=caec52a5';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=86e039a8';
+import * as T from './tiempo.js?v=86e039a8';
+import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito, legendariosTomados, avisoTomados } from './piezas.js?v=86e039a8';
+import { crearCalendario } from './calendario.js?v=86e039a8';
+import { crearLlaves } from './llaves.js?v=86e039a8';
+import { verEquipo } from './equipo.js?v=86e039a8';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=86e039a8';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=86e039a8';
 
 const L = window.Logica;
 
@@ -141,6 +141,8 @@ function vistaInfo(ctx, d) {
   const dato = (nombre, valor) => h('div', null, h('dt', null, nombre), h('dd', null, valor));
   const raiz = h('div', { class: 'info-torneo' });
   if (t.estado === 'finalizado') raiz.append(bloque('Podio', podio(t.podio, t.nota)));
+  const tomados = legendariosTomados(d, ctx.indice);
+  if (tomados) raiz.append(bloque('Legendarios tomados', avisoTomados(tomados)));
   if (t.textos.premios) raiz.append(bloque('Premios', verPremios(t.textos.premios)));
   raiz.append(bloque('En resumen',
     t.textos.descripcion ? h('div', { class: 'texto' }, md(t.textos.descripcion)) : null,
@@ -183,7 +185,7 @@ function vistaInscritos(ctx, d) {
     tomados.length && t.reglas.legendariosExclusivos ? h('section', { class: 'bloque' }, h('h2', null, 'Legendarios tomados'),
       t.equiposVisibles
         ? h('dl', { class: 'tomados' }, tomados.map(([base, nick]) => h('div', null, h('dt', null, nombreEspecie(ctx, base)), h('dd', null, nick))))
-        : h('p', null, tomados.map(([base]) => nombreEspecie(ctx, base)).join(', '))) : null,
+        : avisoTomados(legendariosTomados(d, ctx.indice) || tomados.map(([base]) => nombreEspecie(ctx, base)))) : null,
     lista);
 }
 
@@ -258,7 +260,8 @@ function vistaMiEquipo(ctx, t, alEditar) {
     const horas = L.normalizarRangos(r.disponibilidad || []).map(([a, b]) => h('li', null, `${mayuscula(T.diaLargo(a, T.zonaActual()))}, ${T.hora(a, T.zonaActual())} - ${T.hora(b, T.zonaActual())}`));
     zona.replaceChildren(
       h('div', null, h('h2', null, `Equipo de ${r.nick}`),
-        h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, t.equiposVisibles ? 'Las llaves ya se publicaron, así que ahora todos pueden ver los equipos en Inscritos.' : 'Solo lo ves tú con tu PIN, y el admin. Los demás lo verán cuando se publiquen las llaves.')),
+        h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, t.equiposVisibles ? 'Las llaves ya se publicaron, así que ahora todos pueden ver los equipos en Inscritos.' : 'Solo lo ves tú con tu PIN, y el admin. Los demás lo verán cuando se publiquen las llaves.'),
+        !t.equiposVisibles && t.reglas.legendariosExclusivos && cuantos(2) ? h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, 'Tus legendarios sí salen como tomados, sin tu nombre, para que los demás sepan cuáles quedan.') : null),
       h('ul', { class: 'mio-equipo' }, i.equipo.map(tarjeta)),
       h('dl', { class: 'datos' },
         dato('Iniciales', `${cuantos(1)} de ${t.reglas.maxIniciales}`), dato('Legendarios', `${cuantos(2)} de ${t.reglas.maxLegendarios}`), dato('Gimmicks', `${i.gimmicks.length} de ${t.reglas.maxGimmicks}`),

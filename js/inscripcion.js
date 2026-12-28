@@ -1,12 +1,12 @@
 // Inscripción en 5 pasos: Jugador, Equipo, Gimmicks, Horarios y Confirmar.
 // El borrador (sin el PIN ni el código) se guarda en el navegador para no perder nada si se cierra la página.
-import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=caec52a5';
-import { guardarLlave, enlacePersonal } from './llave.js?v=caec52a5';
-import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=caec52a5';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=caec52a5';
-import { verReglas, item } from './piezas.js?v=caec52a5';
-import { crearSelectorEquipo, verEquipo } from './equipo.js?v=caec52a5';
-import { crearCalendario } from './calendario.js?v=caec52a5';
+import { h, icono, bandera, boton, aviso, vacio, dialogo, copiar, logo } from './ui.js?v=86e039a8';
+import { guardarLlave, enlacePersonal } from './llave.js?v=86e039a8';
+import { leerBorrador, guardarBorrador, borrarBorrador } from './borrador.js?v=86e039a8';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=86e039a8';
+import { verReglas, item, legendariosTomados, avisoTomados } from './piezas.js?v=86e039a8';
+import { crearSelectorEquipo, verEquipo } from './equipo.js?v=86e039a8';
+import { crearCalendario } from './calendario.js?v=86e039a8';
 
 const L = window.Logica;
 const PASOS = ['Jugador', 'Equipo', 'Gimmicks', 'Horarios', 'Confirmar'];
@@ -39,6 +39,7 @@ export async function paginaInscripcion(ctx, id) {
   const cuerpo = h('div', { class: 'panel' });
   const raiz = h('div', null, cabecera, h('div', { class: 'contenedor pila' }, pasos, errores, cuerpo));
 
+  const tomados = legendariosTomados(d, ctx.indice);
   const selector = crearSelectorEquipo({
     indice: ctx.indice, reglas: t.reglas, // Si ya se envió una vez sin saber el resultado, el legendario «tomado» puede ser el suyo: lo decide el servidor.
     tomados: b.intento ? {} : L.tomadosPorBase(d.tomados, ctx.indice), miNick: () => b.nick, valor: b.equipo,
@@ -162,6 +163,7 @@ export async function paginaInscripcion(ctx, id) {
       h('p', { class: 'secundario', style: 'margin:var(--s-2) 0 var(--s-5)' },
         `6 Pokémon, nivel ${r.nivel}. Máximo ${r.maxIniciales} inicial (cuenta toda su línea y formas regionales; otro jugador puede llevar el mismo) y ${r.maxLegendarios} legendarios, míticos, ultraentes o paradoja, distintos entre sí.`,
         r.legendariosExclusivos ? ' Los legendarios son exclusivos: si alguien ya lo eligió, aparece como tomado.' : ''),
+      tomados && !b.intento ? h('div', { style: 'margin-bottom:var(--s-5)' }, h('h3', { style: 'margin-bottom:var(--s-2)' }, 'Legendarios tomados'), avisoTomados(tomados)) : null,
       selector.el,
       h('div', { class: 'aviso aviso-oro', style: 'margin-top:var(--s-5)' }, icono('candado'), h('p', null, 'Team Lock: al inscribirte el equipo queda bloqueado todo el torneo, incluidos movimientos, objetos, naturaleza y habilidad.')),
       navegacion(),
