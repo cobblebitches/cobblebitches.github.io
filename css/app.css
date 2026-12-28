@@ -315,6 +315,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .tomados { margin: 0; display: grid; gap: var(--s-2) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); font-size: var(--t-xs); line-height: var(--lh-xs); }
 .tomados div { display: flex; justify-content: space-between; gap: var(--s-3); border-bottom: 2px solid var(--c-line); padding-block: var(--s-2); }
 .tomados dt { color: var(--c-primary); }
+.tomados-lista { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0 0 var(--s-2); padding: 0; max-width: none; }
+.tomados-lista li { margin: 0; }
 .tomados dd { margin: 0; color: var(--c-text-2); text-align: right; }
 .inscrito-num { color: var(--c-text-3); min-width: 2.5ch; }
 .inscrito-nick { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -557,7 +559,7 @@ td .fila { gap: var(--s-2); }
 @keyframes aro { to { transform: rotate(1turn); } }
 
 /* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=caec52a5") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=86e039a8") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }
@@ -667,7 +669,9 @@ html:not([data-ruta="inicio"]) main > .portada { display: none; }
 .vivo > .fila { grid-column: 1 / -1; }
 .vivo h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .vivo-datos p { margin-top: var(--s-2); font-size: var(--t-xs); line-height: var(--lh-xs); }
-@media (min-width: 900px) { .vivo { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 116px; padding: var(--s-5) var(--s-6); margin-top: calc(var(--s-7) * -1); gap: var(--s-5); } .vivo > .fila { grid-column: auto; } .vivo > .item { align-self: center; } }
+@media (min-width: 900px) { .vivo { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 172px; padding: var(--s-5) var(--s-6); margin-top: calc(var(--s-7) * -1); gap: var(--s-5); } .vivo > .fila { grid-column: 2; } }
+@media (min-width: 900px) { .vivo.esperando { min-height: 268px; } }
+.vivo .tomados-linea b { color: var(--c-primary); font-weight: 400; }
 .esperando .item, .campeon-equipo.esperando { animation: latir 1.2s steps(2) infinite; }
 @keyframes latir { 50% { opacity: .4; } }
 
