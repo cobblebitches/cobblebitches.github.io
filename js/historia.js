@@ -3,6 +3,27 @@
 // Lo ve todo el mundo: sin direcciones, claves ni nombres de jugadores que tuvieron un problema.
 
 const SERVER = [
+  { fecha: '2026-12-29', titulo: ['El mapa crece a 40.000 × 40.000', 'The map grows to 40,000 × 40,000', 'La carte passe à 40 000 × 40 000'],
+    nuevo: [
+      ['Hay un Amphitheater dentro del mapa. Antes el más cercano quedaba fuera del borde.', 'There is an Amphitheater inside the map. The closest one used to be past the border.', 'Il y a un Amphitheater dans la carte. Avant, le plus proche était au-delà de la bordure.'],
+    ],
+    cambio: [
+      ['El mapa pasa de 30.000 × 30.000 a 40.000 × 40.000 bloques. Se abre con el reinicio del 29 de diciembre.', 'The map goes from 30,000 × 30,000 to 40,000 × 40,000 blocks. It opens with the December 29 restart.', 'La carte passe de 30 000 × 30 000 à 40 000 × 40 000 blocs. Elle s’ouvre au redémarrage du 29 décembre.'],
+    ],
+    arreglo: [
+      ['Después de un tirón, el server podía sacarte con el mensaje “exceeding packet rate limit”. Ahora aguanta el doble antes de hacerlo.', 'After a freeze, the server could kick you with “exceeding packet rate limit”. It now allows twice as much before doing so.', 'Après un blocage, le serveur pouvait t’expulser avec « exceeding packet rate limit ». Il tolère maintenant le double avant de le faire.'],
+    ] },
+  { fecha: '2026-12-28', titulo: ['Arc Phone, dojo y capturas', 'Arc Phone, dojo and catches', 'Arc Phone, dojo et captures'],
+    cambio: [
+      ['Un empujón ya no te corta tan fácil una captura: la pelea sigue hasta los 64 bloques de distancia, antes 32.', 'Getting pushed no longer ends a catch so easily: the battle goes on up to 64 blocks away, it used to be 32.', 'Une bousculade n’interrompt plus si facilement une capture : le combat continue jusqu’à 64 blocs, contre 32 avant.'],
+    ],
+    arreglo: [
+      ['El Arc Phone te podía mandar a un monumento fuera del borde. Ahora solo marca los que puedes visitar.', 'The Arc Phone could send you to a monument past the border. It now only points to the ones you can visit.', 'L’Arc Phone pouvait t’envoyer vers un monument au-delà de la bordure. Il n’indique plus que ceux que tu peux visiter.'],
+      ['Buscar un monumento lejano con el Arc Phone podía congelar el server más de diez segundos.', 'Looking for a far monument with the Arc Phone could freeze the server for over ten seconds.', 'Chercher un monument lointain avec l’Arc Phone pouvait figer le serveur plus de dix secondes.'],
+      ['Más cosas que congelaban el server al tocar terreno sin cargar: las teles, los entrenadores que pasean y los cofres con comparador.', 'More things that froze the server when touching unloaded terrain: TVs, wandering trainers and chests with a comparator.', 'D’autres choses qui figeaient le serveur en touchant du terrain non chargé : les télés, les dresseurs qui se promènent et les coffres avec comparateur.'],
+      ['El primer entrenador de la torre de agua del dojo no tenía equipo.', 'The first trainer in the dojo’s water tower had no team.', 'Le premier dresseur de la tour d’eau du dojo n’avait pas d’équipe.'],
+      ['En esa misma torre, unos mobs salían sin una pieza de su armadura.', 'In that same tower, some mobs showed up missing a piece of armor.', 'Dans cette même tour, des mobs apparaissaient sans une pièce de leur armure.'],
+    ] },
   { fecha: '2026-12-27', titulo: ['Sin tirones al viajar', 'No more freezes when traveling', 'Fini les blocages en voyage'],
     nuevo: [
       ['Durante 30 días queda anotado quién pone o rompe un bloque y quién saca algo de un cofre. Si te roban, avisa en el Discord y se puede devolver.', 'For 30 days, the server keeps a record of who places or breaks a block and who takes something from a chest. If you get robbed, tell us on Discord and it can be put back.', 'Pendant 30 jours, le serveur note qui pose ou casse un bloc et qui prend quelque chose dans un coffre. Si on te vole, préviens sur le Discord et on peut te le rendre.'],
@@ -146,6 +167,10 @@ const SERVER = [
 ];
 
 const PAGINA = [
+  { fecha: '2026-12-28', titulo: ['Los idiomas suenan a su país', 'Languages that sound like home', 'Des langues qui sentent le pays'],
+    cambio: [
+      ['Peruano, chileno, argentino, español de España, tejano y británico, escritos de nuevo y sin filtro. Ahora hasta las pestañas hablan así.', 'Peruvian, Chilean, Argentinian, Spain’s Spanish, Texan and British, rewritten with no filter. Even the tabs talk like that now.', 'Péruvien, chilien, argentin, espagnol d’Espagne, texan et britannique, réécrits sans filtre. Même les onglets parlent comme ça maintenant.'],
+    ] },
   { fecha: '2026-12-27', titulo: ['Historia y novedades', 'History and news', 'Histoire et nouveautés'],
     nuevo: [
       ['Mi equipo: con tu PIN ves los Pokémon, objetos y gimmicks con los que te inscribiste. Solo los ves tú.', 'My team: with your PIN you can see the Pokémon, items and gimmicks you signed up with. Only you can see them.', 'Mon équipe : avec ton PIN, tu vois les Pokémon, objets et gimmicks de ton inscription. Toi seul les vois.'],

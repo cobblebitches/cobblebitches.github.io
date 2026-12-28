@@ -363,7 +363,7 @@ export const REGLAS_SERVER = [
 // ---------- Novedades (la más nueva arriba) ----------
 // Lo último del inicio: los tres títulos más nuevos de historia.js, con un resumen.
 export const NOVEDADES = [
+  { fecha: '2026-12-29', titulo: 'El mapa crece a 40.000 × 40.000', resumen: 'Más terreno por explorar y un Amphitheater dentro del borde, desde el reinicio del 29.' },
+  { fecha: '2026-12-28', titulo: 'Arc Phone, dojo y capturas', resumen: 'El Arc Phone ya solo marca monumentos dentro del mapa, y un empujón no te corta tan fácil una captura.' },
   { fecha: '2026-12-27', titulo: 'Sin tirones al viajar', resumen: 'Llegar a terreno nuevo ya no congela el server, y se arregló la caída de los combates.' },
-  { fecha: '2026-12-26', titulo: 'Viajes protegidos', resumen: 'Al cambiar de dimensión ya no apareces en el sitio equivocado.' },
-  { fecha: '2026-12-25', titulo: 'Todo se vende, Auction House y misiones', resumen: 'Más de 17.000 cosas con precio en /vender, un /ah entre jugadores y misiones diarias que pagan.' },
 ];
