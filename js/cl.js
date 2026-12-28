@@ -1,4 +1,4 @@
-// Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
+// Lo arma tools/idiomas.js desde tools/idiomas.txt y las jergas: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "cl",
  "corto": {},
@@ -434,6 +434,7 @@ window.CB_TEXTOS = {
   "Comentario o duda (opcional)": "¿Algo que decir? (opcional)",
   "Marca las tres casillas de confirmación.": "Marca las tres casillas, no te hagái el loco.",
   "Está tardando más de lo normal. No cierres la página.": "Está más lento que la micro un domingo. No cerrís la página.",
+  "No sabemos si tu inscripción llegó a guardarse. Toca \"Inscribirme\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.": "No sabemos si tu inscripción llegó a guardarse. Toca \"Anótame, compadre\" otra vez: si ya estaba guardada, te lo confirmamos sin duplicarla.",
   "Logro desbloqueado": "¡La raja, lo lograste!",
   "Inscrito en {0}": "Adentro de {0}",
   "{0}, ya estás inscrito": "{0}, ya estái adentro, compadre",
@@ -646,7 +647,6 @@ window.CB_TEXTOS = {
   "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas.": "Entraron los primeros jugadores. El 8 de diciembre jugaron 16 personas distintas, cachái.",
   "Dos casas por jugador y warps para todos.": "Dos casas por jugador y warps pa toos.",
   "Fueron días de caídas: ocho en dos días, todas por el mismo error de los combates. La causa se encontró y se corrigió el 27 de diciembre.": "Fueron días de caídas: ocho en dos días, toas por el mismo condoro de los combates. La causa se encontró y se corrigió el 27 de diciembre.",
-  "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1.": "Server nuevo con Cobblemon 1.8.4 y Minecraft 1.21.1 po.",
   "Límite de nivel según tus medallas.": "Límite de nivel según tus medallas po, compadre.",
   "Las cabezas de mobs caen 2,5 % de las veces como máximo.": "Las cabezas de mobs caen 2,5 % de las veces como máximo po, compadre.",
   "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits.": "Ya estaban /spawn, /sethome, /tpa, /back, /pc, /pokeheal y /kits, weón.",

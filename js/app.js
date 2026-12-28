@@ -1,11 +1,11 @@
 // Arranque: rutas, carga de cada página cuando se necesita, barra de ranuras y manejo de errores.
-import { crearApi } from './api.js?v=86e039a8';
-import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=86e039a8';
-import { limpiarBorradores } from './borrador.js?v=86e039a8';
-import { hace } from './tiempo.js?v=86e039a8';
-import { guardarLlave } from './llave.js?v=86e039a8';
-import { cabecera } from './piezas.js?v=86e039a8';
-import { tr, irAIdioma, otroIdioma } from './idioma.js?v=86e039a8';
+import { crearApi } from './api.js?v=0295735f';
+import { h, icono, cargando, vacio, boton, dialogo } from './ui.js?v=0295735f';
+import { limpiarBorradores } from './borrador.js?v=0295735f';
+import { hace } from './tiempo.js?v=0295735f';
+import { guardarLlave } from './llave.js?v=0295735f';
+import { cabecera } from './piezas.js?v=0295735f';
+import { tr, irAIdioma, otroIdioma } from './idioma.js?v=0295735f';
 
 // Si el navegador guardó la página anterior (sin esta barra), se pide la nueva una sola vez.
 if (!document.querySelector('.ranuras')) {
@@ -63,7 +63,7 @@ const ctx = {
 let pedidoIndice = null;
 function cargarIndice() {
   if (!pedidoIndice) {
-    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=86e039a8')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
+    pedidoIndice = (window.CB_ESPECIES ? Promise.resolve() : cargarScript('js/especies.js?v=0295735f')).then(() => { ctx.indice = window.Logica.indiceEspecies(window.CB_ESPECIES); return ctx.indice; });
     pedidoIndice.catch(() => { pedidoIndice = null; });
   }
   return pedidoIndice;
@@ -107,14 +107,14 @@ function ocupado() {
 const partes = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 // Si se cortó el internet a mitad, el navegador recuerda el módulo como fallido: hay que recargar.
 const parte = (cargar) => () => cargar().catch((e) => { throw Object.assign(new Error('No se pudo cargar esta parte de la página. Revisa tu internet e inténtalo otra vez.', { cause: e }), { codigo: 'modulo' }); });
-const inicio = parte(() => import('./inicio.js?v=86e039a8'));
-const torneos = parte(() => import('./torneos.js?v=86e039a8'));
-const servidor = parte(() => import('./servidor.js?v=86e039a8'));
-const novedades = parte(() => import('./novedades.js?v=86e039a8'));
-const guia = parte(() => import('./guia.js?v=86e039a8'));
-const wikis = parte(() => import('./wikis.js?v=86e039a8'));
-const inscripcion = parte(() => import('./inscripcion.js?v=86e039a8'));
-const panel = parte(() => import('./admin.js?v=86e039a8'));
+const inicio = parte(() => import('./inicio.js?v=0295735f'));
+const torneos = parte(() => import('./torneos.js?v=0295735f'));
+const servidor = parte(() => import('./servidor.js?v=0295735f'));
+const novedades = parte(() => import('./novedades.js?v=0295735f'));
+const guia = parte(() => import('./guia.js?v=0295735f'));
+const wikis = parte(() => import('./wikis.js?v=0295735f'));
+const inscripcion = parte(() => import('./inscripcion.js?v=0295735f'));
+const panel = parte(() => import('./admin.js?v=0295735f'));
 const PAGINAS = {
   inicio: () => inicio().then((m) => m.paginaInicio(ctx)),
   server: (p) => servidor().then((m) => m.paginaServer(ctx, p[1])),
@@ -308,4 +308,4 @@ render(false);
 
 // Lo que no hace falta para ver la página, cuando ya está quieta.
 const enCalma = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-window.addEventListener('load', () => enCalma(() => import('./extras.js?v=86e039a8').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });
+window.addEventListener('load', () => enCalma(() => import('./extras.js?v=0295735f').then((m) => m.iniciar(ctx)).catch(() => { /* son adornos */ })), { once: true });

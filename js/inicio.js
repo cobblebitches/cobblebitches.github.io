@@ -1,9 +1,9 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=86e039a8';
-import * as T from './tiempo.js?v=86e039a8';
-import { tr, trx } from './idioma.js?v=86e039a8';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion, legendariosTomados } from './piezas.js?v=86e039a8';
-import { SERVER, COFRE, MITADES, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=86e039a8';
+import { h, icono, boton, chipEstado } from './ui.js?v=0295735f';
+import * as T from './tiempo.js?v=0295735f';
+import { tr, trx } from './idioma.js?v=0295735f';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion, legendariosTomados } from './piezas.js?v=0295735f';
+import { SERVER, COFRE, MITADES, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=0295735f';
 
 const L = window.Logica;
 
@@ -101,7 +101,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=86e039a8'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=0295735f'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());

@@ -1,4 +1,4 @@
-// Lo arma tools/idiomas.js desde tools/idiomas.txt: no se edita a mano.
+// Lo arma tools/idiomas.js desde tools/idiomas.txt y las jergas: no se edita a mano.
 window.CB_TEXTOS = {
  "idioma": "en",
  "corto": {
