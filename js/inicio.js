@@ -1,9 +1,9 @@
 // Inicio: qué es el server, el torneo en marcha, el cofre con todo lo que hay, cómo entrar, el campeón y quién lo lleva.
-import { h, icono, boton, chipEstado } from './ui.js?v=caec52a5';
-import * as T from './tiempo.js?v=caec52a5';
-import { tr, trx } from './idioma.js?v=caec52a5';
-import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion } from './piezas.js?v=caec52a5';
-import { SERVER, COFRE, MITADES, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=caec52a5';
+import { h, icono, boton, chipEstado } from './ui.js?v=86e039a8';
+import * as T from './tiempo.js?v=86e039a8';
+import { tr, trx } from './idioma.js?v=86e039a8';
+import { item, foto, seccion, cuandoTexto, mayuscula, enlaceTorneo, accionesTorneo, chipInscrito, cuantosVan, fechaTexto, tarjetaDueno, conexion, legendariosTomados } from './piezas.js?v=86e039a8';
+import { SERVER, COFRE, MITADES, COMANDOS, PASOS_ENTRAR, NOVEDADES, DUENO } from './datos.js?v=86e039a8';
 
 const L = window.Logica;
 
@@ -69,9 +69,19 @@ function jefeDePortada(t) {
   return h('a', { class: 'jefe', href: enlaceTorneo(t.id) }, h('span', { class: 'jefe-titulo' }, trx('{0}: {1}', t.nombre, estado)), h('span', { class: 'jefe-barra', 'aria-hidden': 'true' }, h('span', { class: 'jefe-relleno', style: `transform:scaleX(${Math.max(0, Math.min(1, frac)).toFixed(3)})` })), h('span', { class: 'jefe-pie' }, texto));
 }
 
+// Los legendarios que ya no quedan, en la misma tarjeta. Necesita la lista de especies: llega un poco después.
+function tomadosDeFicha(t, ctx) {
+  if (!t.reglas.legendariosExclusivos || !t.inscritos || !/^(abierto|cerrado)$/.test(t.estado)) return null;
+  const p = h('p', { class: 'secundario tomados-linea' }, 'Legendarios tomados:', ' …');
+  Promise.all([ctx.api.leer('torneo', { id: t.id }), ctx.cargarIndice()]).then(([d, indice]) => {
+    const xs = legendariosTomados(d, indice) || [];
+    p.replaceChildren(...(xs.length ? [tr('Legendarios tomados:'), ' ', h('b', null, xs.join(', '))] : [tr('Legendarios tomados: ninguno todavía')]));
+  }).catch(() => p.remove());
+  return p;
+}
 const fichaTorneo = (t, ctx) => [item('trofeo'),
   h('div', { class: 'vivo-datos' }, h('h2', null, h('a', { href: enlaceTorneo(t.id) }, t.nombre), chipEstado(t), chipInscrito(t)),
-    h('p', { class: 'secundario' }, `${mayuscula(cuandoTexto(t))}. ${tr(cuantosVan(t.inscritos))}.`)),
+    h('p', { class: 'secundario' }, `${mayuscula(cuandoTexto(t))}. ${tr(cuantosVan(t.inscritos))}.`), tomadosDeFicha(t, ctx)),
   accionesTorneo(ctx, t, { ver: true })];
 
 // ---------- El campeón ----------
@@ -91,7 +101,7 @@ function bandaCampeon(c, d, ctx) {
     const ojo = new IntersectionObserver((xs) => {
       if (!xs.some((x) => x.isIntersecting)) return;
       ojo.disconnect();
-      Promise.all([import('./equipo.js?v=caec52a5'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
+      Promise.all([import('./equipo.js?v=86e039a8'), ctx.cargarIndice()]).then(([m, indice]) => { equipo.classList.remove('esperando'); equipo.replaceChildren(m.verEquipo(c.equipo, c.gimmicks, indice)); }).catch(() => equipo.remove());
     }, { rootMargin: '400px' });
     ojo.observe(equipo);
     ctx.alSalir(() => ojo.disconnect());
