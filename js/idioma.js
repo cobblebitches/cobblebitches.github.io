@@ -1,12 +1,14 @@
-// El idioma de la página. Todo está escrito en español; en /en/ y /fr/ se carga además un diccionario (js/en.js, js/fr.js)
-// y cada texto se cambia al dibujarlo. Los nombres del juego y los comandos no se traducen: así se ven dentro del server.
+// El idioma de la página. Todo está escrito en español; para los demás, arranque.js carga además un diccionario (js/en.js, js/pe.js…)
+// y cada texto se cambia al dibujarlo. Peruano, chileno y argentino (pe, cl, ar) son español con jerga: números, fechas y horas no cambian. Los nombres del juego y los comandos no se traducen: así se ven dentro del server.
 const W = typeof window === 'undefined' ? {} : window;
 const D = W.CB_TEXTOS || null;
 export const idioma = D ? D.idioma : 'es';
+const INTL = { en: 'en-US', fr: 'fr-FR' }[idioma];
+export const enEspanol = !INTL;
 
 // "3.400" y "1,5" como se escriben en cada idioma.
 const CIFRA = /^([+×]?)(\d{1,3}(?:\.\d{3})+|\d+(?=,))(?:,(\d{1,2}))?$/;
-const cifra = (s) => { const m = CIFRA.exec(s); return m ? m[1] + m[2].replace(/\./g, idioma === 'en' ? ',' : '\u00a0') + (m[3] ? (idioma === 'en' ? '.' : ',') + m[3] : '') : s; };
+const cifra = (s) => { if (!INTL) return s; const m = CIFRA.exec(s); return m ? m[1] + m[2].replace(/\./g, idioma === 'en' ? ',' : '\u00a0') + (m[3] ? (idioma === 'en' ? '.' : ',') + m[3] : '') : s; };
 
 // Los textos con {0} se vuelven patrones. Se prueban del más largo al más corto, y solo si su parte fija está en el texto.
 const fijo = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -41,6 +43,7 @@ export function tr(texto) {
   const r = antes + buscar(s) + despues;
   if (recuerdo.size > 6000) recuerdo.clear();
   recuerdo.set(texto, r);
+  if (!INTL && r !== texto) recuerdo.set(r, r); // la jerga también es español: lo ya cambiado no se vuelve a cambiar
   return r;
 }
 
@@ -51,8 +54,7 @@ export function trx(plantilla, ...datos) {
 }
 
 // ---------- Horas y fechas ----------
-const INTL = { en: 'en-US', fr: 'fr-FR' }[idioma];
-if (D && W.Logica) {
+if (INTL && W.Logica) {
   const f = (o) => new Intl.DateTimeFormat(INTL, Object.assign({ timeZone: 'UTC' }, o));
   const largo = f({ weekday: 'long', day: 'numeric', month: 'long' });
   const corto = f({ weekday: 'short', day: 'numeric', month: 'short' });
@@ -75,14 +77,16 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 // "2026-12-24" → "24 de diciembre", "December 24" o "24 décembre".
 export function fechaTexto(iso) {
   const [, m, d] = iso.split('-').map(Number);
-  return D ? new Intl.DateTimeFormat(INTL, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(iso + 'T00:00:00Z')) : `${d} de ${MESES[m - 1]}`;
+  return INTL ? new Intl.DateTimeFormat(INTL, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(iso + 'T00:00:00Z')) : `${d} de ${MESES[m - 1]}`;
 }
 // "1,5": los decimales sueltos que arma la página.
 export const decimal = (n) => (idioma === 'en' ? String(n) : String(n).replace('.', ','));
 
 // ---------- Cambiar de idioma ----------
-export const RAIZ = W.CB_RAIZ || '';
+// Siempre la misma dirección: se recuerda el idioma y la página se vuelve a abrir donde estaba.
 export function irAIdioma(cual) {
   try { localStorage.setItem('cb-idioma', cual); } catch (e) { /* sin almacenamiento */ }
-  location.assign((cual === 'es' ? RAIZ || './' : RAIZ + cual + '/') + location.hash);
+  location.reload();
 }
+// El panel del admin se usa en español. Al entrar o salir de él desde otro idioma hay que volver a abrir la página.
+export const otroIdioma = (pagina) => { const i = W.CB_IDIOMA; return !!i && (pagina === 'admin' ? 'es' : i.suyo) !== i.actual; };

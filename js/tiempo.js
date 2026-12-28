@@ -1,7 +1,7 @@
 // Zonas horarias y formatos de tiempo. El calendario del torneo se arma en hora de Perú;
 // el selector solo cambia cómo se leen las horas.
-import { h } from './ui.js?v=45cbc4b5';
-import { trx } from './idioma.js?v=45cbc4b5';
+import { h } from './ui.js?v=caec52a5';
+import { trx } from './idioma.js?v=caec52a5';
 
 const L = window.Logica;
 export const ZONAS = [
