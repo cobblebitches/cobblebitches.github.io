@@ -1,5 +1,5 @@
 // Dibujo de las llaves (eliminación directa) a partir del estado guardado.
-import { h, icono } from './ui.js?v=62511b0b';
+import { h, icono } from './ui.js?v=c94c3c4f';
 
 const L = window.Logica;
 
@@ -50,6 +50,7 @@ function tarjeta(m, alTocar) {
     return h('div', { class: clase },
       h('span', { class: 'nick' }, texto),
       gano && m.wo ? h('span', { class: 'chip' }, 'W.O.') : null,
+      nick && !gano && m.dq ? h('span', { class: 'chip' }, 'Descalificado') : null,
       gano && m.marcador ? h('span', null, m.marcador) : null,
       gano ? icono('estrella') : null);
   };

@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=62511b0b';
-import { crearCalendario } from './calendario.js?v=62511b0b';
-import { crearLlaves } from './llaves.js?v=62511b0b';
-import { verEquipo } from './equipo.js?v=62511b0b';
-import { FONDOS, urlFondo } from './fondos.js?v=62511b0b';
-import * as T from './tiempo.js?v=62511b0b';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=c94c3c4f';
+import { crearCalendario } from './calendario.js?v=c94c3c4f';
+import { crearLlaves } from './llaves.js?v=c94c3c4f';
+import { verEquipo } from './equipo.js?v=c94c3c4f';
+import { FONDOS, urlFondo } from './fondos.js?v=c94c3c4f';
+import * as T from './tiempo.js?v=c94c3c4f';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';
@@ -20,7 +20,9 @@ const olvidarEdiciones = () => { try { Object.keys(sessionStorage).filter((k) =>
 const PLANTILLA = {
   descripcion: 'Torneo semanal de **Cobblebitches**. Formato **Singles 6v6**, nivel fijo 50 y eliminación directa. Si somos impares, hay pase directo por sorteo.',
   reglas: '',
-  premios: '- **1.º:** \n- **2.º:** \n- **3.º:** ',
+  premios: ['- **1.º:** Rango Champ · 500.000 CobbleDollars · 20 Rare Candy · Un Pokémon tuyo se vuelve shiny · Megapiedra, Red Orb, Blue Orb o cristal Z a elección · Prioridad para elegir legendarios en el próximo torneo · Tu personaje como NPC «Campeón vigente» con tu skin',
+    '- **2.º:** Ítem exclusivo del admin · 250.000 CobbleDollars · 10 Rare Candy · Un Pokémon tuyo se vuelve shiny · Cristal Z al azar',
+    '- **3.º:** 100.000 CobbleDollars · 5 Rare Candy · Un Pokémon tuyo se vuelve shiny'].join('\n'),
 };
 
 // Fecha y hora de Perú <-> ISO
@@ -306,7 +308,7 @@ function editorTorneo(ctx, datos, t, adminApi) {
   const f = {
     nombre: h('input', { type: 'text', id: 'ed-nombre', maxlength: '60', value: t.nombre, required: true }),
     tipo: h('select', { id: 'ed-tipo' }, h('option', { value: 'semanal', selected: t.tipo !== 'final' || null }, 'Semanal'), h('option', { value: 'final', selected: t.tipo === 'final' || null }, 'Final del mes (Champions Road)')),
-    mes: h('input', { type: 'month', id: 'ed-mes', value: t.mes || L.hoyPeru(Date.now()).slice(0, 7) }),
+    mes: h('input', { type: 'month', id: 'ed-mes', value: t.mes || (c.inicio || L.hoyPeru(Date.now())).slice(0, 7) }),
     portada: h('select', { id: 'ed-portada' }, h('option', { value: '' }, 'Automática'), FONDOS.map((x) => h('option', { value: x.slug, selected: t.portada === x.slug || null }, x.nombre))),
     cierreFecha: h('input', { type: 'date', id: 'ed-cierre-f', value: cierre.fecha }),
     cierreHora: h('input', { type: 'time', id: 'ed-cierre-h', value: cierre.hora || '23:59' }),
@@ -337,10 +339,11 @@ function editorTorneo(ctx, datos, t, adminApi) {
   };
   [f.cierreFecha, f.cierreHora, f.inicio, f.desde].forEach((x) => x.addEventListener('input', revisarCierre));
   revisarCierre();
-  const campoMes = campo('ed-mes', 'Mes del Champions Road', f.mes);
-  const sincronizarTipo = () => { campoMes.hidden = f.tipo.value !== 'final'; };
-  f.tipo.addEventListener('change', sincronizarTipo);
-  sincronizarTipo();
+  const campoMes = campo('ed-mes', 'Cuenta para el Champions Road de', f.mes, 'Un semanal que se juega tarde puede contar para el mes anterior.');
+  // El mes sigue al calendario hasta que se elige otro a mano.
+  let mesAMano = Boolean(t.mes && c.inicio && t.mes !== c.inicio.slice(0, 7));
+  f.mes.addEventListener('input', () => { mesAMano = true; });
+  f.inicio.addEventListener('input', () => { if (!mesAMano && f.tipo.value !== 'final' && f.inicio.value) f.mes.value = f.inicio.value.slice(0, 7); });
   const previa = h('img', { alt: '', style: 'aspect-ratio:16/9;object-fit:cover;border:2px solid #000;max-width:240px' });
   const pintarPrevia = () => { previa.src = urlFondo(f.portada.value || 'estadio-arriba', 480); };
   f.portada.addEventListener('change', pintarPrevia);
@@ -357,7 +360,7 @@ function editorTorneo(ctx, datos, t, adminApi) {
     h('div', { class: 'fila' },
       boton('Recuperar', { clase: 'boton-chico boton-primario', alPulsar: () => {
         for (const [k, v] of Object.entries(previos)) if (f[k] && k !== 'codigo') { if (f[k].type === 'checkbox') f[k].checked = Boolean(v); else f[k].value = String(v); }
-        sincronizarTipo(); pintarPrevia(); revisarCierre();
+        pintarPrevia(); revisarCierre();
         recuperar.remove();
       } }),
       boton('Descartar', { clase: 'boton-chico boton-discreto', alPulsar: () => { guardarEdicion(idBorrador, null); recuperar.remove(); } })))) : null;
@@ -402,7 +405,7 @@ function editorTorneo(ctx, datos, t, adminApi) {
     const road = L.championsRoad(datos.torneos, t.mes);
     form.prepend(h('section', { class: 'panel formulario' }, h('h3', null, `Clasificados de ${L.nombreMes(t.mes)}`),
       h('p', { class: 'secundario' }, road.clasificados.length ? road.clasificados.join(', ') : 'Todavía no hay campeones semanales este mes.'),
-      h('div', { class: 'campo' }, h('label', { for: 'ed-comodines' }, 'Comodines (jugadores invitados a la final)'), caja, h('span', { class: 'ayuda' }, 'Por ejemplo, subcampeones si alguien ganó dos semanas.')),
+      h('div', { class: 'campo' }, h('label', { for: 'ed-comodines' }, 'Comodines (jugadores invitados a la final)'), caja, h('span', { class: 'ayuda' }, 'Solo si quieres invitar a alguien más. Si un campeón gana dos semanas, no entra nadie en su lugar: le vale como un bye.')),
       h('div', null, btn)));
   }
 
@@ -456,6 +459,19 @@ function vistaInscritosAdmin(ctx, t, ins, adminApi) {
     try { await hacer(i, que); } finally { ocupado = false; }
   };
   const hacer = async (i, que) => {
+    if (que === 'descalificar') {
+      const motivo = h('input', { type: 'text', id: 'dq-motivo', maxlength: '200' });
+      const seguro = await dialogo({ titulo: `Descalificar a ${i.nick}`, contenido: h('div', { class: 'pila' }, h('p', { class: 'secundario' }, 'Pierde lo que le quede por jugar. Si ya estaba en el podio, los demás suben un puesto.'), h('div', { class: 'campo' }, h('label', { for: 'dq-motivo' }, 'Motivo (sale en Discord)'), motivo)),
+        acciones: [{ texto: 'Cancelar', clase: 'boton' }, { texto: 'Descalificar', clase: 'boton-peligro', valor: true }] });
+      if (seguro !== true) return;
+      try { await adminApi('descalificar', { id: t.id, nick: i.nick, motivo: motivo.value.trim() }); ctx.recargar(); } catch (e) { avisoError(e.message); }
+      return;
+    }
+    if (que === 'perdonar') {
+      if (!(await confirmar('Perdonar a ' + i.nick, 'Vuelve al torneo y se deshace lo que perdió por la descalificación, si la partida siguiente no se jugó.', 'Perdonar'))) return;
+      try { await adminApi('perdonar', { id: t.id, nick: i.nick }); ctx.recargar(); } catch (e) { avisoError(e.message); }
+      return;
+    }
     if (que === 'eliminar' && !(await confirmar('Eliminar inscripción', `La inscripción de ${i.nick} pasa a la papelera, en la lista de torneos. Puedes restaurarla durante 30 días.`, 'Eliminar', true))) return;
     if (que === 'borrarContacto' && !(await confirmar('Borrar sus datos de contacto', `Se borran el Discord, el comentario y el PIN de ${i.nick}. Su equipo y sus resultados quedan. No se puede deshacer.`, 'Borrar', true))) return;
     if (que === 'resetPin' && !(await confirmar('Reiniciar PIN', `Se crea un PIN nuevo para ${i.nick}. Tendrás que pasárselo por Discord.`, 'Reiniciar'))) return;
@@ -478,14 +494,14 @@ function vistaInscritosAdmin(ctx, t, ins, adminApi) {
   };
   return h('div', { class: 'pila' },
     h('div', { class: 'fila' }, boton('Descargar CSV', { icono: 'abajo', alPulsar: exportar }), h('span', { class: 'pequeno tenue' }, 'Todo también está en la pestaña "Inscripciones" de tu Google Sheet.')),
-    conLlaves ? h('p', { class: 'secundario' }, 'Con las llaves armadas ya no se puede retirar ni eliminar a un jugador. Si alguien no se presenta, repórtalo como W.O. en Llaves.') : null,
+    conLlaves ? h('p', { class: 'secundario' }, 'Con las llaves armadas ya no se puede retirar ni eliminar a un jugador. Si alguien no se presenta, repórtalo como W.O. en Llaves. Si hizo trampa, descalifícalo.') : null,
     h('p', { class: 'pequeno tenue' }, 'El Discord, el comentario y el PIN se borran solos 30 días después del torneo, cuando entras a este panel.'),
     h('div', { class: 'tabla-scroll' }, h('table', null,
       h('thead', null, h('tr', null, ['#', 'Nick', 'Discord', 'Equipo', 'Gimmicks', 'Horas', 'Comentario', 'Acciones'].map((x) => h('th', null, x)))),
       h('tbody', null, ins.map((i, n) => h('tr', { class: i.estado === 'retirado' ? 'retirado' : null },
         h('td', null, String(n + 1)),
-        h('td', null, h('div', { class: 'fila' }, bandera(i.pais), i.nick)),
-        h('td', null, h('div', { class: 'fila' }, i.discord, i.discord ? h('button', { type: 'button', class: 'boton boton-chico boton-discreto', 'aria-label': 'Copiar Discord de ' + i.nick, onclick: () => copiar(i.discord) }, icono('copiar')) : null)),
+        h('td', null, h('div', { class: 'fila' }, bandera(i.pais), i.nick), i.descalificado ? h('p', { class: 'pequeno rojo' }, `Descalificado: ${i.descalificado.motivo}`) : null, i.conflicto ? h('p', { class: 'pequeno rojo' }, `Tiene que cambiar ${i.conflicto.join(' y ')}`) : null),
+        h('td', null, h('div', { class: 'fila' }, i.discord, i.discord ? h('button', { type: 'button', class: 'boton boton-chico boton-discreto', 'aria-label': 'Copiar Discord de ' + i.nick, onclick: () => copiar(i.discord) }, icono('copiar')) : null), i.vinculado ? h('span', { class: 'pequeno verde' }, 'Vinculado en el server') : null),
         h('td', null, i.equipo.map((p) => nombre(p.especie)).join(', ') || '—'),
         h('td', null, (i.gimmicks || []).map((g) => g.tipo === 'tera' ? `Tera ${L.NOMBRE_TIPO[g.tera] || ''}: ${nombre((i.equipo[g.slot] || {}).especie)}` : `${L.GIMMICKS[g.tipo]}: ${nombre((i.equipo[g.slot] || {}).especie)}`).join(', ') || '—'),
         h('td', null, String(L.slotsDesdeRangos(t.calendario, i.disponibilidad || []).size * t.calendario.bloque / 60)),
@@ -493,6 +509,7 @@ function vistaInscritosAdmin(ctx, t, ins, adminApi) {
         h('td', null, h('div', { class: 'fila' },
           conLlaves ? null : i.estado === 'activo' ? h('button', { type: 'button', class: 'boton boton-chico', onclick: () => accion(i, 'retirar') }, 'Retirar') : h('button', { type: 'button', class: 'boton boton-chico', onclick: () => accion(i, 'reactivar') }, 'Reactivar'),
           conLlaves ? null : h('button', { type: 'button', class: 'boton boton-chico', onclick: () => accion(i, 'resetPin') }, 'Nuevo PIN'),
+          conLlaves && i.estado === 'activo' ? h('button', { type: 'button', class: 'boton boton-chico' + (i.descalificado ? '' : ' boton-peligro'), onclick: () => accion(i, i.descalificado ? 'perdonar' : 'descalificar') }, i.descalificado ? 'Perdonar' : 'Descalificar') : null,
           conLlaves && (i.discord || i.comentario) ? h('button', { type: 'button', class: 'boton boton-chico', onclick: () => accion(i, 'borrarContacto') }, 'Borrar contacto') : null,
           conLlaves && i.estado === 'activo' ? null : h('button', { type: 'button', class: 'boton boton-chico boton-discreto boton-peligro', onclick: () => accion(i, 'eliminar'), 'aria-label': 'Eliminar a ' + i.nick }, icono('papelera'))))))))));
 }
@@ -611,7 +628,8 @@ function vistaAjustes(ctx, datos, adminApi) {
   const a = datos.ajustes;
   const webhook = h('input', { type: 'url', id: 'aj-webhook', placeholder: a.webhook ? 'Ya hay un webhook guardado (escribe otro para cambiarlo)' : 'https://discord.com/api/webhooks/…', autocomplete: 'off' });
   const pagina = h('input', { type: 'url', id: 'aj-pagina', value: a.paginaUrl || '', placeholder: 'https://cobblebitches.github.io' });
-  const eventos = { apertura: 'Inscripciones abiertas (con fechas y premios)', inscripcion: 'Nueva inscripción', cierre: 'Inscripciones cerradas (con mejores horarios)', hora: 'Hora oficial fijada', llaves: 'Llaves publicadas', campeon: 'Campeón coronado' };
+  const eventos = { apertura: 'Inscripciones abiertas (con fechas y premios)', inscripcion: 'Nueva inscripción', cierre: 'Inscripciones cerradas (con mejores horarios)', hora: 'Hora oficial fijada', llaves: 'Llaves publicadas', campeon: 'Campeón coronado',
+    bracket: 'Bracket: un mensaje que se actualiza solo', recordatorio: 'Recordatorio una hora y 15 minutos antes', pelea: 'Pelea por empezar (menciona a los dos)', resultado: 'Resultado de cada pelea', descalificado: 'Descalificación', conflicto: 'Legendario que hay que cambiar', premios: 'Premios entregados' };
   const casillas = Object.fromEntries(Object.keys(eventos).map((k) => [k, h('input', { type: 'checkbox', checked: a.eventos[k] !== false || null })]));
   const guardar = h('button', { type: 'submit', class: 'boton boton-primario' }, icono('check'), 'Guardar');
   const formDiscord = h('form', { class: 'panel formulario' },
@@ -635,7 +653,28 @@ function vistaAjustes(ctx, datos, adminApi) {
     } catch (err) { avisoError(err.message); guardar.disabled = false; guardar.classList.remove('cargando'); }
   });
 
-  return h('div', { class: 'rejilla-2' }, formDiscord, h('div', { class: 'pila' }, formPassword(adminApi),
+  // El server de Minecraft: se conecta una sola vez con la clave que él mismo crea.
+  const clave = h('input', { type: 'password', id: 'aj-clave', autocomplete: 'off', spellcheck: 'false', placeholder: a.server ? 'Ya hay una clave guardada (pega otra para cambiarla)' : 'Pega aquí la clave' });
+  const conectar = h('button', { type: 'submit', class: 'boton boton-primario' }, icono('check'), 'Guardar clave');
+  const formServer = h('form', { class: 'panel formulario' },
+    h('h3', null, 'Server de Minecraft'),
+    h('p', { class: a.server && a.serverVisto ? 'verde' : 'secundario' }, !a.server ? 'Estado: sin conectar.' : a.serverVisto ? `Estado: conectado. Última visita ${T.hace(a.serverVisto)}.` : 'Estado: clave guardada, todavía no lo visita el server.'),
+    h('p', { class: 'secundario' }, 'En el juego abre /admintorneo, toca «Clave del server» y cópiala. Así el server arma las llaves, reporta los resultados y mantiene el bracket de Discord.'),
+    h('div', { class: 'campo' }, h('label', { for: 'aj-clave' }, 'Clave del server'), clave),
+    h('div', { class: 'fila' }, conectar,
+      a.server ? h('button', { type: 'button', class: 'boton boton-discreto boton-peligro', onclick: async () => { if (!(await confirmar('Desconectar el server', 'El server deja de actualizar los torneos hasta que pegues otra clave.', 'Desconectar', true))) return; try { await adminApi('ajustes', { claveServidor: '' }); ctx.recargar(); } catch (err) { avisoError(err.message); } } }, 'Desconectar') : null));
+  formServer.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!clave.value.trim()) { avisoError('Pega la clave que te da el server.'); return; }
+    conectar.disabled = true; conectar.classList.add('cargando');
+    try {
+      await adminApi('ajustes', { claveServidor: clave.value.trim() });
+      aviso('Clave guardada', 'El server se conecta solo en menos de cinco minutos.', { icono: 'check' });
+      ctx.recargar();
+    } catch (err) { avisoError(err.message); conectar.disabled = false; conectar.classList.remove('cargando'); }
+  });
+
+  return h('div', { class: 'rejilla-2' }, h('div', { class: 'pila' }, formServer, formDiscord), h('div', { class: 'pila' }, formPassword(adminApi),
     h('section', { class: 'panel' }, h('h3', null, 'Dónde están los datos'), h('p', { class: 'secundario' }, 'Todo se guarda en tu Google Sheet (pestañas Torneos, Inscripciones y Registro). La página solo muestra y envía datos.'), h('p', { class: 'pequeno tenue' }, `Versión del servidor: ${datos.version}`))));
 }
 

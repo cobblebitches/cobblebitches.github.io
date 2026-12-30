@@ -486,6 +486,7 @@ var Logica = (function () {
         m.perdedor = r.ganador === a ? b : a;
         m.marcador = r.marcador || '';
         m.wo = !!r.wo;
+        m.dq = !!r.dq;
         m._g = m.ganador;
         m._p = m.perdedor;
       }
@@ -575,6 +576,31 @@ var Logica = (function () {
     return { campeon: final.ganador, subcampeon: sub, tercero: tercero };
   }
 
+  // Quien fue descalificado pierde lo que le quede por jugar. Devuelve las llaves con esas partidas ya resueltas.
+  function aplicarDescalificados(ll, fuera) {
+    var esta = function (n) { return n && fuera.indexOf(claveNick(n)) >= 0; };
+    for (var vuelta = 0; vuelta < 64; vuelta++) {
+      var r = resolverLlaves(ll);
+      var m = r.rondas.reduce(function (a, b) { return a.concat(b); }, []).concat(r.tercer ? [r.tercer] : []).filter(function (x) {
+        return x.lista && !x.ganador && (esta(x.a) || esta(x.b));
+      })[0];
+      if (!m) return ll;
+      ll = reportar(ll, m.id, esta(m.a) ? m.b : m.a, '', false);
+      ll.resultados[m.id].dq = true;
+    }
+    return ll;
+  }
+
+  // El podio sin los descalificados: los demás suben un puesto.
+  function podioSin(ll, fuera) {
+    var p = podio(ll);
+    if (!p || !fuera.length) return p;
+    var res = resolverLlaves(ll);
+    var cuarto = res.tercer && res.tercer.ganador ? (res.tercer.ganador === res.tercer.a ? res.tercer.b : res.tercer.a) : null;
+    var l = [p.campeon, p.subcampeon, p.tercero, cuarto].filter(function (n) { return n && fuera.indexOf(claveNick(n)) < 0; });
+    return l.length ? { campeon: l[0], subcampeon: l[1] || null, tercero: l[2] || null } : null;
+  }
+
   function nombreRonda(i, total) {
     var desdeFinal = total - 1 - i;
     return ['Final', 'Semifinal', 'Cuartos de final', 'Octavos de final'][desdeFinal] || ('Ronda ' + (i + 1));
@@ -618,7 +644,7 @@ var Logica = (function () {
     nombreMes: nombreMes, hoyPeru: hoyPeru, sumarDias: sumarDias,
     mesDeTorneo: mesDeTorneo, inscripcionesAbiertas: inscripcionesAbiertas,
     ordenSiembra: ordenSiembra, sembrar: sembrar, generarLlaves: generarLlaves, resolverLlaves: resolverLlaves,
-    reportar: reportar, deshacer: deshacer, podio: podio, nombreRonda: nombreRonda,
+    reportar: reportar, deshacer: deshacer, podio: podio, podioSin: podioSin, aplicarDescalificados: aplicarDescalificados, nombreRonda: nombreRonda,
     championsRoad: championsRoad,
   };
 })();

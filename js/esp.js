@@ -86,7 +86,7 @@ window.CB_TEXTOS = {
   "Protege lo que construyes, arma un grupo con tus amigos y habla con quien tengas al lado.": "Cuida tu keli, monta tu peña y échate unas risas con el que tengas al lado.",
   "Por gusto": "Porque sí, y punto",
   "Un estadio y torneos cada semana": "Un estadio y tortas cada semana",
-  "Singles 6v6 en nivel 50. Te inscribes aquí con tu equipo, marcas tus horas y se juega cuando pueda más gente. Los campeones de la semana van a la final del mes.": "Singles 6v6 en nivel 50. Te apuntas aquí con tu equipo, marcas tus horas y se lía cuando pueda más gente. El que lo peta en la semana va a la final del mes, y el que pierde paga la ronda.",
+  "Singles 6v6 en nivel 50. Te inscribes aquí, en el server o en el Discord, marcas tus horas y se juega cuando pueda más gente. Las peleas empiezan solas y los premios llegan solos. Los campeones de la semana van a la final del mes.": "Singles 6v6 en nivel 50. Te apuntas aquí, en el server o en el Discord, marcas tus horas y se lía cuando pueda más peña. Las peleas empiezan solas y los premios llegan solitos, tío. El que lo peta en la semana va a la final del mes, y el que pierde paga las cañas.",
   "Quien gana": "El que lo peta",
   "Tiene su estatua en el Salón del Campeón": "Se lleva su estatua al Salón del Campeón, casi nada",
   "Ver los torneos": "Mira las tortas",
@@ -416,6 +416,8 @@ window.CB_TEXTOS = {
   "El menú con todas las canciones. Clic para poner una, clic derecho para más opciones.": "La gramola entera en un cofre. Clic para poner una, clic derecho para más opciones.",
   "Apaga la tuya.": "Apaga la tuya, que hay vecinos.",
   "Dejas de oír la música de los demás. Con on vuelve.": "Ya no te tragas el reguetón ajeno. Con on vuelve.",
+  "Torneos automáticos y spawn protegido": "Torneos en automático y spawn sin movidas",
+  "Inscríbete con /torneo, pelea cuando te llame y recibe tus premios sin esperar a nadie. En el spawn y el estadio ya nadie muere.": "Apúntate con /torneo, pelea cuando te llame y cobra tus premios sin esperar a nadie, tío. En el spawn y el estadio ya no muere ni Dios.",
   "El casino, con tragamonedas, cara o cruz y blackjack.": "El casino, con tragaperras, cara o cruz y blackjack.",
   "Botones y pestañas que se cortaban en tablets y celulares angostos.": "Botones y pestañas que se cortaban en tablets y móviles angostos.",
   "El calendario en el celular: deslizar baja la página y un toque marca la hora.": "El calendario en el móvil: deslizar baja la página y un toque marca la hora."

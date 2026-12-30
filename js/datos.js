@@ -100,7 +100,7 @@ export const PARADAS = [
   { id: 'gimnasios', corto: 'Gimnasios', foto: 'coliseo', titulo: 'Ocho gimnasios y la Kanto League', texto: 'Los retas en el orden que quieras, desde Brock en nivel 14 hasta Clair en nivel 81. Después te esperan Lorelei, Bruno, Agatha, Lance y el campeón Terry, todos en nivel 85.',
     datos: [['Medallas', 'Abren los kits Super Balls y Ultra Balls'], ['Revancha', 'Con una gema de su tipo'], ['Para encontrarlos', "Explorer's Compass"]],
     enlace: ['Dónde está cada gimnasio', '#/guia/gimnasios'] },
-  { id: 'torneos', corto: 'Torneos', foto: 'estadio-arriba', titulo: 'Un estadio y torneos cada semana', texto: 'Singles 6v6 en nivel 50. Te inscribes aquí con tu equipo, marcas tus horas y se juega cuando pueda más gente. Los campeones de la semana van a la final del mes.',
+  { id: 'torneos', corto: 'Torneos', foto: 'estadio-arriba', titulo: 'Un estadio y torneos cada semana', texto: 'Singles 6v6 en nivel 50. Te inscribes aquí, en el server o en el Discord, marcas tus horas y se juega cuando pueda más gente. Las peleas empiezan solas y los premios llegan solos. Los campeones de la semana van a la final del mes.',
     datos: [['Ir al estadio', '/estadio'], ['Quien gana', 'Tiene su estatua en el Salón del Campeón']],
     enlace: ['Ver los torneos', '#/torneos'] },
   { id: 'economia', corto: 'Economía', foto: 'tienda', titulo: 'Todo se paga con CobbleDollars', texto: 'Vendes minerales y reliquias al banco, y gastas en movimientos, gimmicks, el Pokémart o el casino.',
@@ -189,7 +189,12 @@ export const COMANDOS = [
     ['/gimmicks', 'Mega, Z-Moves, Dynamax y Tera.', 'plata comprar'],
   ]],
   ['Torneos y casino', [
-    ['/torneo', 'Fechas, reglas y cómo inscribirte.'],
+    ['/torneo', 'Todo el torneo en un cofre: inscribirte, el bracket, tu equipo y tu turno.', 'bracket llaves'],
+    ['/torneo inscribirme', 'Te inscribes con el equipo que llevas puesto.', 'apuntarse registro'],
+    ['/torneo listo', 'Avisas que estás listo cuando te toca. También sirve /listo.', 'pelear turno'],
+    ['/torneo revisar', 'Compara el equipo que llevas con el que inscribiste.', 'comprobar'],
+    ['/torneo vincular', 'Une tu Discord para que te mencione cuando te toque.', 'discord cuenta'],
+    ['/premio', 'Elige lo que ganaste en el torneo.', 'premios shiny mega'],
     ['/casino', 'Los nueve juegos.'],
     ['/apuestas', 'Apuestas del torneo, mientras estén abiertas. Si aciertas, cobras el doble.', 'plata apostar'],
   ]],
@@ -373,7 +378,7 @@ export const REGLAS_SERVER = [
 // ---------- Novedades (la más nueva arriba) ----------
 // Lo último del inicio: los tres títulos más nuevos de historia.js, con un resumen.
 export const NOVEDADES = [
+  { fecha: '2026-12-30', titulo: 'Torneos automáticos y spawn protegido', resumen: 'Inscríbete con /torneo, pelea cuando te llame y recibe tus premios sin esperar a nadie. En el spawn y el estadio ya nadie muere.' },
   { fecha: '2026-12-29', titulo: 'Música para todos y un mapa más grande', resumen: 'Pon canciones con /musica, elige tu tema de entrada para los torneos y explora un mapa de 40.000 × 40.000.' },
   { fecha: '2026-12-28', titulo: 'Arc Phone, dojo y capturas', resumen: 'El Arc Phone ya solo marca monumentos dentro del mapa, y un empujón no te corta tan fácil una captura.' },
-  { fecha: '2026-12-27', titulo: 'Sin tirones al viajar', resumen: 'Llegar a terreno nuevo ya no congela el server, y se arregló la caída de los combates.' },
 ];

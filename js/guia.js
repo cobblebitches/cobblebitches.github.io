@@ -1,10 +1,10 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=62511b0b';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=62511b0b';
-import { tr, enEspanol } from './idioma.js?v=62511b0b';
-import { borrarTodoLoGuardado } from './borrador.js?v=62511b0b';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=62511b0b';
-import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=62511b0b';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=c94c3c4f';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=c94c3c4f';
+import { tr, enEspanol } from './idioma.js?v=c94c3c4f';
+import { borrarTodoLoGuardado } from './borrador.js?v=c94c3c4f';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=c94c3c4f';
+import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=c94c3c4f';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
@@ -61,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=62511b0b').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=c94c3c4f').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
@@ -190,8 +190,8 @@ export async function paginaPrivacidad(ctx) {
     cabecera('noche', 'Privacidad', 'Qué datos usa la página de torneos, quién los ve y cuánto duran.'),
     h('div', { class: 'contenedor seccion info-torneo' },
       bloque('Qué es público', puntos('Tu nick, tu país y los horarios que marcas, desde que te inscribes.', 'Tu equipo y tus gimmicks, cuando se publican las llaves. Antes solo los ven tú, con tu PIN, y el admin.', 'Tus legendarios salen como tomados desde que te inscribes, sin decir que son tuyos, para que los demás sepan cuáles quedan.', 'Tus resultados. El aviso de tu inscripción (nick y país) también sale en el Discord del server.')),
-      bloque('Qué ve solo el admin', puntos('Tu usuario de Discord y tu comentario. Se usan para avisarte de tu partida y organizar el torneo.', 'El PIN que eliges no lo ve nadie, ni el admin: se guarda transformado y no se puede leer. Si lo olvidas, el admin te crea otro.')),
-      bloque('Dónde y cuánto tiempo', puntos('Todo se guarda en una hoja de cálculo de Google que maneja el admin.', 'Tu Discord, tu comentario y tu PIN se borran unos **30 días** después del torneo.', 'Tu nick, tu equipo y tus resultados se quedan en el historial.', 'Lo que ya se publicó en Discord no se borra desde aquí.')),
+      bloque('Qué ve solo el admin', puntos('Tu usuario de Discord y tu comentario. Se usan para avisarte de tu partida y organizar el torneo.', 'Si vinculas tu cuenta con /torneo vincular, también el número de tu cuenta de Discord. Sirve para mencionarte cuando te toca pelear. Se quita con /torneo desvincular.', 'El PIN que eliges no lo ve nadie, ni el admin: se guarda transformado y no se puede leer. Si lo olvidas, el admin te crea otro.')),
+      bloque('Dónde y cuánto tiempo', puntos('Todo se guarda en una hoja de cálculo de Google que maneja el admin.', 'Tu Discord, tu comentario y tu PIN se borran unos **30 días** después del torneo.', 'El vínculo con tu Discord se guarda en el server hasta que lo quites.', 'Tu nick, tu equipo y tus resultados se quedan en el historial.', 'Lo que ya se publicó en Discord no se borra desde aquí.')),
       bloque('Tus opciones', h('p', null, 'Para ver, corregir o borrar tus datos, escríbele al admin en ', h('a', { href: ctx.config.DISCORD, target: '_blank', rel: 'noopener noreferrer' }, 'el Discord del server'), '.'),
         h('p', null, 'En este navegador se guarda tu borrador de inscripción (7 días), tu acceso para ver tu equipo y cambiar tus horarios, tu idioma y una copia de la página para que abra rápido. No hay publicidad ni programas que te sigan.'),
         h('div', null, boton('Borrar lo guardado en este navegador', { icono: 'papelera', alPulsar: () => { borrarTodoLoGuardado(); aviso('Listo', 'Se borró lo guardado en este navegador.', { icono: 'papelera' }); } })))));
