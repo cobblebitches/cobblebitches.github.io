@@ -1,5 +1,5 @@
 // Utilidades de interfaz: elementos, íconos pixelados, avisos de logro, diálogos y texto con formato.
-import { tr } from './idioma.js?v=c94c3c4f';
+import { tr } from './idioma.js?v=54106cbb';
 
 const TEXTUALES = new Set(['aria-label', 'placeholder', 'title', 'alt', 'data-tip']); // atributos que alguien lee
 export function h(tag, attrs, ...hijos) {

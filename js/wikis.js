@@ -1,10 +1,10 @@
 // Wikis: un buscador para todos los mods, lo que cambia en este server y lo que ya está en la guía.
-import { h, icono } from './ui.js?v=c94c3c4f';
-import { cabecera, comando } from './piezas.js?v=c94c3c4f';
-import { crearBuscador } from './buscador.js?v=c94c3c4f';
-import { WIKIS, SECCIONES, campos, delServer } from './wikis-datos.js?v=c94c3c4f';
-import * as S from './datos.js?v=c94c3c4f';
-import { tr } from './idioma.js?v=c94c3c4f';
+import { h, icono } from './ui.js?v=54106cbb';
+import { cabecera, comando } from './piezas.js?v=54106cbb';
+import { crearBuscador } from './buscador.js?v=54106cbb';
+import { WIKIS, SECCIONES, campos, delServer } from './wikis-datos.js?v=54106cbb';
+import * as S from './datos.js?v=54106cbb';
+import { tr } from './idioma.js?v=54106cbb';
 
 const buscarWiki = crearBuscador(WIKIS, campos);
 const buscarServer = crearBuscador(delServer(S), campos);
