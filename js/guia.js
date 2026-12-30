@@ -1,10 +1,10 @@
 // La guía (comandos, gimnasios, precios, casino, claims y kits), las reglas y la privacidad. Los textos están en datos.js.
-import { h, icono, boton, enLinea, aviso } from './ui.js?v=fe049313';
-import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=fe049313';
-import { tr, enEspanol } from './idioma.js?v=fe049313';
-import { borrarTodoLoGuardado } from './borrador.js?v=fe049313';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=fe049313';
-import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=fe049313';
+import { h, icono, boton, enLinea, aviso } from './ui.js?v=62511b0b';
+import { cabecera, seccion, datos, comando, miles, enPc, verReglas, item } from './piezas.js?v=62511b0b';
+import { tr, enEspanol } from './idioma.js?v=62511b0b';
+import { borrarTodoLoGuardado } from './borrador.js?v=62511b0b';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=62511b0b';
+import { COMANDOS, LUGARES, JEFES, ELITES, EQUIPO, EXPLORAR, GIMNASIOS, LIGA, TIPOS, GYM_NOTAS, VENTAS, SUBASTAS, MISIONES, PRECIOS_MT, PRECIOS_GIMMICKS, A_MANO, CASINO, CLAIMS, KITS, REGLAS_SERVER } from './datos.js?v=62511b0b';
 
 const L = window.Logica;
 // 3400 → 3.400 y 0.5 → 0,5
@@ -61,7 +61,7 @@ function verGimnasios() {
 
 // ---------- Precios de venta: 17.000 cosas, que se bajan al abrir esta parte ----------
 let lista = null;
-const traerLista = () => (lista ||= import('./lista-precios.js?v=fe049313').then((m) => {
+const traerLista = () => (lista ||= import('./lista-precios.js?v=62511b0b').then((m) => {
   const cosas = [];
   for (const [mod, precios] of m.default) for (const [p, nombres] of Object.entries(precios)) for (const n of nombres.split('|')) cosas.push({ n, mod, p: Number(p), t: L.normalizar(`${n} ${mod}`), tn: L.normalizar(n) });
   cosas.sort((a, b) => b.p - a.p || a.n.localeCompare(b.n));
@@ -124,7 +124,7 @@ const verPrecios = () => h('div', { class: 'info-torneo' },
 const verCasino = () => h('div', { class: 'info-torneo' },
   h('div', null, h('p', { class: 'secundario', style: 'margin-bottom:var(--s-5)' }, 'Todo se juega en ', h('code', null, '/casino'), ', de 50 a 10.000 CobbleDollars por clic y hasta 1.000.000. La casa siempre tiene ventaja.'),
     h('ul', { class: 'juegos' }, CASINO.map(([n, cond, paga, nota]) => h('li', null, h('div', null, h('h2', null, n), h('p', { class: 'pequeno secundario' }, nota)), h('div', { class: 'paga' }, h('b', null, paga), h('small', null, cond)))))),
-  bloque('Apuestas de torneo', h('p', null, 'En los torneos apuestas por quién gana con ', h('code', null, '/apuestas'), '. Si nadie apostó por el que perdió, recuperas todo lo que pusiste.')));
+  bloque('Apuestas de torneo', h('p', null, 'En los torneos apuestas por quién gana con ', h('code', null, '/apuestas'), '. Si aciertas, cobras el doble de lo que pusiste. Si fallas, lo pierdes.')));
 
 const verClaims = () => h('div', { class: 'info-torneo' },
   h('div', { class: 'comandos comandos-fila' }, comando('/claim', 'Protege el chunk donde estás.'), comando('/unclaim', 'Lo suelta.'), comando('/amigo <jugador>', 'Le das permiso.')),

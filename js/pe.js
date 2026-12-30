@@ -77,7 +77,7 @@ window.CB_TEXTOS = {
   "Los más ricos": "Los más pitucos",
   "Nueve juegos dentro de un cofre": "Nueve vicios metidos en un cofre",
   "Tragamonedas, ruleta, blackjack y seis más. Apuestas de 50 a 10.000 por clic. La casa siempre tiene ventaja, así que no metas lo de tu próxima Mega Stone.": "Tragamonedas, ruleta, blackjack y seis más. Apuestas de 50 a 10.000 por clic. La casa siempre gana, así que no te timbees la plata de tu próxima Mega Stone, no seas huevón.",
-  "Apuestas por quién gana con /apuestas": "Timbéate por tu gallo con /apuestas",
+  "Apuestas por quién gana con /apuestas y pagan el doble": "Timbéate por tu gallo con /apuestas y te llevas el doble",
   "Un mundo hecho para perderse": "Un mundo para irse a la mierda",
   "Si caes al vacío": "Si te caes al vacío, por salado",
   "Vuelves al spawn vivo y con tus cosas": "Vuelves al spawn vivito y coleando, con todo",
@@ -342,8 +342,6 @@ window.CB_TEXTOS = {
   "inscripciones abiertas": "anótate, pe",
   "Historia y novedades": "Todo el chisme",
   "Todo lo que cambió desde el primer día, de lo más nuevo a lo más viejo.": "Todo lo que ha cambiado desde el primer día, de lo nuevo a lo viejo.",
-  "El mapa crece a 40.000 × 40.000": "El mapa se puso grandazo: 40.000 × 40.000",
-  "Más terreno por explorar y un Amphitheater dentro del borde, desde el reinicio del 29.": "Más cancha para patear y un Amphitheater dentro del borde, desde el reinicio del 29. Alista la mochila, causa.",
   "El Arc Phone ya solo marca monumentos dentro del mapa, y un empujón no te corta tan fácil una captura.": "El Arc Phone ya no te manda a la conchinchina, solo a monumentos dentro del mapa, y un empujón no te caga tan fácil una captura.",
   "Aventura y Pokémon en el mismo mundo": "¡Habla, causa! Aventura y Pokémon en el mismo mundo",
   "Cobblebitches es un server de Minecraft con más de 500 estructuras, jefes y armas únicas, y con todo Cobblemon: gimnasios, crianza y torneos cada semana. Entras con cuenta premium o sin ella.": "Un server de Minecraft más cargado que combi en hora punta: más de 500 estructuras, jefes que te sacan la mierda, armas únicas y todito Cobblemon, con gimnasios, crianza y pichanga cada semana. Premium o pirata, igual subes, que al fondo hay sitio.",
@@ -412,7 +410,13 @@ window.CB_TEXTOS = {
   "Solo lo ves tú con tu PIN, y el admin. Los demás lo verán cuando se publiquen las llaves.": "Solo lo ves tú con tu PIN, y el admin. El resto de sapos se esperan a que se publiquen las llaves.",
   "El equipo no se cambia después de inscribirte (Team Lock). Si ves un error, escríbele al admin en Discord antes de que cierren las inscripciones.": "Una vez que te anotas, el equipo no se cambia ni llorando (Team Lock). Si la cagaste en algo, háblale al admin por Discord antes de que cierren las inscripciones, volando.",
   "Wikis": "Floro",
-  "Casino": "La timba"
+  "Casino": "La timba",
+  "Música para todos y un mapa más grande": "Tono para todos y un mapa grandazo",
+  "Pon canciones con /musica, elige tu tema de entrada para los torneos y explora un mapa de 40.000 × 40.000.": "Ponte un temazo con /musica, elige con qué canción entras a los torneos y piérdete en un mapa de 40.000 × 40.000, causa.",
+  "Música": "Tonos",
+  "El menú con todas las canciones. Clic para poner una, clic derecho para más opciones.": "Toda la rocola en un cofre. Clic para poner una, clic derecho para más opciones.",
+  "Apaga la tuya.": "Le baja el volumen a tu tono.",
+  "Dejas de oír la música de los demás. Con on vuelve.": "Ya no te comes la cumbia ajena. Con on vuelve."
  },
  "x": {}
 };
