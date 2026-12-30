@@ -1,5 +1,5 @@
 // Las wikis del server y de cada mod. "s" es lo que en Cobblebitches está distinto o conviene saber: sale de las configs del server en vivo (24 dic 2026).
-import { tr, enEspanol } from './idioma.js?v=fe049313';
+import { tr, enEspanol } from './idioma.js?v=62511b0b';
 // Para agregar un mod: nombre (n), qué es (d), enlace (u), sección (c), palabras con las que alguien lo buscaría (k), datos del server (s) y dónde sigue en esta página (ir).
 const M = 'https://modrinth.com/mod/';
 const G = 'https://github.com/';
@@ -141,7 +141,7 @@ export const WIKIS = [
   { c: 'diversion', n: 'Cosmetic Armor', d: 'Una armadura encima de otra, solo de adorno', u: M + 'cosmetic-armor-reworked-forked', k: 'cosmetico skin esconder armadura' },
   { c: 'diversion', n: 'Emotecraft', d: 'Bailes y gestos', u: 'https://docs.zigythebird.com/emotecraft', k: 'emote emotes baile bailes bailar gesto' },
   { c: 'diversion', n: 'Sit', d: 'Siéntate en escaleras y losas', u: M + 'bl4cks-sit', k: 'sentarse sentar silla' },
-  { c: 'diversion', n: 'AudioPlayer', d: 'Tu propia música en discos', u: M + 'audioplayer', k: 'musica disco cancion mp3 sonido', s: ['Acepta MP3 o WAV de hasta 20 MB y 5 minutos.', 'El disco se escucha a 65 bloques.'] },
+  { c: 'diversion', n: 'AudioPlayer', d: 'Tu propia música en discos', u: M + 'audioplayer', k: 'musica disco cancion mp3 sonido', s: ['Acepta MP3 o WAV de hasta 20 MB y 5 minutos.', 'El disco se escucha a 65 bloques.', 'Para poner música sin discos está /musica.'], ir: ['Los comandos de música', '#/guia/comandos'] },
   { c: 'diversion', n: 'Genshin Instruments', d: 'Instrumentos que tocas con el teclado', u: M + 'genshin-instruments', k: 'instrumento musica lira arpa tocar' },
   { c: 'diversion', n: 'Even More Instruments', d: 'Guitarra, piano, trompeta y más', u: M + 'evenmoreinstruments', k: 'instrumento musica guitarra piano tocar' },
   { c: 'diversion', n: 'Personal Disc Player', d: 'Un tocadiscos para llevar', u: M + 'personal-disc-player', k: 'musica disco walkman audifonos' },

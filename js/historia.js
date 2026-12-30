@@ -3,15 +3,24 @@
 // Lo ve todo el mundo: sin direcciones, claves ni nombres de jugadores que tuvieron un problema.
 
 const SERVER = [
-  { fecha: '2026-12-29', titulo: ['El mapa crece a 40.000 × 40.000', 'The map grows to 40,000 × 40,000', 'La carte passe à 40 000 × 40 000'],
+  { fecha: '2026-12-29', titulo: ['Música para todos y un mapa más grande', 'Music for everyone and a bigger map', 'De la musique pour tous et une carte plus grande'],
     nuevo: [
+      ['**/musica** abre un cofre con todas las canciones del server. La que pones sale de ti y la oyen los que estén hasta a 100 bloques. Necesitas el chat de voz.', '**/musica** opens a chest with every song on the server. The one you play comes from you, and anyone up to 100 blocks away hears it. You need voice chat.', '**/musica** ouvre un coffre avec toutes les chansons du serveur. Celle que tu mets sort de toi et s’entend jusqu’à 100 blocs. Il faut le chat vocal.'],
+      ['Volumen, rango, pausa, loop, cola, favoritas, hasta 10 playlists y las más escuchadas.', 'Volume, range, pause, loop, queue, favorites, up to 10 playlists and the most played songs.', 'Volume, portée, pause, boucle, file d’attente, favoris, jusqu’à 10 playlists et les plus écoutées.'],
+      ['Sube tu canción con **/musica subir**. Cuando un admin la aprueba, sale para todos.', 'Upload your song with **/musica subir**. Once an admin approves it, everyone can play it.', 'Envoie ta chanson avec **/musica subir**. Dès qu’un admin l’approuve, tout le monde peut la mettre.'],
+      ['Elige tu tema de entrada y de victoria para los torneos con **/musica temas**. El de victoria suena solo cuando ganas.', 'Pick your entrance and victory themes for tournaments with **/musica temas**. The victory one plays by itself when you win.', 'Choisis ton thème d’entrée et de victoire pour les tournois avec **/musica temas**. Celui de victoire se lance tout seul quand tu gagnes.'],
+      ['Puedes dedicar una canción, compartirla en el chat, votar por saltar la de otro o ponerla para todo el server por 50.000 CobbleDollars.', 'You can dedicate a song, share it in chat, vote to skip someone else’s or play it for the whole server for 50,000 CobbleDollars.', 'Tu peux dédier une chanson, la partager dans le chat, voter pour passer celle d’un autre ou la mettre pour tout le serveur pour 50 000 CobbleDollars.'],
+      ['Si no quieres oír la música de los demás: **/musica ajena off**.', 'If you don’t want to hear other people’s music: **/musica ajena off**.', 'Si tu ne veux pas entendre la musique des autres : **/musica ajena off**.'],
       ['Hay un Amphitheater dentro del mapa. Antes el más cercano quedaba fuera del borde.', 'There is an Amphitheater inside the map. The closest one used to be past the border.', 'Il y a un Amphitheater dans la carte. Avant, le plus proche était au-delà de la bordure.'],
     ],
     cambio: [
       ['El mapa pasa de 30.000 × 30.000 a 40.000 × 40.000 bloques. Se abre con el reinicio del 29 de diciembre.', 'The map goes from 30,000 × 30,000 to 40,000 × 40,000 blocks. It opens with the December 29 restart.', 'La carte passe de 30 000 × 30 000 à 40 000 × 40 000 blocs. Elle s’ouvre au redémarrage du 29 décembre.'],
+      ['Las apuestas del torneo pagan siempre el doble: si aciertas, cobras dos veces lo que pusiste. Si fallas, lo pierdes.', 'Tournament bets always pay double: if you are right, you get twice what you put in. If you are wrong, you lose it.', 'Les paris du tournoi paient toujours le double : si tu as raison, tu touches deux fois ta mise. Sinon, tu la perds.'],
+      ['Los kits de Navidad ya cerraron.', 'The Christmas kits are now closed.', 'Les kits de Noël sont maintenant fermés.'],
     ],
     arreglo: [
       ['Después de un tirón, el server podía sacarte con el mensaje “exceeding packet rate limit”. Ahora aguanta el doble antes de hacerlo.', 'After a freeze, the server could kick you with “exceeding packet rate limit”. It now allows twice as much before doing so.', 'Après un blocage, le serveur pouvait t’expulser avec « exceeding packet rate limit ». Il tolère maintenant le double avant de le faire.'],
+      ['Al volver de una Raid podías quedarte trabado, cayendo al vacío cada vez que revivías. Ahora el server se da cuenta y te pone a salvo.', 'Coming back from a Raid, you could get stuck and fall into the void every time you respawned. The server now notices and puts you somewhere safe.', 'En revenant d’un Raid, tu pouvais rester coincé et tomber dans le vide à chaque réapparition. Le serveur s’en rend compte et te met à l’abri.'],
     ] },
   { fecha: '2026-12-28', titulo: ['Arc Phone, dojo y capturas', 'Arc Phone, dojo and catches', 'Arc Phone, dojo et captures'],
     cambio: [
@@ -167,6 +176,13 @@ const SERVER = [
 ];
 
 const PAGINA = [
+  { fecha: '2026-12-29', titulo: ['La música en la Guía', 'Music in the Guide', 'La musique dans le Guide'],
+    nuevo: [
+      ['Los comandos de **/musica** están en la Guía, con los demás.', 'The **/musica** commands are in the Guide, with the rest.', 'Les commandes de **/musica** sont dans le Guide, avec les autres.'],
+    ],
+    cambio: [
+      ['La Guía explica cómo pagan ahora las apuestas del torneo y ya no muestra el kit de Navidad.', 'The Guide explains how tournament bets pay now and no longer shows the Christmas kit.', 'Le Guide explique comment paient maintenant les paris du tournoi et ne montre plus le kit de Noël.'],
+    ] },
   { fecha: '2026-12-28', titulo: ['Los idiomas suenan a su país', 'Languages that sound like home', 'Des langues qui sentent le pays'],
     cambio: [
       ['Peruano, chileno, argentino, español de España, tejano y británico, escritos de nuevo y sin filtro. Ahora hasta las pestañas hablan así.', 'Peruvian, Chilean, Argentinian, Spain’s Spanish, Texan and British, rewritten with no filter. Even the tabs talk like that now.', 'Péruvien, chilien, argentin, espagnol d’Espagne, texan et britannique, réécrits sans filtre. Même les onglets parlent comme ça maintenant.'],

@@ -30,7 +30,7 @@ export const COFRE = [
   { item: 'dado', nombre: 'Casino', n: '9', de: 'juegos', texto: 'Tragamonedas, ruleta, blackjack y seis juegos más con CobbleDollars.', href: '#/guia/casino' },
   { item: 'moneda', nombre: 'Economía', texto: 'Vendes lo que encuentras, compras movimientos y pagas con /yape.', href: '#/server/economia' },
   { item: 'gema', nombre: 'Gimmicks', n: '4', de: 'gimmicks', texto: 'Mega, Z-Moves, Dynamax y Tera. Los compras o los haces a mano.', href: '#/guia/precios' },
-  { item: 'cofre', nombre: 'Kits', n: '6', de: 'kits', texto: 'El inicial, comida y bolas gratis. Dos se abren con medallas.', href: '#/guia/kits' },
+  { item: 'cofre', nombre: 'Kits', n: '5', de: 'kits', texto: 'El inicial, comida y bolas gratis. Dos se abren con medallas.', href: '#/guia/kits' },
   { item: 'escudo', nombre: 'Claims', n: '50', de: 'chunks', texto: 'Hasta 50 chunks tuyos: nadie rompe ni abre nada.', href: '#/guia/claims' },
   { item: 'consola', nombre: 'Comandos', n: 'todos', texto: 'Todos los comandos, con buscador y para copiar.', href: '#/guia' },
   { item: 'cartel', nombre: 'Reglas', n: '6', de: 'reglas', texto: 'Las seis del server y las de los torneos.', href: '#/reglas' },
@@ -107,7 +107,7 @@ export const PARADAS = [
     datos: [['Pagarle a alguien', '/yape'], ['Tu saldo', '/saldo'], ['Los más ricos', '/ricos'], ['818 movimientos', '/mt']],
     enlace: ['Ver todos los precios', '#/guia/precios'] },
   { id: 'casino', corto: 'Casino', foto: 'noche', titulo: 'Nueve juegos dentro de un cofre', texto: 'Tragamonedas, ruleta, blackjack y seis más. Apuestas de 50 a 10.000 por clic. La casa siempre tiene ventaja, así que no metas lo de tu próxima Mega Stone.',
-    datos: [['El premio mayor', '7 7 7 paga ×500'], ['En los torneos', 'Apuestas por quién gana con /apuestas']],
+    datos: [['El premio mayor', '7 7 7 paga ×500'], ['En los torneos', 'Apuestas por quién gana con /apuestas y pagan el doble']],
     enlace: ['Cuánto paga cada juego', '#/guia/casino'] },
   { id: 'vida', corto: 'Vivir aquí', foto: 'pueblo', titulo: 'Tu base y tu gente', texto: 'Protege lo que construyes, arma un grupo con tus amigos y habla con quien tengas al lado.',
     datos: [['Claims', '50 chunks por jugador'], ['Chat de voz', 'Por cercanía'], ['Viajes', 'Waystones, casas y /visitar'], ['Para cargar', 'Mochilas'], ['Para tu casa', 'Muebles, bloques nuevos y cocina'], ['Por gusto', 'Autos, sombreros, instrumentos y emotes']],
@@ -191,7 +191,18 @@ export const COMANDOS = [
   ['Torneos y casino', [
     ['/torneo', 'Fechas, reglas y cómo inscribirte.'],
     ['/casino', 'Los nueve juegos.'],
-    ['/apuestas', 'Apuestas del torneo, mientras estén abiertas.', 'plata apostar'],
+    ['/apuestas', 'Apuestas del torneo, mientras estén abiertas. Si aciertas, cobras el doble.', 'plata apostar'],
+  ]],
+  ['Música', [
+    ['/musica', 'El menú con todas las canciones. Clic para poner una, clic derecho para más opciones.', 'cancion sonido playlist volumen'],
+    ['/musica poner <canción>', 'Pone una canción por su nombre, o por parte de él.', 'escuchar'],
+    ['/musica off', 'Apaga la tuya.'],
+    ['/musica playlists', 'Tus playlists. Con /musica favoritas ves las que marcaste.', 'lista'],
+    ['/musica temas', 'Tu tema de entrada y de victoria para los torneos.', 'torneo ganar'],
+    ['/musica subir', 'Sube tu canción en MP3 o WAV. Sale cuando un admin la aprueba.', 'mp3 audio'],
+    ['/musica global', 'Una canción para todo el server. Cuesta 50.000 CobbleDollars.', 'todos'],
+    ['/musica votar', 'Vota por saltar la canción de otro que estás oyendo.', 'saltar'],
+    ['/musica ajena off', 'Dejas de oír la música de los demás. Con on vuelve.', 'silenciar mutear'],
   ]],
 ];
 
@@ -347,7 +358,6 @@ export const KITS = [
   ['Comida', 'Cada 30 min', '64 Steak y 16 Oran Berry'],
   ['Super Balls', 'Cada hora', '16 Great Ball. Se abre al ganarle a Misty'],
   ['Ultra Balls', 'Cada 2 horas', '10 Ultra Ball. Se abre al ganarle a Koga'],
-  ['Navidad', 'Una vez', '10 Ultra Ball, 5 Rare Candy, 5.000 CobbleDollars, gorro y dulces'],
 ];
 
 // ---------- Reglas del server ----------
@@ -363,7 +373,7 @@ export const REGLAS_SERVER = [
 // ---------- Novedades (la más nueva arriba) ----------
 // Lo último del inicio: los tres títulos más nuevos de historia.js, con un resumen.
 export const NOVEDADES = [
-  { fecha: '2026-12-29', titulo: 'El mapa crece a 40.000 × 40.000', resumen: 'Más terreno por explorar y un Amphitheater dentro del borde, desde el reinicio del 29.' },
+  { fecha: '2026-12-29', titulo: 'Música para todos y un mapa más grande', resumen: 'Pon canciones con /musica, elige tu tema de entrada para los torneos y explora un mapa de 40.000 × 40.000.' },
   { fecha: '2026-12-28', titulo: 'Arc Phone, dojo y capturas', resumen: 'El Arc Phone ya solo marca monumentos dentro del mapa, y un empujón no te corta tan fácil una captura.' },
   { fecha: '2026-12-27', titulo: 'Sin tirones al viajar', resumen: 'Llegar a terreno nuevo ya no congela el server, y se arregló la caída de los combates.' },
 ];
