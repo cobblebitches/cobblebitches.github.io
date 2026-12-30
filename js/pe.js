@@ -86,7 +86,7 @@ window.CB_TEXTOS = {
   "Protege lo que construyes, arma un grupo con tus amigos y habla con quien tengas al lado.": "Cuida tu jato, arma tu mancha y raja del vecino con el vecino al costado.",
   "Por gusto": "Por las huevas",
   "Un estadio y torneos cada semana": "Un estadio y pichanga cada semana",
-  "Singles 6v6 en nivel 50. Te inscribes aquí con tu equipo, marcas tus horas y se juega cuando pueda más gente. Los campeones de la semana van a la final del mes.": "Singles 6v6 en nivel 50. Te anotas acá con tu equipo, marcas tus horas y se arma la pichanga cuando pueda más gente. El que la rompe en la semana va a la final del mes, y el que pierde pone las gaseosas.",
+  "Singles 6v6 en nivel 50. Te inscribes aquí, en el server o en el Discord, marcas tus horas y se juega cuando pueda más gente. Las peleas empiezan solas y los premios llegan solos. Los campeones de la semana van a la final del mes.": "Singles 6v6 en nivel 50. Te anotas acá, en el server o en el Discord, marcas tus horas y se arma la pichanga cuando pueda más gente. Las peleas arrancan solas y los premios caen solitos, sin rogarle a nadie. El que la rompe en la semana va a la final del mes, y el que pierde pone las gaseosas.",
   "Quien gana": "El que la rompe",
   "Tiene su estatua en el Salón del Campeón": "Se gana su estatua en el Salón del Campeón, asu",
   "Ver los torneos": "Manya las pichangas",
@@ -280,6 +280,7 @@ window.CB_TEXTOS = {
   "Inscritos": "Los bravos",
   "Premios": "Lo que te llevas, pe",
   "En resumen": "La firme, al grano",
+  "Para inscribirte aquí necesitas el código que se da en Discord. En el server no hace falta: usa /torneo inscribirme.": "Para inscribirte acá necesitas el código que se da en Discord. En el server no hace falta: usa /torneo inscribirme.",
   "Sé el primero en anotarte.": "Cae tú primero, no seas monse, que nadie te va a comer.",
   "Los equipos completos se muestran cuando se publican las llaves. Mientras tanto solo se ve qué legendarios ya están tomados, sin decir de quién son.": "Los equipos completos salen cuando se publiquen las llaves, así que no sapees. Hasta eso solo ves qué legendarios ya fueron, pero de quién son, ni por una causa te lo decimos.",
   "Legendarios tomados": "Legendarios que ya fueron",
@@ -416,7 +417,12 @@ window.CB_TEXTOS = {
   "Música": "Tonos",
   "El menú con todas las canciones. Clic para poner una, clic derecho para más opciones.": "Toda la rocola en un cofre. Clic para poner una, clic derecho para más opciones.",
   "Apaga la tuya.": "Le baja el volumen a tu tono.",
-  "Dejas de oír la música de los demás. Con on vuelve.": "Ya no te comes la cumbia ajena. Con on vuelve."
+  "Dejas de oír la música de los demás. Con on vuelve.": "Ya no te comes la cumbia ajena. Con on vuelve.",
+  "Si vinculas tu cuenta con /torneo vincular, también el número de tu cuenta de Discord. Sirve para mencionarte cuando te toca pelear. Se quita con /torneo desvincular.": "Si vinculas tu cuenta con /torneo vincular, también el número de tu cuenta de Discord. Sirve para mencionarte cuando te toca mecharse. Se quita con /torneo desvincular.",
+  "Torneos automáticos y spawn protegido": "Torneos en piloto automático y spawn sin faites",
+  "Inscríbete con /torneo, pelea cuando te llame y recibe tus premios sin esperar a nadie. En el spawn y el estadio ya nadie muere.": "Anótate con /torneo, pelea cuando te llame y cobra tus premios sin rogarle a nadie, causa. En el spawn y el estadio ya nadie muere.",
+  "Une tu Discord con **/torneo vincular** y te menciona cuando te toca pelear.": "Une tu Discord con **/torneo vincular** y te menciona cuando te toca mecharse.",
+  "En el spawn y el estadio te curas al instante, nadie muere y no aparecen Pokémon salvajes ni mobs. Entre jugadores sí se puede pelear.": "En el spawn y el estadio te curas al instante, nadie muere y no aparecen Pokémon salvajes ni mobs. Entre jugadores sí se puede mecharse."
  },
  "x": {}
 };

@@ -1,12 +1,12 @@
 // Páginas de torneos: la lista con la Champions Road y el historial, y la página de cada torneo.
-import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=62511b0b';
-import * as T from './tiempo.js?v=62511b0b';
-import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito, legendariosTomados, avisoTomados } from './piezas.js?v=62511b0b';
-import { crearCalendario } from './calendario.js?v=62511b0b';
-import { crearLlaves } from './llaves.js?v=62511b0b';
-import { verEquipo } from './equipo.js?v=62511b0b';
-import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=62511b0b';
-import { reglasDe, NOTA_REGLAS } from './reglas.js?v=62511b0b';
+import { h, icono, bandera, boton, chipEstado, md, enLinea, vacio, aviso, avisoError } from './ui.js?v=c94c3c4f';
+import * as T from './tiempo.js?v=c94c3c4f';
+import { cabecera, seccion, foto, item, mayuscula, enPc, portadaDe, enlaceTorneo, cuandoTexto, barraJefe, caminoRoad, podio, verReglas, accionesTorneo, chipInscrito, legendariosTomados, avisoTomados } from './piezas.js?v=c94c3c4f';
+import { crearCalendario } from './calendario.js?v=c94c3c4f';
+import { crearLlaves } from './llaves.js?v=c94c3c4f';
+import { verEquipo } from './equipo.js?v=c94c3c4f';
+import { leerLlave, guardarLlave, olvidarLlave } from './llave.js?v=c94c3c4f';
+import { reglasDe, NOTA_REGLAS } from './reglas.js?v=c94c3c4f';
 
 const L = window.Logica;
 
@@ -155,7 +155,7 @@ function vistaInfo(ctx, d) {
       dato('Gimmicks', `Hasta ${r.maxGimmicks}`)),
     r.legendariosExclusivos ? h('p', { class: 'pequeno secundario' }, 'Míticos, ultraentes y paradoja cuentan como legendarios. El primero que se inscribe con uno se lo queda.') : null,
     r.especiesRepetidas ? null : h('p', { class: 'pequeno secundario' }, 'No se puede repetir especie.'),
-    t.requiereCodigo ? h('p', { class: 'pequeno secundario' }, 'Para inscribirte necesitas el código que se da en Discord o en el server.') : null));
+    t.requiereCodigo ? h('p', { class: 'pequeno secundario' }, 'Para inscribirte aquí necesitas el código que se da en Discord. En el server no hace falta: usa /torneo inscribirme.') : null));
   if (t.tipo === 'final') {
     raiz.append(bloque('Clasificados', d.clasificados && d.clasificados.length ? h('ul', { class: 'clasificados' }, d.clasificados.map((n) => h('li', null, n))) : h('p', { class: 'secundario' }, 'Todavía no hay clasificados.')));
   }
@@ -176,9 +176,10 @@ function vistaInscritos(ctx, d) {
     h('div', { class: 'inscrito-fila' },
       h('span', { class: 'inscrito-num' }, String(n + 1)),
       bandera(i.pais),
-      h('span', { class: 'inscrito-nick' }, i.nick),
+      h('span', { class: 'inscrito-nick' }, h('span', null, i.nick), i.descalificado ? h('span', { class: 'chip' }, 'Descalificado') : i.debeCambiar ? h('span', { class: 'chip' }, 'Tiene que cambiar un legendario') : null),
       i.legendarios.length ? h('span', { class: 'inscrito-legendarios' }, i.legendarios.join(', ')) : null,
       h('span', { class: 'pequeno tenue' }, T.hace(i.creado))),
+    i.descalificado ? h('p', { class: 'pequeno secundario' }, i.descalificado) : null,
     t.equiposVisibles && i.equipo ? h('details', null, h('summary', null, 'Ver equipo'), h('div', { style: 'margin-top:var(--s-3)' }, verEquipo(i.equipo, i.gimmicks, ctx.indice))) : null)));
   return h('div', { class: 'pila' },
     t.equiposVisibles ? null : h('div', { class: 'aviso aviso-oro' }, icono('ojo'), h('p', null, 'Los equipos completos se muestran cuando se publican las llaves. Mientras tanto solo se ve qué legendarios ya están tomados, sin decir de quién son.')),
@@ -259,6 +260,7 @@ function vistaMiEquipo(ctx, t, alEditar) {
     const dato = (a, b) => h('div', null, h('dt', null, a), h('dd', null, b));
     const horas = L.normalizarRangos(r.disponibilidad || []).map(([a, b]) => h('li', null, `${mayuscula(T.diaLargo(a, T.zonaActual()))}, ${T.hora(a, T.zonaActual())} - ${T.hora(b, T.zonaActual())}`));
     zona.replaceChildren(
+      i.conflicto ? h('div', { class: 'aviso aviso-oro' }, icono('alerta'), h('div', { class: 'pila' }, h('p', null, h('strong', null, `Tienes que cambiar ${i.conflicto.join(' y ')}. `), 'El campeón tiene prioridad y lo eligió. Si no lo cambias antes de que cierren las inscripciones, quedas fuera.'), h('p', { class: 'secundario' }, 'Inscríbete otra vez con el mismo nick y el mismo PIN: tu equipo nuevo reemplaza al anterior.'), h('div', { class: 'fila' }, boton('Cambiar mi equipo', { clase: 'boton-primario', icono: 'lapiz', href: enlaceTorneo(t.id) + '/inscribirme' })))) : '',
       h('div', null, h('h2', null, `Equipo de ${r.nick}`),
         h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, t.equiposVisibles ? 'Las llaves ya se publicaron, así que ahora todos pueden ver los equipos en Inscritos.' : 'Solo lo ves tú con tu PIN, y el admin. Los demás lo verán cuando se publiquen las llaves.'),
         !t.equiposVisibles && t.reglas.legendariosExclusivos && cuantos(2) ? h('p', { class: 'secundario', style: 'margin-top:var(--s-2)' }, 'Tus legendarios sí salen como tomados, sin tu nombre, para que los demás sepan cuáles quedan.') : null),

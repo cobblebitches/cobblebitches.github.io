@@ -3,6 +3,27 @@
 // Lo ve todo el mundo: sin direcciones, claves ni nombres de jugadores que tuvieron un problema.
 
 const SERVER = [
+  { fecha: '2026-12-30', titulo: ['Torneos automáticos y spawn protegido', 'Automatic tournaments and a protected spawn', 'Tournois automatiques et spawn protégé'],
+    nuevo: [
+      ['Todo el torneo en un cofre: **/torneo**. Ahí te inscribes con el equipo que llevas, ves el bracket y avisas que estás listo.', 'The whole tournament in one chest: **/torneo**. Sign up with the team you are carrying, see the bracket and say you are ready.', 'Tout le tournoi dans un coffre : **/torneo**. Tu t’inscris avec l’équipe que tu portes, tu vois l’arbre et tu dis que tu es prêt.'],
+      ['El bracket también está dentro de Minecraft: **/torneo bracket**. Cambia solo después de cada pelea en el server, en Discord y en la página.', 'The bracket is inside Minecraft too: **/torneo bracket**. It updates by itself after every battle on the server, on Discord and on the website.', 'L’arbre est aussi dans Minecraft : **/torneo bracket**. Il change tout seul après chaque combat sur le serveur, sur Discord et sur le site.'],
+      ['En Discord también puedes inscribirte con **/inscribirme**, ver el bracket con **/bracket** y tu equipo con **/miequipo**.', 'On Discord you can also sign up with **/inscribirme**, see the bracket with **/bracket** and your team with **/miequipo**.', 'Sur Discord, tu peux aussi t’inscrire avec **/inscribirme**, voir l’arbre avec **/bracket** et ton équipe avec **/miequipo**.'],
+      ['Las peleas empiezan solas a nivel 50 cuando los dos ponen **/torneo listo**. Las apuestas se abren y se cierran solas.', 'Battles start by themselves at level 50 when both players use **/torneo listo**. Bets open and close by themselves.', 'Les combats commencent tout seuls au niveau 50 quand les deux joueurs font **/torneo listo**. Les paris s’ouvrent et se ferment tout seuls.'],
+      ['Los premios llegan solos al terminar. Lo que se elige está en **/premio**: la megapiedra o el cristal Z del campeón, y el Pokémon que se vuelve shiny.', 'Prizes arrive by themselves at the end. What you pick is in **/premio**: the champion’s Mega Stone or Z-Crystal, and the Pokémon that turns shiny.', 'Les prix arrivent tout seuls à la fin. Ce que tu choisis est dans **/premio** : la Méga-Gemme ou le Cristal Z du champion, et le Pokémon qui devient shiny.'],
+      ['Une tu Discord con **/torneo vincular** y te menciona cuando te toca pelear.', 'Link your Discord with **/torneo vincular** and it mentions you when it is your turn to battle.', 'Relie ton Discord avec **/torneo vincular** et il te mentionne quand c’est à toi de combattre.'],
+      ['En el spawn y el estadio te curas al instante, nadie muere y no aparecen Pokémon salvajes ni mobs. Entre jugadores sí se puede pelear.', 'In the spawn and the stadium you heal instantly, nobody dies, and no wild Pokémon or mobs appear. Players can still fight each other.', 'Au spawn et au stade, tu te soignes instantanément, personne ne meurt et aucun Pokémon sauvage ni mob n’apparaît. Les joueurs peuvent toujours se battre entre eux.'],
+    ],
+    cambio: [
+      ['Los premios suben a 500.000, 250.000 y 100.000 CobbleDollars. Los tres del podio eligen un Pokémon para volverlo shiny.', 'Prizes go up to 500,000, 250,000 and 100,000 CobbleDollars. All three on the podium pick a Pokémon to turn shiny.', 'Les prix passent à 500 000, 250 000 et 100 000 CobbleDollars. Les trois du podium choisissent un Pokémon qui devient shiny.'],
+      ['El server revisa tu equipo antes de cada pelea. Si no es el que inscribiste, quedas descalificado. Compruébalo con **/torneo revisar**.', 'The server checks your team before every battle. If it is not the one you signed up with, you are disqualified. Check it with **/torneo revisar**.', 'Le serveur vérifie ton équipe avant chaque combat. Si ce n’est pas celle de ton inscription, tu es disqualifié. Vérifie-la avec **/torneo revisar**.'],
+      ['El Revive del torneo te lo regala el server. Los demás ítems quedan bloqueados durante la pelea.', 'The server gives you the tournament Revive. Every other item is blocked during the battle.', 'Le serveur t’offre le Rappel du tournoi. Tous les autres objets sont bloqués pendant le combat.'],
+      ['El Champions Road de diciembre ya tiene formato: los campeones juegan todos contra todos al mejor de 3 y los dos mejores van a una final al mejor de 5. El Torneo #4 cuenta para este aunque se juegue en enero.', 'The December Champions Road has its format: the champions play each other in best-of-3 series, and the top two go to a best-of-5 final. Tournament #4 counts for it even if it is played in January.', 'Le Champions Road de décembre a son format : les champions s’affrontent tous au meilleur des 3, et les deux premiers vont en finale au meilleur des 5. Le Tournoi #4 compte pour celui-ci même s’il se joue en janvier.'],
+      ['El campeón tiene prioridad con los legendarios: si elige uno ya tomado, quien lo tenía debe cambiarlo antes del cierre.', 'The champion has priority on legendaries: if they pick one already taken, whoever had it must change it before sign-ups close.', 'Le champion a la priorité sur les légendaires : s’il en choisit un déjà pris, celui qui l’avait doit le changer avant la clôture.'],
+    ],
+    arreglo: [
+      ['En el spawn y el estadio ya puedes poner, montar y romper botes, minecarts y carritos, y subirte a las monturas.', 'In the spawn and the stadium you can now place, ride and break boats, minecarts and automobiles, and get on mounts.', 'Au spawn et au stade, tu peux maintenant poser, conduire et casser bateaux, wagonnets et voitures, et monter sur les montures.'],
+      ['El botón de apostar del chat no abría nada.', 'The bet button in chat did not open anything.', 'Le bouton pour parier dans le chat n’ouvrait rien.'],
+    ] },
   { fecha: '2026-12-29', titulo: ['Música para todos y un mapa más grande', 'Music for everyone and a bigger map', 'De la musique pour tous et une carte plus grande'],
     nuevo: [
       ['**/musica** abre un cofre con todas las canciones del server. La que pones sale de ti y la oyen los que estén hasta a 100 bloques. Necesitas el chat de voz.', '**/musica** opens a chest with every song on the server. The one you play comes from you, and anyone up to 100 blocks away hears it. You need voice chat.', '**/musica** ouvre un coffre avec toutes les chansons du serveur. Celle que tu mets sort de toi et s’entend jusqu’à 100 blocs. Il faut le chat vocal.'],
@@ -176,6 +197,15 @@ const SERVER = [
 ];
 
 const PAGINA = [
+  { fecha: '2026-12-30', titulo: ['Las llaves en vivo', 'The bracket, live', 'L’arbre en direct'],
+    nuevo: [
+      ['El server manda cada resultado a la página y al Discord apenas termina la pelea.', 'The server sends every result to the website and to Discord as soon as the battle ends.', 'Le serveur envoie chaque résultat au site et à Discord dès que le combat se termine.'],
+      ['Al cerrar las inscripciones, las llaves se sortean solas. El admin solo las revisa y las publica.', 'When sign-ups close, the bracket is drawn by itself. The admin only checks it and publishes it.', 'À la clôture des inscriptions, l’arbre est tiré au sort tout seul. L’admin le vérifie et le publie.'],
+    ],
+    cambio: [
+      ['Las llaves y la lista de inscritos muestran a quien fue descalificado.', 'The bracket and the list of players show who was disqualified.', 'L’arbre et la liste des inscrits montrent qui a été disqualifié.'],
+      ['Las reglas explican cómo empiezan las peleas, la prioridad del campeón y la descalificación.', 'The rules explain how battles start, the champion’s priority and disqualification.', 'Les règles expliquent comment commencent les combats, la priorité du champion et la disqualification.'],
+    ] },
   { fecha: '2026-12-29', titulo: ['La música en la Guía', 'Music in the Guide', 'La musique dans le Guide'],
     nuevo: [
       ['Los comandos de **/musica** están en la Guía, con los demás.', 'The **/musica** commands are in the Guide, with the rest.', 'Les commandes de **/musica** sont dans le Guide, avec les autres.'],
