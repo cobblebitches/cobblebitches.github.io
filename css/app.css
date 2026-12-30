@@ -560,7 +560,7 @@ td .fila { gap: var(--s-2); }
 @keyframes aro { to { transform: rotate(1turn); } }
 
 /* ---------- Ítems pixelados: una tira de 21 dibujos de 16x16. Al publicar se le pone versión ---------- */
-.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=c94c3c4f") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
+.item { display: inline-block; flex: none; width: var(--t, 32px); height: var(--t, 32px); background: url("../img/items.png?v=54106cbb") calc(var(--i) * var(--t, 32px) * -1) 0 / calc(var(--t, 32px) * 25) var(--t, 32px) no-repeat; image-rendering: pixelated; }
 
 /* ---------- Barra: marca, ranuras y Discord ---------- */
 .barra { position: relative; z-index: 30; }

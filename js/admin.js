@@ -1,10 +1,10 @@
 // Vista de admin: torneos, inscritos, hora oficial, llaves y ajustes. La sesión dura 6 horas.
-import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=c94c3c4f';
-import { crearCalendario } from './calendario.js?v=c94c3c4f';
-import { crearLlaves } from './llaves.js?v=c94c3c4f';
-import { verEquipo } from './equipo.js?v=c94c3c4f';
-import { FONDOS, urlFondo } from './fondos.js?v=c94c3c4f';
-import * as T from './tiempo.js?v=c94c3c4f';
+import { h, icono, boton, chipEstado, aviso, avisoError, dialogo, confirmar, copiar, descargar, vacio, bandera, md } from './ui.js?v=54106cbb';
+import { crearCalendario } from './calendario.js?v=54106cbb';
+import { crearLlaves } from './llaves.js?v=54106cbb';
+import { verEquipo } from './equipo.js?v=54106cbb';
+import { FONDOS, urlFondo } from './fondos.js?v=54106cbb';
+import * as T from './tiempo.js?v=54106cbb';
 
 const L = window.Logica;
 const CLAVE = 'cb-admin-token';
@@ -659,7 +659,7 @@ function vistaAjustes(ctx, datos, adminApi) {
   const formServer = h('form', { class: 'panel formulario' },
     h('h3', null, 'Server de Minecraft'),
     h('p', { class: a.server && a.serverVisto ? 'verde' : 'secundario' }, !a.server ? 'Estado: sin conectar.' : a.serverVisto ? `Estado: conectado. Última visita ${T.hace(a.serverVisto)}.` : 'Estado: clave guardada, todavía no lo visita el server.'),
-    h('p', { class: 'secundario' }, 'En el juego abre /admintorneo, toca «Clave del server» y cópiala. Así el server arma las llaves, reporta los resultados y mantiene el bracket de Discord.'),
+    h('p', { class: 'secundario' }, 'En el juego abre /admintorneo, toca «Clave del server» y cópiala. También vale su huella, que empieza con «huella:». Así el server arma las llaves, reporta los resultados y mantiene el bracket de Discord.'),
     h('div', { class: 'campo' }, h('label', { for: 'aj-clave' }, 'Clave del server'), clave),
     h('div', { class: 'fila' }, conectar,
       a.server ? h('button', { type: 'button', class: 'boton boton-discreto boton-peligro', onclick: async () => { if (!(await confirmar('Desconectar el server', 'El server deja de actualizar los torneos hasta que pegues otra clave.', 'Desconectar', true))) return; try { await adminApi('ajustes', { claveServidor: '' }); ctx.recargar(); } catch (err) { avisoError(err.message); } } }, 'Desconectar') : null));
